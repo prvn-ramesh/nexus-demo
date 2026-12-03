@@ -73,6 +73,7 @@ services:
     command:
       - uv
       - run
+      - --no-sync
       - uvicorn
       - presentation.api.app:app
       - --app-dir
@@ -101,6 +102,7 @@ services:
     command:
       - uv
       - run
+      - --no-sync
       - celery
       - -A
       - infrastructure.celery.celery_app
@@ -127,6 +129,7 @@ services:
     command:
       - uv
       - run
+      - --no-sync
       - celery
       - -A
       - infrastructure.celery.celery_app

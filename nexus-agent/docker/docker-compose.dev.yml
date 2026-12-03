@@ -30,6 +30,7 @@ services:
     command:
       - uv
       - run
+      - --no-sync
       - uvicorn
       - presentation.api.app:app
       - --app-dir
