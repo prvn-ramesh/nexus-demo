@@ -53,9 +53,11 @@ services:
     restart: unless-stopped
 
   api:
+    image: nexus-mock-bank:dev
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      network: host
     network_mode: host
     extra_hosts:
       - "host.docker.internal:127.0.0.1"
@@ -85,9 +87,8 @@ services:
     restart: unless-stopped
 
   celery-worker:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    image: nexus-mock-bank:dev
+    pull_policy: never
     network_mode: host
     extra_hosts:
       - "host.docker.internal:127.0.0.1"
@@ -112,9 +113,8 @@ services:
     restart: unless-stopped
 
   celery-beat:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    image: nexus-mock-bank:dev
+    pull_policy: never
     network_mode: host
     extra_hosts:
       - "host.docker.internal:127.0.0.1"
