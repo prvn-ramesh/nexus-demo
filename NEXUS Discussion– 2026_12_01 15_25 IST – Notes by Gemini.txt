@@ -1,0 +1,698 @@
+﻿Dec 1, 2026
+Product Discussion - NEXUS
+Meeting records Transcript 
+
+
+
+
+Summary
+Nexus platform vision detailed multi-agent banking operations and proactive fraud detection with robust governance.
+
+Nexus Platform Vision Overview
+Nexus introduces a multi-agent system allowing leadership to query a central orchestration layer for banking operations. The platform shifts from reactive post-factor fraud detection to proactive pre-factor identification.
+
+Specialized Digital Agents
+Specialized agents handle specific tasks like fraud detection, loan underwriting, and compliance checks. Data connectors and Model Context Protocol integrations bridge gaps created by fragmented banking systems and missing application programming interfaces.
+
+Governance and Execution Plan
+An agent control center provides performance tracking, audit logs, and token budgeting for governance. Teams will build quick proofs of concept using mock databases to simulate the banking environment.
+
+
+
+
+Next steps
+* Scope Sarah: Outline functional capabilities for the security agent. Research security breaches from the last 3 months to identify preventive methods.
+* Scope Frank: Determine functional capabilities for the fraud detection agent. Identify specific fraud patterns and trackable activities within the bank environment.
+* Create Scope Document: Draft a formal project definition document for the platform. Include details on agent orchestration and technical requirements.
+* Develop Release Plan: Define project timelines and release scope. Coordinate with Prairie to finalize the delivery schedule.
+* Build Mock Database: Create a simulated banking database structure using Chat GPT. Ensure the structure resembles a real banking system to support initial pilot testing.
+
+
+
+
+Details
+Overview of the Nexus Platform Vision: A plan was detailed to build a pilot platform called Nexus for UNO, which can later be expanded to different banks (00:00:00). The overarching vision is to create a multi-agent system where senior leadership can query a central orchestration layer, and various specialized digital employees manage distinct banking operations (00:05:52).
+________________
+
+
+Post-Factor vs. Pre-Factor Fraud Detection: Current systems rely on post-factor reactions, such as processing scam notifications from the Banking Security Federation (BSF) within a four-hour window to avoid liability (00:02:31) (00:03:40). The goal for the new platform is to introduce a pre-factor layer that proactively identifies suspicious activities before a scam occurs, such as irregular transaction amounts or repeated OTP attempts (00:04:01).
+________________
+
+
+Introduction of Specialized Digital Employees: The platform utilizes specialized AI agents acting as digital employees for specific tasks, including Frank for fraud detection, Louis for loan underwriting, Charlie for compliance checks, and Sarah for security (00:27:27) (00:30:18). These agents interact via management tools and communicate with team members through channels like Teams and Jira (00:05:52) (00:25:40).
+________________
+
+
+Nexus as a Central CXO Interface: Nexus sits at the top of the organizational structure as an orchestration layer for senior leadership such as the CEO and CFO (00:06:26) (00:26:55). Leadership can ask questions about departmental status, and Nexus can invoke specific agents like Frank or Sarah into the conversation to retrieve updates and present outcomes (00:06:26) (00:34:19).
+________________
+
+
+Fragmented Data and System Challenges in Banking: Banks suffer from fragmented databases and systems because different financial transactions like UPI, NEFT, and batch jobs operate on different timelines and requirements (00:14:06). Furthermore, banks often lack necessary APIs and rely heavily on batches, emails, and fragmented platforms like Mambo (00:16:08) (00:19:32).
+________________
+
+
+Data Connectors and MCP Integration: The platform architecture includes data connectors for APIs and databases, alongside Model Context Protocol connectors to facilitate communication between different agents and internal or external tools. These connectors help bridge the gap created by fragmented banking systems and missing APIs (00:24:03) (00:40:10).
+________________
+
+
+Agent Management and Governance Layer: The platform features an agent control center divided into sections for connectors, agent performance tracking, observability, audit logs, and token budgeting (00:24:03) (00:26:22). This governance layer ensures structured implementation and monitoring for any newly built agents (00:26:22) (00:37:13).
+________________
+
+
+Loan Underwriting and Compliance Automation: Louis handles loan underwriting to streamline the traditionally manual and document-heavy loan approval process (00:27:27). Meanwhile, Charlie handles compliance checks by tracking regulatory updates from bodies like the RBI and creating tasks for relevant personnel (00:27:53) (00:29:08).
+________________
+
+
+Security Agent Responsibilities: Sarah serves as the security agent responsible for tracking software packages, dependencies, and updates to prevent malicious exploits similar to real-world security vulnerabilities (00:32:31). The agent also monitors API attacks, denial-of-service attacks, and anomalous personal access token activity (00:33:21).
+________________
+
+
+Execution Plan and Mock Data Utilization: The immediate next steps require building a project plan, defining the scope, and creating mock databases using ChatGPT to simulate a banking environment since direct access to UNO's live data is not yet available (00:38:25). Teams are instructed to build quick proofs of concept for agents like Frank and Sarah to demonstrate value rapidly (00:34:19) (00:42:29).
+
+
+
+
+You should review Gemini's notes to make sure they're accurate. Get tips and learn how Gemini takes notes
+How is the quality of these specific notes? Take a short survey to let us know your feedback, including how helpful the notes were for your needs.
+Dec 1, 2026
+Untitled meeting - Transcript
+00:00:00
+
+
+Um this is the platform which we want to build uh as a pilot with UNO and then um this becomes more like a bigger platform for us. So then it becomes like a bigger do you have Marcus? No. So then it becomes like a um first we build for UNO then we kind of take it to different banks that's the plan now um we're calling it as Nexus um the vision here is that um you
+
+
+
+
+00:00:46
+
+
+have today let me explain the big vision here so you are aware about you So, so today what is right under you have um one B which we have which we call as the vision here is what we are trying to do for TJ we thinking creating like a bigger platform which becomes something like imagine um Uno let's let's take an example right uno has a team which is called as fraud team fraud detection team now this I got to know more details from now this fraud detection team um there's something called a
+
+
+
+
+00:01:47
+
+
+BSF in Philippines which is same as like what we have RBA in India it is a banking something federation So now BSF actually sends um let's say imagine this is SBI right um let's say this is SBI though of course you won't have SBI this is UMO bank so let's say there's a scammer right who sits who has a bank account in UMO and he or she scams a SBI uh customers any with any reason or any they scammed it.
+
+
+
+
+00:02:31
+
+
+So when that happens SBI reports it to BSF and BSF sends you a notification that this particular account number 113157 is an account of a scammer. This person has scammed a particular someone and this account needs to be blocked or kept on hold. Now Uno bank has 4 hours to react to it. After 4 hours if they fail to react, they are liable for any money which was part of the scam.
+
+
+
+
+00:03:09
+
+
+Same case let's say Uno's customer is scammed. So then Uno's customer gets scammed. Uno has to report to BSF so that they can report other bank and do the same process there. So it's both the sides. So like for example, Nago built has built a small bot which is reading these emails and as soon as they detect something came from BSN, he's reporting it to the um employees whoever are required to be taking an action on this.
+
+
+
+
+00:03:40
+
+
+But the vision here is that this is one of the problem fraud detection. So the vision here is can be you know this is more as a post factor to help. Do you understand what is the post factor? Something which has already happened and then you are reacting. Like this particular thing already happened then you reacted.
+
+
+
+
+00:04:01
+
+
+Prefacto meaning before something happened you react. That is a prefactor. So these are all proacto alerts. Proactor executions. What do you want to build? You want to build a prefactor prefactor layer which is not just in front. I will take one or two more example but it has to be across bank.
+
+
+
+
+00:04:26
+
+
+We want to create some alerts. We want to create some triggers which happens even before something gets scammed. So imagine you know there is an agent which we are calling as Frank let's say now this Frank is going through all the typical accounts which are scammed and Frank is trying to see what is a pattern let's say we see that you know in this a particular bank account usually a transaction happens of 30 rupees but suddenly one day 10k came from a random account which never it has come right on the or on the same day a lot of
+
+
+
+
+00:05:08
+
+
+transactions happen. So now this is a suspicious activity. Can we create a trigger which raises it to the fraud team prefactor that please watch this account. It looks like something suspicious is happening on this account that something suspicious is happening or we can see that you know there is a person who is creating like multiple accounts and then the bank same bank maybe that or we seeing that repeated OTP attempts are happening on a certain bank account we don't know we have to think what all processes can we think of for Frank to take that And then France should act as a digital employee.
+
+
+
+
+00:05:52
+
+
+It's like a digital employee and it is like sending teams messages. Maybe have access to Gira's emailing the required um person. So this is like Frank. So like this. Now what we want to create is the vision here is that you have something called as ask nexus. Ask about any department nexus comes answer and show.
+
+
+
+
+00:06:26
+
+
+So this is more from the lines of a a CEO. Nexus is sitting on top of all the and he can ask okay what happened in my fraud department today. So Nexus actually should do a handover to Frank talk to Frank. Imagine like employees right? So it's like a organization chart where you have nexus.
+
+
+
+
+00:06:56
+
+
+You have nexus which is on top which is more like a you have nexus which is on top right here there is a CEO CFO CXO whatever nex is there there an all chart like there is una which should become customer representative and there's is back. Why am I doing so bad? There is no right.
+
+
+
+
+00:07:47
+
+
+Then there let's say Lewis. I'll explain Louis also. And maybe there's um some other Charlie or something. So the vision is that Nexus is interacting with different agents right now there are different platforms which these all uses. um let's say I'll come to that but Nexus is for senior CTO CFO they they can ask what is happening across the company right um but then here it's like a home for different employees so let's say when an employee login they can even track how agents are working all different APIs gateway there's online dashboard you have different agents Now I don't
+
+
+
+
+00:08:46
+
+
+uh particularly uh agree with a lot of agents here but for example I feel prism is a data aggregator platform which should also have an agent. So imagine it is like this um prism for example data prism. Do you guys know what data prism? So data prism is supposed to be a platform. I'm explaining you that which connects with their internal set of databases and like different databases.
+
+
+
+
+00:09:25
+
+
+It connects and it provides an option where you can chat and you can create some reports. Reports in chat and we'll say you know why my um why my loans are reducing etc things like that so um I feel it is something like this is the inter interface where you're interacting but then there can be a counterpart of this which we can call as I don't know do doing and it is responsible for let's say I say okay I need to support every day.
+
+
+
+
+00:10:08
+
+
+So then Dwayne's job is to send me on teams every day the report. So wherever there's a proactive step which an agent has to take it should become like a point. But then there is an interface where employee can go and they can also interact and get the data whatever they want. That's where I feel I feel this is not an agent.
+
+
+
+
+00:10:27
+
+
+This is a interface. This interface can be used by an agent. It's just the same way I can employ users is what I feel. But the vision is big that we want to build agents across the things along with agents here might not be the one for example I was talking about security agent so this problem should you understood right let's write down somewhere so we talk about it security uh fraud writing
+
+
+
+
+00:11:11
+
+
+Data analytics, customer support, marketing maybe much we'll think more as we build and I don't know what the band Let's see bloodstream collision raising now Okay, let's see this. Okay. So that's the four. So to come back has to come back. Next day I'm trying to explain and uh yeah I'll come I'll ask them to There's a lot of diamond here.
+
+
+
+
+00:14:06
+
+
+I think um but going through it sorting through it I feel let's talk through it like you may only plan this out here so so the vision here is that there's a concept of then connectors MCP to industry meaning you also want these all agents see these will have access to different platform different databases now today the problem with bank is a bank never has one set of database that they will only operate on one D you will have fragmented DS um and systems.
+
+
+
+
+00:14:38
+
+
+Why do you guys understand why that is the case? Why a bank has a fragmented databases? So what happens is see um first of all why am I saying there is a fragmented database? Let's also understand this. When you do UPI, that happens immediately. When you do net, that happens in a batch.
+
+
+
+
+00:15:04
+
+
+When you do that, that happens again immediately. Then when you go DD, that happens a different way. Um, then a lot of batch transactions happen at night. So they have fragmented databases because a lot of things are supposed to happen immediately. some of the things has to happen at different time stamp and the accuracy of all those cannot be managed with one databases.
+
+
+
+
+00:15:29
+
+
+So what they have is they have something which is same daily transaction then this gets combined in an hourly somebody gets then that comes into weekly thing and then that also needs to be reported to RBI because it's a centralized system. So then you need also something to manage your app. Then you need something to manage your loans.
+
+
+
+
+00:15:47
+
+
+Then you need something to manage your credit cards. Uh bunch of things right? It's like bank has so many products. Every product has a different process, different application times and different uh frequency of access that you always will end up with a fragmented system. Right? You cannot have one universal database which solves everything.
+
+
+
+
+00:16:08
+
+
+We'll have different systems, different databases interacting with different things especially in UMO. Uno works on top of something known as mangu which is actually a open source not open source I think it's a service which is like a banking imagine it like a banking system which you can take let's say tomorrow you want to make a bank you decide I want I want to make a bank of my own how will you make a bank you take some sort of other banks so so mango is that mambbo provides you all banking services you take that you put your own layer on top of it you use it something like that is what mango they
+
+
+
+
+00:16:43
+
+
+So the problem today is una like you already know probably is working with multiple APIs and all right our data prism was working with different databases. So first of all what then they don't even have a lot of APIs which they supposed to have they don't have for all our requirements. So the problem statements which they have is let me write down the problems.
+
+
+
+
+00:17:11
+
+
+The problem that they have right first fragmented data If it is Okay. So, so like I said that they have problems of trackment data. First of all, um, uh, fragmented systems. Then you have uh, lack of APIs slash connectors. It's not like tomorrow you go and say, I want this API we'll give you.
+
+
+
+
+00:19:32
+
+
+they might not even have it. Databases are all in batches. So like for example here you can see some different databases and a lot of things also come via email that's also a problem. So for example if you're talking about let's say loan underwriting which is another problem she let me also explain you problem so that um that's also clear which is loan underwriting you guys can read by handwriting yeah if you guys don't understand some word learning Okay.
+
+
+
+
+00:20:16
+
+
+Okay. We need approval of loan. So now how a loan underwriting happens is let's say I want to take a loan. What I do? I reach out to bank. I want to know. Bank employee will say okay uh share me uh these documents. Share me these uh bank etc. share me income proof right and then this this keeps on happening on WhatsApp emails everything it's like an email and it's not like you guys have not taken any loan yet Am I wasting something?
+
+
+
+
+00:21:01
+
+
+So the process to take it is not like you go to an app and you fill it. An agent comes, you have to talk to that agent. Then you have to go to bank, you have to sign something, take a photo straight, submit something that is a physical thing. It comes in batches. So imagine right now the promotion is all coming over different channels of email slash documents.
+
+
+
+
+00:21:23
+
+
+So and in this what is happening today is in UNO that people are submitting wrong documents. People are not submitting right document they are submitting in batches loan agent is going interacting and getting things done back and forth. So that's where a lot of things happens in different cases different databases we need to have. So if we think about the platform Is it my teams or your teams?
+
+
+
+
+00:22:15
+
+
+How can we access the students call So refreshing things will not loging Okay. Now, um the vision right now. Okay. So, um don't have enough space. I'll draw here for platform how we keep on whatever we putting the platform here and then we'll take so for the platform right um platform the vision is that you have It's This is the platform which you are trying to build.
+
+
+
+
+00:24:03
+
+
+First of all, this is um this is manage this is agent management kind of thing. So it is like agent control center just like what we have now but bigger. Um so this is where it has to have three parts. One is a data connector like connectors connectors to API connectors to DB and even some MCP connectors to tools outside or even inside.
+
+
+
+
+00:24:47
+
+
+Imagine all agents, right? So all agents can talk to each other using an MC connector. So whenever Nexus asks something Nexus can invoke something to Frank or France Frank right about load. So do you understand what is the MCP connector? It is like a way for you know agent like you can create a way in which agent can interact with the service.
+
+
+
+
+00:25:11
+
+
+So there are two ways to earlier what you used to do there was something called as an API which you used to call and used to do but an API is more for front end kind of thing you can do MCP connector is more like an agent is a connector for an agent so that agent can interact better with the services so even our own agents and anything which is outside can be connected by MCP so we have a section of MCPS and tools
+
+
+
+
+00:25:40
+
+
+also like different tools, right? Tools. What do I mean by tools? Like different tools to send an email, tools to send a team's messages, tools to send um create a zero task that can be shared tools, right? All agents can use it. So there's a section of connectors and integrations. Then there is a section of um ajax where you can track agent performance um etc. And then there is a task for overall governance like
+
+
+
+
+00:26:22
+
+
+learning can be a learn security um uh token and auditing token budgeting and all. So there are different this this have like different sections similar to this. You can see governance is there where you can see observability, usage, analytics, audit logs, tokens. There's collectors where you can see all MCPS all of that. There is agent management where you see all agents.
+
+
+
+
+00:26:55
+
+
+And then there is this overview which is on top which is bottom on top. So this is like nexus which is more like a CXO view of the whole company. CEO, CFO, CTO, CFO, U they can access and see what is happening in their own department. Now um this this is one platform which should connect to different agents.
+
+
+
+
+00:27:27
+
+
+Now what you guys have to build is not you cannot build a platform just like that. You have to start small and build a first which connects to this platform meaning Frank Una we have built right Frank is for fraud detection. Louis is for loan underwriting. Charlie is for compliance check. What is a compliance check also helps me.
+
+
+
+
+00:27:53
+
+
+Compliance check right. Let me talk through this compliance check. compliance check. So imagine um today RBI says that interest rates on banks have increased to has the bank has to give a base interest rate of 6%. So when that comes this is where BSF will do that BSF will send a compliance and it will initiate there's a website there they will mention a compliance update let's imagine something like FD interest rates have to become
+
+
+
+
+00:28:32
+
+
+7.25%. Now when they say that they will mention that this is the amount for this next year interest rate should be 7.25%. Now what happens how will bank operate on it right? So they will send an email to all banks. This is the new compliance you have to uh account for your trip. Now ideally as soon as they send an email I think they get a deadline also there's a due date that till this time you have to um you have to make sure this is implemented.
+
+
+
+
+00:29:08
+
+
+So banks they have to act on it. So today again ra has written a small script which reads these emails creates a task for compliance person and they do okay. But imagine that's a complete agent which is tracking all compliances change seeing the changes in compliance of RBI all of that flagging it creating task for person taking update on that compliances that what happened did you update with the right person it it knows how to
+
+
+
+
+00:29:36
+
+
+interact that is what again Charlie is supposed to just compliance check compliance no underwriting fraud detection is customer support that is the but he has created a big list Right. You guys could see that there were like 24 agent here. We need to start back up. Um the yes it did agent for API. Guardian I don't I don't think that is a right name for an agent that might be a task for an agent which a security agent can be there which you can call it as
+
+
+
+
+00:30:18
+
+
+let's call a female agent now Sarah or something who's responsible for security and that security is multiple things it's not just API, it can be like security as I was saying. So, uh recent I was seeing these flaw fraud detection which were happening. So like a lot of uh attack which was happening what they were doing is especially what he was going to explain what they were actually doing there was a Russian group.
+
+
+
+
+00:30:49
+
+
+So there are different packages right? Have you heard of Azop? Have you guys heard of uh stripe? Yeah. These are all different payment gateways. So like this there are so many things. This is one authentication. There are so many there are lot of opensource not open source there are a lot of packages which people use.
+
+
+
+
+00:31:12
+
+
+Now what there were this these Russian hackers the team of hackers what they were doing they constantly tracking these repositories for any patches they say Razer figured out there is a security thread somewhere and they released a patch. This bot or these agents Russian agents used to be tracking this. As soon as a laser pay releases a push, they will see whether this push contains any fix for a malicious bug or is it just an improvement if it's an improvement or not.
+
+
+
+
+00:31:49
+
+
+But if it's the malicious bug which they're trying to fix, they will create using this patch they will reverse engineer and create actual attacking process and they'll start attacking applications because they know if laser pay has right now pushed an update. It will not immediately go to everyone. People will take time. They'll update their applications.
+
+
+
+
+00:32:09
+
+
+It might take weeks. For that one week, they exactly know there's a bug. Razer pay has only fixed a patch for it. They take an advantage of that one week. They start hitting with that malicious code everywhere until they find somewhere where Razer Pay is being used and they have not updated and they take advantage of it like that CNN and all was actually down.
+
+
+
+
+00:32:31
+
+
+It was a package issue. So this can be like a security agent's responsibility can be to constantly track these important packages which are being used across in every application. So imagine there's a there's already a code index which has created which is indexing every code. From there we update that code index a little bit to understand what all packages they are using across everywhere.
+
+
+
+
+00:32:54
+
+
+And then there is an agent which is just tracking updates. on these packages. As soon as a package releases an update, it should invoke a message to the right team that update, right? And if this contains a security level, then that should become high priority. Same like what Russian hacker is doing, but prevent it to prevent it inside the bank that can be security part of SAR, right?
+
+
+
+
+00:33:21
+
+
+It can be tracking any malicious API attacks, DOS attacks. It can be tracking um any kind of personal access tokens. It can see which all personal access token have some malicious activity over IP addresses. Any differences in IP address. You guys have to think I'm giving some ideas. You guys have to think how it can operate.
+
+
+
+
+00:33:45
+
+
+Ideally you should take all these agent directory group them into a bigger bucket and should say API gateway guardian is actually a subtask of sah it's not an agent it's a routine task for Sarah it's a job description for it's an SOP for Sarah got it so the platform today has to be you have to start with agent let me also give you guys a starting point starting point is you have let's Say we are doing fraud detection as a next step and Sarah as next
+
+
+
+
+00:34:19
+
+
+step. Two two agents we're taking. How can we build a platform which allows you to audit that whole agent but that agent how will you build? You have to showcase a value where Nexus is there. Then Una, Louis, Sarah is there and Nexus you can interact and say okay any security threats Sarah comes and says um yeah I've identified these three I've informed these 10 employees set for them and this is the current status and next I can say
+
+
+
+
+00:34:51
+
+
+okay expedite this because this is very makes it. It's like interacting with employees. So CEO is interacting with different employees which are frankly Sarah who are coordinating with the team and bringing the update to them and also tracking multiple things understood. So what you guys have to do take this agent think of creative ways how we will implement what this agent can do how in a bank what all fraud cases can be happening how can we track it right people are pushing how will you track
+
+
+
+
+00:35:28
+
+
+fraud accounts or about to be scammed accounts is there a way for you to do that is what you have to think in Frank same for Sarah what are security things can you do read about all the security breaches is in last 3 months. See what is the pattern. See what all you can add in the server.
+
+
+
+
+00:35:45
+
+
+Whatever people are doing to breach, you do reverse create a preventive method inside SAR. Right? PI layer can be part of set only. Uh that it is only tracking on the P across packs. So scope out Sarah, scope out Frank Una is already there and scope out nexus create a step. Let's see what some is thinking.
+
+
+
+
+00:36:11
+
+
+I don't know what he has. take this UI this band brain and nothing but these agent only and he said bloodstream is agent immune system is her organs not needed like this but um yeah I hope you guys understood what I'm trying to say first of all So save 2026 password. So I think also created some AI employees for bank employee task day.
+
+
+
+
+00:37:13
+
+
+Yeah. What are the day-to-day task you know different agents teach an employer SOP describe the job philosophy gaps review a draft test and submit review publishers structure. So this is like a structure for each agent. You should define like how tomorrow you have to build a new agent. How does that work?
+
+
+
+
+00:37:41
+
+
+Right? It's not like you have to build everything from scratch. So we think of a process where we can define a SOP structure and you define there some steps then you create all the tools needed for that agent and then that agent should start working. So it is semi development kind of thing which you want to build for any kind of new agents which you are building.
+
+
+
+
+00:38:03
+
+
+Of course deeper integration we only have to do but a base agent what they have to do day-to-day should be something like a structured implementation. Okay ask nexus run an approved SOP classify agent. So now whenever you do let's say I question to Nexus Nexus does not have an answer it will react interact with Louis Frank and get that answer.
+
+
+
+
+00:38:25
+
+
+Okay. Evidence and response presentation simple answer card collection agent lending operation shared enter. So I think this little bit like a scope document only take this and further detail it out. So what Mara you have to do is you have to think you have to come back with actual project plan when will the release happen what is the scope of the release talk with Prairie like how we are doing in Uno.
+
+
+
+
+00:39:15
+
+
+So you guys have to come back with a release plan. We are doing it right now among us only right. So meaning inside it's still you don't have access to uno data but you know how uno has so you can create mock data. So use chat GPD create different databases. Ask chat view to design a banking database structure.
+
+
+
+
+00:39:39
+
+
+What all things will a bank have with some mock data. Create a database first which resembles a bank. On top of that you have to build everything right all these but you have to build a database connector in a way that tomorrow when you have to connect to uno bank how do we connect to uno bank right database structure will be different so you have to build a layer which adapts to that but then post you ingest the data into one common format and then it goes like that but you cannot duplicate the data also it's not like you can read their data
+
+
+
+
+00:40:10
+
+
+and create your own structure that is not a possibility so live you have to work with their databases is like Raab did some work for example they don't have an API he built some browser based automation right let's you want to have some data you define a browser steps it will log in on your behalf get the data to you I don't really like that but it can be a starting point for few things right now you build it in a way that you have APIs but you will see when we don't have some APIs how do we manage
+
+
+
+
+00:40:39
+
+
+it but take Frank take Sarah una you already have build Nexus on top of it and showcase how it can be a universal governance layer. How we can how Nexus can interact with different agents. When I ask Nex and Nex access should say hey let me involve Frank into this. Frank comes right in the same chat.
+
+
+
+
+00:41:03
+
+
+So imagine the same chat right I ask something to Nexus. Nexus says okay last update is what I had this let me involve Frank into this conversation. Frank comes in then there only Nexus and Frank talks and then Nexus brings an outcome according to Frank. is in the situation right just like how we will do in a call right I'll involve you when I'm talking same process right basically it's a orchestrator right it's an orchestrator yeah but I want to make it a little bit more towards an employee should feel like an employee that okay let me involve
+
+
+
+
+00:41:35
+
+
+Frank in the thinking steps right talking to Frank getting information from Frank and then it should respond back so it's not rag agent and all it's given connection to it. Let's make it like a little bit like a digital employee. And this is the vision that we want to reduce fraud. We want to increase the loan quality.
+
+
+
+
+00:41:57
+
+
+You want to clean stuff. the faster compliance security all security let's think of scams which are happening figure that out rank for fraud you already have nexus start building on this create a scope document scope document you have to create a scope document together maybe you guys have to create it technical wise you have to support and then create a project plan how when will the release happen um and how are you tracking?
+
+
+
+
+00:42:29
+
+
+Ideally, we should also have a DSM or something. Um, but yeah, execute very fast, build some quick PC's so that we have some running things with us uh before we um I mean we have some running things. That's the goal. Okay. Any questions you have? You guys have this link? I got it.
+
+
+
+
+00:42:55
+
+
+Got it. He has uh so now any other questions please go ahead and ask any other things let me know questions am I explaining so good in one question that how can we connect but connect I mean uh you said Frank will uh check uh fraud kind of things and act as a pre uh solution preactor prefactor.
+
+
+
+
+00:43:34
+
+
+Yeah. So uh I thought of connecting with uh people who already has those things but we can do it with mock data. You have to generate mock data today because once we have access to UNO's uh data I think it will become more better. But to go there we have to showcase something. That's true.
+
+
+
+
+00:43:55
+
+
+So that is how you have to showcase some workflows PC's email comes from BSF automatically it creates some ticket adds it into Jira something something creates assigns it to people now you don't have Jira so takes any open source task management system add there or something think of what is the smallest fastest way to showcase the value think of it like a if you Manish right you you have to think both sides first Manish cannot go
+
+
+
+
+00:44:28
+
+
+into very much details if a lot of things if some of these are mock he won't know at the same time he will like to see value you cannot you cannot sell a vision should look like it is working some of that is fake some of that is real but should look like it is working it should look like it is providing some value that it becomes like a platform I have a Frank and Louis this thought and Everything will be like
+
+
+
+
+00:45:00
+
+
+internal thing internal agent like these are all internal agent to uh let's say for CEO he wants to know what is happening actually inside the board like banking system entire banking system so you're using these kind of agents to get a regular update what is actually happening correct yeah new CFO uses Nexus but then maybe a fraud department will have some head of fraud right that that guy will use Frank to take live update and Frank is also proactively auditing and updating him or her
+
+
+
+
+00:45:34
+
+
+that this is happening. Yeah, this in this only customerf facing B right now is una everything else is done. Tomorrow it might be there that you we might have an agent which is for credit cards or marketing. We don't know maybe that is all Luna all customer facing agents is one which has different parts internally you have more agents which are interacting for internal systems imagine from una like I'm just saying una is capturing users it's interacting with user right
+
+
+
+
+00:46:07
+
+
+maybe it creates a profiling of a user which it hands it over to marketing agent to run marketing ads right so it's like that I think possibilities are infinite if you start merging things and thinking what what all you can do the goal here is what Manish was also saying yesterday he wants to make everything on voice so his vision is he's running towards AI uh not a very I don't know I don't feel very good about it but if you get if you get
+
+
+
+
+00:46:40
+
+
+experience to work on a bank there's nothing like it right banks experience is most uh costly premium premium experience to get in all the experiences ever. Banking is most premium. So that's where we get a problem where we build everything inside the bank interacting with every departments. There's nothing like it. In a way you are talking with every because if you have to build it really we all have to sit in the bank talk with each department one by one and get this going which is most valuable I feel like there's no more like
+
+
+
+
+00:47:19
+
+
+there's nothing more valuable than doing that. So yeah any questions now? So you guys discuss once you guys are done erase it take the markers and discuss what is the plan just erase it for sure and take a picture of it. Sh. Thank you. What can be done?
+
+
+
+
+Transcription ended after 00:57:24
+
+
+This editable transcript was computer generated and might contain errors. People can also change the text after it was created.

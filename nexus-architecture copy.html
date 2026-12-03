@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS — Banking Multi-Agent Platform &amp; Control Center Architecture</title>
+<style>
+:root{
+  --navy:#0e223d;--navy-2:#17355c;--ink:#142840;--muted:#586e85;--bg:#f3f6fa;--card:#fff;
+  --line:#d7e2ec;--teal:#087d79;--blue:#1f68ad;--green:#1f7f53;--violet:#6749ad;
+  --amber:#a86420;--red:#b33f54;--slate:#4e6780;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.45;font-size:14px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #29a9a3;outline-offset:2px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Header & Nav */
+header{background:linear-gradient(135deg,var(--navy),#133157);color:#fff;padding:20px clamp(18px,3vw,48px) 16px;border-bottom:4px solid #26b4ab}
+.head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;color:#8ae0d8;text-transform:uppercase}
+.head h1{font-size:clamp(24px,2.2vw,36px);line-height:1.15;margin:5px 0}
+.head p{margin:0;color:#c3d4e5;font-size:14px;max-width:860px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.meta span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px clamp(18px,3vw,48px);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:25;flex-wrap:wrap}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:9px 13px;border-radius:8px;color:#455d75;font-weight:700;font-size:13px;transition:background .15s,color .15s}
+.tab:hover{background:#eef4f8}
+.tab[aria-selected=true]{color:#065d5b;background:#e1f3f0}
+.tools{display:flex;gap:8px}
+.tool{border:1px solid #c7d6e3;background:#fff;color:#234463;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700}
+.tool:hover{background:#eef5fa}
+
+main{padding:22px clamp(18px,3vw,48px) 52px;max-width:1920px;margin:auto}
+.view[hidden]{display:none}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 18px;flex-wrap:wrap}
+.intro h2{margin:0 0 4px;font-size:23px;color:var(--navy)}
+.intro p{margin:0;color:var(--muted);max-width:980px}
+.legend{font-size:12px;color:#51667b;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.swatch{display:inline-block;width:14px;height:4px;vertical-align:middle;border-radius:4px;margin-right:5px}
+
+/* Cards & Architecture Canvas */
+.panel{border:1px solid var(--line);background:var(--card);border-radius:15px;padding:20px;box-shadow:0 8px 24px rgba(14,34,61,.04);margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e7eef4;padding-bottom:12px;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.panel-head strong{font-size:15px;color:var(--navy)}
+.panel-head small{color:var(--muted)}
+.subhead{font-size:12px;letter-spacing:.09em;font-weight:800;color:#566d84;text-transform:uppercase;margin:20px 0 10px}
+
+.top-band{display:grid;grid-template-columns:1.1fr 1.6fr;gap:14px;margin-bottom:14px}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lane{border:1px solid #d5e1eb;border-radius:12px;padding:13px;background:#fbfdff}
+.lane-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#4f667d;text-transform:uppercase;margin-bottom:11px;padding-bottom:8px;border-bottom:1px dashed #d8e4ee}
+.lane-title b{background:var(--navy);color:#fff;border-radius:50%;width:21px;height:21px;display:inline-grid;place-items:center;font-size:11px;margin-right:6px}
+.node-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.node-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.node-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.node-grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+
+.node{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d4e0eb;border-left:5px solid var(--accent,var(--teal));border-radius:10px;padding:12px;transition:transform .14s,box-shadow .14s,border-color .14s;box-shadow:0 2px 6px rgba(14,34,61,.03)}
+.node:hover,.node.active{transform:translateY(-2px);box-shadow:0 9px 20px rgba(14,34,61,.12);border-color:var(--accent,var(--teal))}
+.node .tag{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent,var(--teal));font-weight:800}
+.node strong{display:block;font-size:15px;margin:3px 0 4px;line-height:1.2;color:var(--navy)}
+.node small{display:block;color:#556c83;font-size:12px;line-height:1.35}
+.node.tint{background:color-mix(in srgb,var(--accent,var(--teal)) 5%,#fff)}
+
+.flowline{margin:16px 0;padding:12px 15px;background:#eaf6f5;border:1px solid #cbe6e3;border-radius:10px;display:flex;align-items:center;gap:12px;color:#0b5957;font-size:13px;flex-wrap:wrap}
+.flowline .chain{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.flowline .chain span{font-weight:700}
+.flowline .chain span:not(:last-child):after{content:"→";padding-left:8px;color:#087d79}
+
+.guard-strip{margin-top:16px;background:#e8f0f7;border:1px solid #cad8e6;border-radius:10px;padding:12px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#2c4762;font-size:12px;font-weight:600}
+.guard-strip strong{color:var(--navy)}
+.guard-strip span{padding-left:12px;border-left:1px solid #b9cde0}
+.guard-strip span:first-of-type{border-left:0;padding-left:0}
+
+/* Problem Matrix */
+.prob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.prob-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;border-top:4px solid var(--accent,var(--blue))}
+.prob-card h4{margin:4px 0 7px;font-size:16px;color:var(--navy)}
+.prob-card .reg{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--accent,var(--blue))}
+.prob-card p{margin:0 0 8px;color:#475f77;font-size:13px}
+.prob-card .fix{background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12px;color:#1d4266}
+
+/* Agent Cards & Filter */
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;align-items:center}
+.pill{border:1px solid #c9d8e4;background:#fff;color:#35536e;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700}
+.pill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{flex:1;min-width:240px;border:1px solid #c6d5e2;border-radius:8px;padding:8px 12px;background:#fff}
+
+.agent-detail-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.side-list{display:flex;flex-direction:column;gap:6px;position:sticky;top:68px;max-height:78vh;overflow:auto}
+.side-btn{text-align:left;border:1px solid #d4e0eb;background:#fff;border-radius:9px;padding:10px 12px;color:#284662}
+.side-btn:hover{background:#f4f9fc}
+.side-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.side-btn small{display:block;opacity:.78;font-size:11px;margin-top:2px}
+.detail-box{border:1px solid var(--line);background:#fff;border-radius:14px;padding:22px}
+.detail-box h3{margin:4px 0 8px;font-size:24px;color:var(--navy)}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#e6f1fa;color:#22537d}
+.badge.auto{background:#e3f5ec;color:#1b6d46}
+.badge.hitl{background:#fff0dc;color:#8e5316}
+.badge.sec{background:#fbe9ed;color:#932e42}
+.badge.mcp{background:#efeafc;color:#5a3d9c}
+
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.subcard{border:1px solid #e1eaf2;background:#f9fcfe;border-radius:10px;padding:14px}
+.subcard h4{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#587088}
+.subcard ul{margin:0;padding-left:18px}
+.subcard li{margin:0 0 6px;color:#27425d;font-size:13px}
+.code-pills{display:flex;flex-wrap:wrap;gap:6px}
+.code-pills code{background:#edf3f8;color:#164670;padding:4px 8px;border-radius:5px;font-size:12px}
+
+/* Sequence Player */
+.player-controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);padding:12px;border-radius:11px;margin-bottom:14px}
+.player-controls label{font-size:12px;font-weight:800;color:#4f667d;text-transform:uppercase;letter-spacing:.05em}
+.player-controls select{border:1px solid #c3d3e0;border-radius:7px;background:#fff;padding:7px 10px;color:var(--navy);min-width:260px}
+.player-controls .spacer{flex:1}
+.primary{border:0;background:var(--teal);color:#fff;border-radius:8px;padding:8px 13px;font-weight:700;font-size:13px}
+.secondary{border:1px solid #c7d6e3;background:#fff;color:#254969;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px}
+.player-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:15px;align-items:start}
+.sequence-wrap{background:#fff;border:1px solid var(--line);border-radius:13px;overflow-x:auto;padding:10px 0}
+.sequence-svg{display:block;width:100%;min-width:1120px}
+.sequence-detail{position:sticky;top:68px;background:#fff;border:1px solid var(--line);border-top:5px solid var(--teal);border-radius:12px;padding:18px;min-height:380px}
+.sequence-detail .count{color:var(--teal);font-size:11px;letter-spacing:.1em;font-weight:800;text-transform:uppercase}
+.sequence-detail h3{font-size:20px;line-height:1.2;margin:7px 0 9px;color:var(--navy)}
+.event-name{display:block;background:#eff5fa;border-radius:6px;padding:8px;color:#1e537d;font-size:12px;overflow-wrap:anywhere}
+.sequence-detail h4{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#5f768c;margin:15px 0 6px}
+.state-box{background:#e9f6f4;border-left:4px solid #0d918a;padding:10px 12px;border-radius:0 7px 7px 0;color:#125452;font-weight:600;font-size:13px}
+.state-box.gate{background:#fff4e6;border-left-color:#c27a2a;color:#734a1c}
+.seq-progress{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.seq-progress button{width:30px;height:30px;border-radius:50%;border:1px solid #cfe0ec;background:#fff;color:#4a6b84;font-size:12px;font-weight:800}
+.seq-progress button.done{background:#e4f3f1;border-color:#aadbd5;color:#076f6a}
+.seq-progress button.current{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* Tables & Code Trees */
+.table-wrap{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid #e6eef4;padding:10px 13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#556c84;background:#f5f9fc;position:sticky;top:0}
+tbody tr:hover{background:#f7fbfd}
+pre.tree{background:#0f2138;color:#dce9f5;padding:16px 18px;border-radius:12px;overflow:auto;font-size:12.5px;line-height:1.55;margin:0}
+pre.tree .cmt{color:#86b5d9}
+
+/* Walkthrough */
+.guide{display:grid;grid-template-columns:1fr minmax(280px,360px);gap:18px}
+.guide-card,.guide-side{border:1px solid var(--line);border-radius:14px;background:#fff;padding:22px}
+.progress-track{display:flex;gap:5px;margin:0 0 20px}
+.progress-track button{height:8px;flex:1;border:0;border-radius:5px;background:#d9e4ed}
+.progress-track button.on{background:var(--teal)}
+.guide-card h3{font-size:28px;line-height:1.18;margin:8px 0 11px;color:var(--navy)}
+.guide-card .lead{font-size:16px;color:#2b445d;margin:0 0 16px}
+.guide-card ul{padding-left:20px;margin:0 0 20px}
+.guide-card li{margin:0 0 9px}
+.key-say{background:#fff4e6;border-left:4px solid #c98a3e;padding:11px 13px;color:#6c471f;border-radius:0 8px 8px 0;font-size:13px}
+
+/* Slide-over Drawer */
+.overlay[hidden]{display:none}
+.overlay{position:fixed;inset:0;background:rgba(10,27,48,.58);z-index:60;display:flex;justify-content:flex-end}
+.drawer{width:min(740px,100%);height:100%;background:#fff;overflow:auto;box-shadow:-16px 0 48px rgba(4,21,40,.32);display:flex;flex-direction:column}
+.drawer-header{padding:20px 24px 16px;background:#f5f9fc;border-bottom:1px solid #dbe5ef;position:sticky;top:0;z-index:2}
+.drawer-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.drawer-kicker{font-size:11px;letter-spacing:.1em;color:var(--accent,var(--teal));font-weight:900;text-transform:uppercase}
+.drawer h2{font-size:26px;line-height:1.16;margin:4px 0 6px;color:var(--navy)}
+.drawer-header p{margin:0;color:#4f6780}
+.close{border:1px solid #c5d4e2;background:#fff;border-radius:8px;color:#214362;padding:6px 11px;font-weight:800}
+.drawer-body{padding:18px 24px 32px;flex:1}
+.d-sec{margin:0 0 18px}
+.d-sec h4{font-size:11px;letter-spacing:.09em;color:#5e758c;text-transform:uppercase;margin:0 0 8px}
+.d-sec ul{margin:0;padding-left:18px}
+.d-sec li{margin:0 0 6px}
+.fact{border-left:4px solid var(--accent,var(--teal));background:#f4f8fb;padding:11px 13px;border-radius:0 8px 8px 0}
+.related{display:flex;gap:7px;flex-wrap:wrap}
+.related button{background:#edf4fb;border:1px solid #c8dbe9;color:#1b4b75;padding:6px 10px;border-radius:7px;font-weight:600;font-size:12px}
+.drawer-footer{border-top:1px solid #e0e9f0;padding:12px 24px;display:flex;justify-content:space-between;gap:10px;position:sticky;bottom:0;background:#fff}
+
+.notice{border-left:4px solid #c98a3e;background:#fff7ea;padding:12px 16px;border-radius:0 9px 9px 0;color:#6e4b20;margin:14px 0}
+footer{font-size:12px;color:#697e92;margin-top:26px;padding-top:14px;border-top:1px solid #d7e3ec}
+
+/* Acronym / Short-Form Hover Tooltips */
+.term{border-bottom:1.5px dotted color-mix(in srgb,currentColor 55%,transparent);cursor:help;border-radius:2px;transition:background .12s}
+.term:hover,.term:focus-visible{background:rgba(8,125,121,.13);outline:none}
+header .term{border-bottom-color:rgba(138,224,216,.7)}
+header .term:hover{background:rgba(138,224,216,.2)}
+#termTip{position:fixed;z-index:95;max-width:340px;background:#0d213b;color:#eef5fb;border:1px solid #2b4c73;border-top:3px solid #26b4ab;border-radius:10px;padding:10px 13px;box-shadow:0 14px 34px rgba(5,18,36,.36);pointer-events:none;font-size:12.5px;line-height:1.42}
+#termTip[hidden]{display:none}
+#termTip .tt-top{display:flex;align-items:baseline;gap:7px;margin-bottom:4px;flex-wrap:wrap}
+#termTip .tt-abbr{background:#18476b;color:#8ae0d8;font-weight:800;font-size:11px;padding:2px 6px;border-radius:4px;letter-spacing:.05em}
+#termTip .tt-full{font-weight:750;color:#fff;font-size:13px}
+#termTip .tt-def{color:#c9daea;font-size:12px}
+
+@media(max-width:1200px){
+  .top-band,.pillars,.prob-grid,.node-grid-4,.node-grid-5,.player-grid,.guide{grid-template-columns:1fr}
+  .agent-detail-grid{grid-template-columns:1fr}
+  .side-list{position:static;max-height:240px}
+}
+@media(max-width:780px){
+  .node-grid-2,.node-grid-3,.two-col{grid-template-columns:1fr}
+  .nav{position:static}
+}
+@media print{
+  .nav,.tools,.overlay,#termTip{display:none!important}
+  .term{border-bottom:0}
+  header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .view[hidden]{display:block!important;page-break-before:always}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head">
+    <div>
+      <div class="eyebrow">POLYNOMIAL AI · NEXUS PLATFORM ARCHITECTURE · PHILIPPINE BANKING (UNO PILOT)</div>
+      <h1>NEXUS Backend &amp; Multi-Agent Control Center Architecture</h1>
+      <p>Complete logical &amp; engineering blueprint for Philippine banking operations: Frank (Fraud) · Louis (Loan Underwriting) · Sarah (Security) · Charlie (Compliance) · Nexus (CXO &amp; Voice Orchestrator), built on Python Clean Architecture, pydantic-ai, MCP, Redis Streams, AWS Bedrock &amp; Entra ID.</p>
+    </div>
+    <div class="meta">
+      <span>BSP · AFASA (RA 12010) · RA 10173</span>
+      <span>Mambu · InstaPay · PESONet</span>
+      <span>Python 3.12 · pydantic-ai · FastAPI</span>
+      <span style="background:rgba(38,180,171,.2);border-color:rgba(138,224,216,.45);color:#bdf4ee">Hover underlined terms for definitions</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="tabs" role="tablist" aria-label="Architecture Views">
+    <button class="tab" data-view="overview" role="tab" aria-selected="true">1. Platform Overview</button>
+    <button class="tab" data-view="agents" role="tab" aria-selected="false">2. Agents &amp; Digital Employees</button>
+    <button class="tab" data-view="sequence" role="tab" aria-selected="false">3. Live Flow Player</button>
+    <button class="tab" data-view="backend" role="tab" aria-selected="false">4. Python Clean Arch &amp; APIs</button>
+    <button class="tab" data-view="data" role="tab" aria-selected="false">5. Connectors, MCP &amp; Mock Bank DB</button>
+    <button class="tab" data-view="governance" role="tab" aria-selected="false">6. Governance, SOPs &amp; Security</button>
+    <button class="tab" data-view="walkthrough" role="tab" aria-selected="false">7. Executive Walkthrough</button>
+  </div>
+  <div class="tools">
+    <button class="tool" id="presentBtn">⛶ Present</button>
+    <button class="tool" id="printBtn">⎙ Print</button>
+  </div>
+</nav>
+
+<main>
+  <!-- VIEW 1: PLATFORM OVERVIEW -->
+  <section class="view" id="overview">
+    <div class="intro">
+      <div>
+        <h2>Complete Nexus Architecture &amp; Philippine Banking Problem Mapping</h2>
+        <p>Click any component block below to inspect its responsibilities, ports, contracts, autonomous vs. approval-gated actions, and failure recovery rules.</p>
+      </div>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--teal)"></i>CXO &amp; Voice Layer</span>
+        <span><i class="swatch" style="background:var(--blue)"></i>Specialist Agents</span>
+        <span><i class="swatch" style="background:var(--violet)"></i>Connectors &amp; MCP</span>
+        <span><i class="swatch" style="background:var(--amber)"></i>Governance &amp; SOPs</span>
+        <span><i class="swatch" style="background:var(--red)"></i>Data &amp; Event Infra</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <strong>Logical Architecture — Nexus CXO Orchestrator + 3-Pillar Agent Control Center</strong>
+        <small>Backend-first design · Zero shadow duplication of live bank ledgers · Swappable Redis Streams → Kafka event bus</small>
+      </div>
+
+      <div class="top-band">
+        <div class="lane">
+          <div class="lane-title"><span><b>0</b>Channels &amp; Identity Entry</span><span>Entra OIDC</span></div>
+          <div class="node-grid-2" id="grid-channels"></div>
+        </div>
+        <div class="lane">
+          <div class="lane-title"><span><b>1</b>NEXUS — CXO &amp; Multi-Agent Orchestrator</span><span>Live In-Thread Handoffs</span></div>
+          <div class="node-grid-3" id="grid-nexus"></div>
+        </div>
+      </div>
+
+      <div class="subhead">Specialist Digital Employees (Domain Agents + Integrated Peers)</div>
+      <div class="node-grid-5" id="grid-agents" style="margin-bottom:14px"></div>
+
+      <div class="subhead">Agent Control Center — 3 Core Platform Pillars</div>
+      <div class="pillars">
+        <div class="lane">
+          <div class="lane-title"><span><b>A</b>Connectors &amp; Integrations</span><span>No Live DB Copy</span></div>
+          <div id="grid-pillar-conn" style="display:grid;gap:10px"></div>
+        </div>
+        <div class="lane">
+          <div class="lane-title"><span><b>B</b>Agent Management &amp; SOPs</span><span>Maker-Checker</span></div>
+          <div id="grid-pillar-agents" style="display:grid;gap:10px"></div>
+        </div>
+        <div class="lane">
+          <div class="lane-title"><span><b>C</b>Governance &amp; Security</span><span>Fail-Closed</span></div>
+          <div id="grid-pillar-gov" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+
+      <div class="flowline">
+        <strong>End-to-End Request / Event Path</strong>
+        <div class="chain">
+          <span>Channel (CXO Chat / Voice / Stream Event / Webhook)</span>
+          <span>Entra Auth &amp; RBAC Scope</span>
+          <span>Nexus / Specialist Agent (pydantic-ai)</span>
+          <span>Policy &amp; Token Reservation Gate</span>
+          <span>Tool Broker &amp; MCP Gateway</span>
+          <span>Bank Adapter or Mock PH Sandbox</span>
+          <span>Langfuse Trace + Immutable Audit Log</span>
+        </div>
+      </div>
+
+      <div class="subhead">Persistence, Streaming, LLM Gateway &amp; Philippine Bank Sandbox</div>
+      <div class="node-grid-4" id="grid-infra"></div>
+
+      <div class="guard-strip">
+        <strong>Non-Negotiable Banking Controls:</strong>
+        <span>Write actions gated by Policy Engine (AFASA holds, loan approvals, regulator filings require HITL token)</span>
+        <span>RA 10173 PII detection &amp; masking before LLM egress</span>
+        <span>AWS Bedrock ap-southeast-1 (Singapore) with atomic PHP/token cap</span>
+        <span>Read-through adapters (never clone live core ledger)</span>
+      </div>
+    </div>
+
+    <div class="subhead">Philippine Banking Problems Solved by Nexus</div>
+    <div class="prob-grid" id="probGrid"></div>
+  </section>
+
+  <!-- VIEW 2: AGENTS & DIGITAL EMPLOYEES -->
+  <section class="view" id="agents" hidden>
+    <div class="intro">
+      <div>
+        <h2>Specialist Digital Employees &amp; Nexus Orchestrator</h2>
+        <p>Detailed specification for Frank, Louis, Sarah, Charlie, Nexus, plus integration contracts for Una and Data Prism. Every agent follows the strict Clean Architecture package layout.</p>
+      </div>
+    </div>
+    <div class="agent-detail-grid">
+      <nav class="side-list" id="agentSideList" aria-label="Agents"></nav>
+      <article class="detail-box" id="agentDetailBox"></article>
+    </div>
+  </section>
+
+  <!-- VIEW 3: LIVE FLOW PLAYER -->
+  <section class="view" id="sequence" hidden>
+    <div class="intro">
+      <div>
+        <h2>Interactive End-to-End Banking Flow Player</h2>
+        <p>Step through real Philippine banking workflows—from Redis Streams pre-factor fraud detection and AFASA 4-hour holds to LiveKit voice CXO orchestration.</p>
+      </div>
+    </div>
+    <div class="player-controls">
+      <label for="scenarioSelect">Scenario</label>
+      <select id="scenarioSelect"></select>
+      <span class="spacer"></span>
+      <button class="secondary" id="seqPrev">← Prev</button>
+      <button class="primary" id="seqPlay">▶ Play</button>
+      <button class="secondary" id="seqNext">Next →</button>
+      <span id="seqStatus" style="font-weight:800;color:var(--navy);min-width:72px;text-align:center"></span>
+    </div>
+    <div class="player-grid">
+      <div>
+        <div class="sequence-wrap">
+          <svg id="sequenceSvg" class="sequence-svg" role="img" aria-label="Sequence Diagram"></svg>
+        </div>
+        <div class="seq-progress" id="seqProgress"></div>
+        <div style="font-size:12px;color:var(--muted)">Tip: Use keyboard <code>←</code> / <code>→</code> to step through boundaries, or <code>Space</code> to play/pause.</div>
+      </div>
+      <aside class="sequence-detail">
+        <div class="count" id="seqCount"></div>
+        <h3 id="seqTitle"></h3>
+        <code class="event-name" id="seqEvent"></code>
+        <h4>What Happens</h4>
+        <p id="seqDesc" style="color:#385068"></p>
+        <h4>Payload / Contract Across Boundary</h4>
+        <p id="seqPayload" style="color:#385068;font-size:13px"></p>
+        <h4>Resulting State / Control Decision</h4>
+        <div class="state-box" id="seqState"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEW 4: PYTHON CLEAN ARCH & APIS -->
+  <section class="view" id="backend" hidden>
+    <div class="intro">
+      <div>
+        <h2>Python 3.12+ Clean / Hexagonal Backend Blueprint</h2>
+        <p>Dependency direction flows strictly inward: <code>presentation → application → domain → core</code>. Infrastructure implements <code>core</code> ports; <code>container</code> is the sole DI wiring root.</p>
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:0;margin-bottom:18px">
+      <div class="panel" style="margin:0">
+        <div class="panel-head"><strong>Target Repository Layout (<code>src/</code>)</strong><small>Strict Hexagonal Boundaries</small></div>
+        <pre class="tree" id="repoTree"></pre>
+      </div>
+      <div class="panel" style="margin:0">
+        <div class="panel-head"><strong>Specialist Agent Package Pattern &amp; Event Seam</strong><small>One package per agent + IEventBus swap seam</small></div>
+        <pre class="tree" id="agentPatternTree"></pre>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><strong>FastAPI REST, SSE Streaming &amp; LiveKit Voice Endpoints</strong><small>Backend API Surface (OpenAPI 3.1)</small></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Method &amp; Path</th><th>Layer / Handler</th><th>Auth &amp; Policy</th><th>Purpose &amp; Behavior</th></tr></thead>
+          <tbody id="apiRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: CONNECTORS, MCP & MOCK BANK DB -->
+  <section class="view" id="data" hidden>
+    <div class="intro">
+      <div>
+        <h2>Connectors, MCP Gateway &amp; Mock Philippine Bank Sandbox</h2>
+        <p>Live banks prohibit shadow ledger duplication. All queries flow through a typed Tool Broker &amp; MCP Gateway—backed today by a realistic Mock Philippine Bank Sandbox simulating Mambu, LOS, Mailboxes, Jira/Teams &amp; SBOM.</p>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="pill on" data-dmode="sandbox">Mock Bank &amp; Nexus Schema Explorer</button>
+      <button class="pill" data-dmode="mcp">Connectors, MCP Servers &amp; Tools</button>
+      <button class="pill" data-dmode="streams">Redis Streams → Kafka Bus Design</button>
+    </div>
+
+    <div id="data-sandbox">
+      <div class="bar">
+        <input class="search" id="dbSearch" placeholder="Filter tables or columns (e.g. instapay, afasa, mambu, sop, approval, redis)...">
+      </div>
+      <div class="agent-detail-grid">
+        <nav class="side-list" id="dbList"></nav>
+        <article class="detail-box" id="dbDetail"></article>
+      </div>
+    </div>
+
+    <div id="data-mcp" hidden>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Connector / MCP Server</th><th>Type &amp; Transport</th><th>Bank Target / Sandbox Source</th><th>Allowed Scopes &amp; Secret Ref</th><th>Bound Agents</th></tr></thead>
+          <tbody id="mcpRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="data-streams" hidden>
+      <div class="panel">
+        <div class="panel-head"><strong>Event Bus Architecture: Redis Streams (Current) → Kafka (Drop-In Upgrade)</strong><small>Abstracted via core/interfaces/events/i_event_bus.py</small></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Stream / Topic Name</th><th>Producer</th><th>Consumer Group &amp; Agent</th><th>Payload Contract</th><th>SLA / Handling</th></tr></thead>
+            <tbody id="streamRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 6: GOVERNANCE, SOPS & SECURITY -->
+  <section class="view" id="governance" hidden>
+    <div class="intro">
+      <div>
+        <h2>Governance, SOP Lifecycle, HITL Gates &amp; Banking Security</h2>
+        <p>How Nexus combines autonomous digital-employee speed with bank-grade fail-closed controls across Entra ID, AWS Bedrock, RA 10173 PII masking, and AFASA accountability.</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:0;margin-bottom:18px">
+      <div class="panel" style="margin:0">
+        <div class="panel-head"><strong>Action Policy Matrix: Autonomous vs. Approval-Gated</strong><small>Enforced at Tool Broker before execution</small></div>
+        <div class="table-wrap">
+          <table style="min-width:520px">
+            <thead><tr><th>Action / Tool</th><th>Agent</th><th>Mode</th><th>Control / Rationale</th></tr></thead>
+            <tbody id="policyRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" style="margin:0">
+        <div class="panel-head"><strong>SOP &amp; Learning Lifecycle (Maker-Checker)</strong><small>From SOP teaching to safe global promotion</small></div>
+        <div id="sopLifecycleBox"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><strong>Enterprise Security, Token Governance &amp; Observability Stack</strong><small>Aligned to UNO Infrastructure &amp; Philippine Regulations</small></div>
+      <div class="node-grid-4" id="secGrid"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 7: EXECUTIVE WALKTHROUGH -->
+  <section class="view" id="walkthrough" hidden>
+    <div class="intro">
+      <div>
+        <h2>Executive &amp; Engineering Architecture Walkthrough</h2>
+        <p>8-step guided presentation deck for explaining the complete Nexus architecture to senior leadership and engineering leads.</p>
+      </div>
+    </div>
+    <div class="guide">
+      <div class="guide-card">
+        <div class="progress-track" id="wtProgress"></div>
+        <div id="wtStepLabel" style="font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--teal);text-transform:uppercase"></div>
+        <h3 id="wtTitle"></h3>
+        <p class="lead" id="wtLead"></p>
+        <ul id="wtBullets"></ul>
+        <div style="display:flex;gap:10px">
+          <button class="secondary" id="wtPrev">← Previous</button>
+          <button class="primary" id="wtNext">Next Step →</button>
+        </div>
+      </div>
+      <aside class="guide-side">
+        <h4 style="margin:0 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#556c84">Boundary Contract</h4>
+        <p id="wtContract" style="color:#2b4661"></p>
+        <h4 style="margin:16px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#556c84">Components Involved</h4>
+        <div class="code-pills" id="wtNodes" style="margin-bottom:16px"></div>
+        <h4 style="margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#556c84">Key Point to Emphasize</h4>
+        <div class="key-say" id="wtTalk"></div>
+      </aside>
+    </div>
+  </section>
+
+  <footer>
+    NEXUS Multi-Agent Banking Platform Architecture · Philippine Banking Reference (UNO Pilot: BSP / AFASA RA 12010 / Circular 1140 / RA 10173 / Mambu / InstaPay / PESONet) · Self-contained offline presentation artifact.
+  </footer>
+</main>
+
+<!-- Slide-over Component Detail Drawer -->
+<div class="overlay" id="overlay" hidden>
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div class="drawer-head-top">
+        <div>
+          <div class="drawer-kicker" id="drawerKicker"></div>
+          <h2 id="drawerTitle"></h2>
+        </div>
+        <button class="close" id="closeDrawer">✕ Close</button>
+      </div>
+      <p id="drawerSummary"></p>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer">
+      <button class="secondary" id="drawerPrev">← Prev Component</button>
+      <button class="secondary" id="drawerNext">Next Component →</button>
+    </div>
+  </aside>
+</div>
+
+<div id="termTip" role="tooltip" hidden></div>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* =========================================================================
+   1. ARCHITECTURE COMPONENTS (Overview Canvas + Slide-Over Drawer)
+   ========================================================================= */
+const COL = {
+  teal: '#087d79', blue: '#1f68ad', green: '#1f7f53',
+  violet: '#6749ad', amber: '#a86420', red: '#b33f54', slate: '#4e6780'
+};
+
+const COMP = [
+  // Channels
+  {
+    id: 'ch_chat', group: 'channels', accent: COL.teal, tag: 'API + SSE',
+    title: 'CXO & Ops REST / SSE Gateway',
+    sub: 'FastAPI streaming endpoints for Ask Nexus, agent runs, approvals & SOP studio.',
+    resp: [
+      'Exposes authenticated REST + Server-Sent Events (SSE) endpoints for real-time agent thinking steps, handoffs, and structured responses.',
+      'Validates Entra ID JWT tokens, extracts user roles/team scopes, and enforces idempotency keys on mutating commands.',
+      'Decoupled from any single UI—serves executive portals, ops consoles, or CLI clients cleanly.'
+    ],
+    contracts: ['POST /v1/nexus/ask (SSE stream)', 'POST /v1/approvals/{id}/decide', 'GET /v1/agents/{id}/telemetry'],
+    rules: ['Zero business logic in FastAPI routes; routes delegate strictly to Application workflows.', 'Rechecks user entitlements on thread reopen and evidence drill-down.'],
+    failure: ['SSE disconnects resume cleanly from last event_id stored in PostgreSQL/Redis.', 'Returns HTTP 429 on token budget exhaustion or rate limit breach.'],
+    related: ['nx_router', 'ch_voice', 'gov_rbac']
+  },
+  {
+    id: 'ch_voice', group: 'channels', accent: COL.teal, tag: 'Voice Channel',
+    title: 'LiveKit Voice Gateway',
+    sub: 'Real-time voice interface for CEO/CFO/CRO into Nexus via STT → Orchestrator → TTS.',
+    resp: [
+      'Hosts real-time WebRTC voice rooms via LiveKit for hands-free executive briefings and urgent incident inquiries.',
+      'Streams speech-to-text (STT) transcripts into the exact same INexusOrchestrator port used by chat.',
+      'Synthesizes concise spoken summaries while pushing full tables/evidence links to the companion session.'
+    ],
+    contracts: ['LiveKit Room Token Endpoint', 'INexusOrchestrator.respond(channel="voice")', 'VoiceTurnTranscript + AudioStream'],
+    rules: ['Voice sessions inherit full Entra ID identity and RBAC scope—never anonymous.', 'High-risk approval actions (account freeze, loan sign-off) cannot execute on voice alone; voice triggers an explicit approval card/token check.'],
+    failure: ['STT confidence below threshold prompts a single targeted voice clarification.', 'Drops cleanly to text transcript fallback if audio stream degrades.'],
+    related: ['ch_chat', 'nx_router', 'gov_pii']
+  },
+
+  // Nexus Layer
+  {
+    id: 'nx_router', group: 'nexus', accent: COL.teal, tag: 'Orchestrator',
+    title: 'Nexus Intent & Dept Router',
+    sub: 'Classifies CXO queries and dispatches one or multiple specialist digital employees.',
+    resp: [
+      'Understands executive queries across Fraud, Lending, Security, Compliance, Customer Support, and Analytics.',
+      'Maintains structured thread state (selected agents, active filters, time windows, pending approvals).',
+      'Supports direct department queries as well as cross-cutting CXO questions ("Why did fraud & loan delays spike today?").'
+    ],
+    contracts: ['INexusOrchestrator', 'NexusPlan (target_agents[], sub_queries[])', 'ThreadStateRecord'],
+    rules: ['Nexus never invents banking metrics; it delegates domain execution to specialist agent ports.', 'Respects caller RBAC intersection: Nexus cannot invoke an agent or scope the caller lacks permission to view.'],
+    failure: ['Ambiguous queries produce one crisp clarification question rather than guessing.', 'Partial specialist failures still render available agent updates with explicit failure notices.'],
+    related: ['nx_handoff', 'nx_synth', 'ag_frank', 'ag_louis']
+  },
+  {
+    id: 'nx_handoff', group: 'nexus', accent: COL.teal, tag: 'Multi-Agent',
+    title: 'Live In-Thread Agent Handoff',
+    sub: 'Brings Frank, Louis, Sarah, Charlie, or Una directly into the conversation.',
+    resp: [
+      'Invokes specialist ports (IFrankAgent, ILouisAgent, ISarahAgent, ICharlieAgent) concurrently via asyncio.',
+      'Streams attribution events ("Bringing Frank into the thread…") so leadership sees which digital employee answered what.',
+      'Passes typed HandoffContext (correlation_id, caller_identity, scoped_filters) without leaking raw prompts across boundaries.'
+    ],
+    contracts: ['AgentHandoffRequest', 'AgentHandoffResult (summary, evidence_refs[], pending_approvals[])'],
+    rules: ['Each specialist runs under its own UsageLimits (max tool calls & token reservation).', 'Agents never call another agent with elevated permissions beyond the caller scope.'],
+    failure: ['Per-agent timeout (e.g., 15s) isolates slow connectors without blocking healthy agents.'],
+    related: ['nx_router', 'nx_synth', 'gov_tokens']
+  },
+  {
+    id: 'nx_synth', group: 'nexus', accent: COL.teal, tag: 'Synthesis',
+    title: 'Executive Synthesizer & Follow-Up',
+    sub: 'Merges multi-agent evidence into a unified CXO answer and triggers follow-ups.',
+    resp: [
+      'Combines verified outputs from multiple agents into concise executive briefings (board/CFO metrics, open incidents, SLAs).',
+      'Handles follow-up directives such as "Expedite Frank’s critical hold" or "Assign Charlie’s BSP gap to Compliance Lead".',
+      'Attaches exact source lineage (case IDs, Jira keys, run IDs) to every figure.'
+    ],
+    contracts: ['NexusResponse (answer, agent_contributions[], citations[], action_cards[])'],
+    rules: ['Numeric figures must come strictly from deterministic tool/view outputs, never LLM estimation.', 'Follow-up action commands route through Policy & Approval Gate before mutation.'],
+    failure: ['If two agents return conflicting counts (e.g., Mambu vs. EDW lag), displays the reconciliation delta explicitly.'],
+    related: ['nx_handoff', 'ch_voice', 'gov_audit']
+  },
+
+  // Specialist Agents
+  {
+    id: 'ag_frank', group: 'agents', accent: COL.red, tag: 'Fraud · AFASA',
+    title: 'Frank — Pre-Factor & Post-Factor Fraud',
+    sub: 'Monitors InstaPay/GCash baselines pre-factor; handles 4-hr BSF/AFASA notices post-factor.',
+    resp: [
+      'Pre-Factor Engine: Consumes Redis Streams transaction & OTP events, compares against per-account 90-day baselines (e.g. PHP 30 avg vs PHP 10k+ sudden credit, fan-out velocity, SIM-swap + new device).',
+      'Post-Factor Engine: Parses inter-bank/BSF scam notifications, enforces 4-hour SLA timers under AFASA (RA 12010), correlates accounts in Mambu.',
+      'Digital Employee Actions: Raises watchlists, creates Jira fraud cases, alerts Risk teams on Microsoft Teams/Slack, and queues HITL account-freeze requests.'
+    ],
+    contracts: ['IFrankAgent', 'Stream: bank.tx.events & bank.otp.events', 'Tools: get_account_baseline, flag_account, freeze_account (HITL)'],
+    rules: ['Evaluates anomalies against each account’s own behavioral baseline, not static global thresholds.', 'freeze_account is strictly blocked until an authorized Risk officer signs the HITL approval token.'],
+    failure: ['If Mambu core read times out, falls back to cached baseline snapshot and marks alert as partial_enrichment.', 'SLA breach warning escalates automatically at 2h and 3.5h marks.'],
+    related: ['inf_streams', 'gov_policy', 'conn_mcp']
+  },
+  {
+    id: 'ag_louis', group: 'agents', accent: COL.blue, tag: 'Lending · QA',
+    title: 'Louis — Loan Underwriting Assistant',
+    sub: 'Unifies Email/WhatsApp/LOS intake, verifies PhilSys/TIN/ITR/payslips & flags credit risk.',
+    resp: [
+      'Monitors loan-desk mailbox & document lake for applicant submissions (PhilSys ID, TIN, ITR, 3-month payslips, bank statements).',
+      'Extracts structured fields via OCR/IDP, cross-checks against Mambu & Loan Origination DB, and detects unreadable or missing documents.',
+      'Autonomously emails/messages applicants for missing docs; computes DTI/risk summary and refers complete files to Credit Officers for HITL approval.'
+    ],
+    contracts: ['ILouisAgent', 'Tools: query_loan_application, extract_loan_docs, request_applicant_info, assess_loan_risk'],
+    rules: ['Never approves or declines a loan autonomously; emits a structured credit recommendation memo for a human officer.', 'Masks full PhilSys/TIN/account numbers in outbound emails (RA 10173).'],
+    failure: ['Unreadable PDFs route directly to an exception bucket and trigger an automated polite re-upload request.', 'Sanctions/PEP false positives escalate to Compliance review queue.'],
+    related: ['conn_db', 'gov_pii', 'gov_policy']
+  },
+  {
+    id: 'ag_sarah', group: 'agents', accent: COL.violet, tag: 'Security · Hermes',
+    title: 'Sarah — Cyber, Supply-Chain & API Security',
+    sub: 'Watches SBOM/CVEs for N-day patches, API/DoS bursts, PAT anomalies & prompt injections.',
+    resp: [
+      'Supply-Chain / CVE Watch: Tracks bank code-index & SBOM packages (payment gateways, auth SDKs); detects upstream security patches before N-day exploits hit production and opens prioritized Jira + Teams alerts.',
+      'Runtime & API Defense: Correlates API gateway traffic spikes, DoS patterns, and Personal Access Token (PAT) usage from anomalous IPs.',
+      'AI Security Posture: Aggregates prompt-injection blocks and RA 10173 PII incidents across all Nexus agents.'
+    ],
+    contracts: ['ISarahAgent', 'Stream: bank.sec.events', 'Tools: scan_sbom_dependencies, check_pat_anomalies, quarantine_mailbox_thread, open_patch_pr'],
+    rules: ['Can open security patch PRs and quarantine suspicious inbound threads autonomously, but NEVER merges to main or modifies production firewall rules without Security Lead approval.', 'Ranks CVEs by reachability in the bank code index to reduce alert fatigue.'],
+    failure: ['Upstream CVE feed outage preserves last known SBOM risk state and alerts Security on-call.'],
+    related: ['gov_pii', 'gov_audit', 'conn_tools']
+  },
+  {
+    id: 'ag_charlie', group: 'agents', accent: COL.amber, tag: 'Compliance · BSP',
+    title: 'Charlie — BSP Compliance & Circular Tracker',
+    sub: 'Ingests BSP/AMLC circulars (e.g. FD rate changes), maps impact & drives Jira closures.',
+    resp: [
+      'Monitors BSP circular bulletins and compliance mailboxes for regulatory directives (e.g., FD base interest rate updates to 7.25%, Circular 1140 ITRM amendments, AMLC reporting deadlines).',
+      'Maps regulatory clauses to impacted bank products, SOPs, and department owners.',
+      'Creates Jira compliance epics/tasks with statutory due dates, tracks owner progress, and prepares examination evidence packs.'
+    ],
+    contracts: ['ICharlieAgent', 'Tools: ingest_bsp_circular, map_policy_impact, create_jira_task, chase_compliance_owner'],
+    rules: ['Never submits formal filings or reports directly to BSP or AMLC; Compliance Officers review and submit via official regulator portals.', 'Flags stale evidence predating the current examination window.'],
+    failure: ['Unparsed circular PDFs create a high-priority manual triage task for the Compliance Lead.'],
+    related: ['conn_tools', 'gov_audit', 'sop_studio']
+  },
+  {
+    id: 'ag_peers', group: 'agents', accent: COL.slate, tag: 'Peer Agents',
+    title: 'Una (CX) & Data Prism (Analytics)',
+    sub: 'Existing Polynomial agents integrated into Nexus via MCP / A2A port contracts.',
+    resp: [
+      'Una: Customer-facing support agent handling mobile/web banking FAQs, card blocks, and verified profile lookups; surfaces customer sentiment & complaint trends to Nexus.',
+      'Data Prism: Governed text-to-SQL analytics engine over curated EDW/Snowflake schemas; supplies Nexus and CFO queries with verified financial aggregations.'
+    ],
+    contracts: ['IUnaBridgePort', 'IDataPrismPort', 'MCP Endpoints: /mcp/kb, /mcp/edw'],
+    rules: ['Data Prism runs strictly read-only SQL on curated schemas (no DDL/DML, no raw PII tables).', 'Una customer transcripts pass RA 10173 PII masking before entering Nexus analytics.'],
+    failure: ['If Data Prism query exceeds row/cost budget, returns summarized aggregate or asks for narrower date filter.'],
+    related: ['nx_handoff', 'conn_db', 'conn_mcp']
+  },
+
+  // Pillar A: Connectors
+  {
+    id: 'conn_api', group: 'pillar_conn', accent: COL.violet, tag: 'Connectors · API',
+    title: 'API & Core Banking Connectors',
+    sub: 'Typed REST/GraphQL adapters for Mambu, Risk Scoring, Sanctions & Payment Rails.',
+    resp: [
+      'Encapsulates bank API authentication (mTLS, OAuth 2.1 client credentials, HMAC signatures) inside Infrastructure adapters.',
+      'Handles Mambu loan/deposit endpoints, InstaPay/PESONet status APIs, Risk Scoring, and Sanctions screening.',
+      'Normalizes heterogeneous vendor payloads into canonical Nexus Pydantic entities.'
+    ],
+    contracts: ['ICoreBankingPort', 'ISanctionsPort', 'IRiskScoringPort'],
+    rules: ['Domain agents never handle raw HTTP clients, API keys, or mTLS certificates.', 'All credentials fetched dynamically via ISecretStore (AWS Secrets Manager / Vault).'],
+    failure: ['Exponential backoff with jitter on 5xx; circuit breaker trips after consecutive failures to protect bank core.'],
+    related: ['conn_mcp', 'conn_db', 'inf_mock']
+  },
+  {
+    id: 'conn_db', group: 'pillar_conn', accent: COL.violet, tag: 'Connectors · DB',
+    title: 'Read-Through DB Adapters (No Cloned Ledger)',
+    sub: 'Scoped read-only views against Loan DB, Core replicas & EDW without copying live data.',
+    resp: [
+      'Executes parameterized, read-only SQL templates against approved bank reporting views or replicas (PostgreSQL LOS, Oracle/Mambu replica, Snowflake EDW).',
+      'Enforces row-level branch/team scoping and column-level PII masking at retrieval time.',
+      'Solves banking database fragmentation by joining canonical entities in-memory per request rather than duplicating bank PII.'
+    ],
+    contracts: ['ILoanRepository (read-through)', 'IWarehouseQueryPort', 'QueryTemplateSpec'],
+    rules: ['Strictly read-only DB roles; zero DDL/DML allowed from agent query paths.', 'Hard row caps and query timeouts (e.g., 8s) protect operational banking databases.'],
+    failure: ['Connector timeout returns structured SourceUnavailable metadata so the agent explains exactly which bank DB did not respond.'],
+    related: ['conn_mcp', 'inf_mock', 'gov_pii']
+  },
+  {
+    id: 'conn_mcp', group: 'pillar_conn', accent: COL.violet, tag: 'Connectors · MCP',
+    title: 'Unified MCP Gateway & Tool Broker',
+    sub: 'Internal Streamable HTTP / stdio MCP servers + Egress-proxied External MCPs.',
+    resp: [
+      'Acts as the single enforcement chokepoint between every pydantic-ai agent and external tools/MCP servers.',
+      'Hosts internal MCP servers (Accounts & Risk MCP, Loan Origination MCP, EDW Schema MCP, KB MCP) on private VPC networks.',
+      'Validates JSON input/output schemas, checks caller+agent+environment permissions, masks PII, and emits audit events on every tool call.'
+    ],
+    contracts: ['IToolBroker.invoke(tool_id, version, actor, args)', 'MCP Streamable HTTP / stdio', 'ToolManifest'],
+    rules: ['Agents never receive raw database credentials—MCP servers wrap all secrets behind workload identities.', 'External vendor MCP servers require security approval and route through an egress proxy with PII scrubbing.'],
+    failure: ['Schema mismatch or disabled tool version blocks execution immediately at the broker (fail-closed).'],
+    related: ['conn_api', 'conn_tools', 'gov_policy']
+  },
+  {
+    id: 'conn_tools', group: 'pillar_conn', accent: COL.violet, tag: 'Connectors · Tools',
+    title: 'Shared Digital Employee Tools',
+    sub: 'Reusable enterprise tools: Teams, Slack, Jira, Email (Gmail/SendGrid), Case Store.',
+    resp: [
+      'Provides standardized, versioned communication and ticketing tools shared across Frank, Louis, Sarah, Charlie, and Nexus.',
+      'Supports Microsoft Teams / Slack notifications, Jira ticket creation & status polling, Gmail/SendGrid applicant/compliance messaging, and Mongo/PG Case Store.'
+    ],
+    contracts: ['post_teams_alert', 'create_jira_issue', 'send_templated_email', 'store_case_record'],
+    rules: ['Tool outputs are normalized and never return bare empty lists/None—always return explicit typed payloads or clear plain-text messages.', 'Outbound emails pass mandatory RA 10173 PII redaction check.'],
+    failure: ['Idempotency keys prevent duplicate Jira tickets or duplicate customer emails on worker retry.'],
+    related: ['conn_mcp', 'ag_frank', 'ag_charlie']
+  },
+
+  // Pillar B: Agent Management
+  {
+    id: 'agm_dir', group: 'pillar_agents', accent: COL.blue, tag: 'Agents · Registry',
+    title: 'Agent Directory & Lifecycle Registry',
+    sub: 'Tracks every agent’s owner, version, model binding, bound tools & operational status.',
+    resp: [
+      'Central catalog of all agents (Frank, Louis, Sarah, Charlie, Nexus, Una, Data Prism) by team, environment, and owner.',
+      'Controls agent lifecycle states (Draft, Sandbox, Active, Paused, Retired); pausing blocks new runs immediately.',
+      'Publishes dependency graph ("Bank Brain") linking Agents → SOPs → Tools → Connectors → Bank Systems.'
+    ],
+    contracts: ['AgentDefinition', 'DependencyEdge (uses, owns, depends_on)', 'PATCH /v1/agents/{id}/status'],
+    rules: ['Every active agent must have a named human owner and an approved SOP version.', 'No agent starts with inherited connector grants; each tool binding is explicit.'],
+    failure: ['Revoking a compromised connector automatically pauses dependent agent flows at the next step.'],
+    related: ['sop_studio', 'gov_audit', 'ag_frank']
+  },
+  {
+    id: 'sop_studio', group: 'pillar_agents', accent: COL.blue, tag: 'Agents · SOPs',
+    title: 'SOP Authoring & Maker-Checker Release',
+    sub: 'Teach an agent an SOP → Test against Mock Fixtures → Independent Review → Publish.',
+    resp: [
+      'Allows process owners to teach/edit an agent’s SOP (trigger, required inputs, decision thresholds, exception paths, escalation owners).',
+      'Runs automated regression tests against pinned Mock Bank fixtures before allowing submission.',
+      'Enforces Maker-Checker separation: the SOP author cannot approve their own SOP release.'
+    ],
+    contracts: ['ISopLifecycleService', 'SopRevision (version, checksum, fixture_results)', 'ApprovalDecision'],
+    rules: ['Unresolved source conflicts or missing exception paths block publication.', 'Emergency Compliance stop immediately suspends an active SOP version.'],
+    failure: ['Optimistic concurrency versioning prevents conflicting edits from overwriting approved rules.'],
+    related: ['agm_learn', 'agm_perf', 'gov_policy']
+  },
+  {
+    id: 'agm_learn', group: 'pillar_agents', accent: COL.blue, tag: 'Agents · Learning',
+    title: 'Learning Loop (Personal vs. Global)',
+    sub: 'Separates private user formatting preferences from bank-wide approved operating rules.',
+    resp: [
+      'Personal Learnings: Captures individual user preferences (e.g., "CFO prefers 3-bullet summary first", "Show PHP rounded to whole pesos") scoped strictly to that user.',
+      'Global Learnings: Agent-suggested or analyst-proposed operational improvements (e.g., "Salary credits on 1st within 6-mo baseline are non-anomalous") enter a Maker-Checker review queue with PII scan before becoming active.'
+    ],
+    contracts: ['LearningRecord (scope=personal|global, status=draft|pending|approved|rejected)'],
+    rules: ['Personal preferences can never alter bank policy, thresholds, or other users’ outputs.', 'Global learnings containing unmasked PII are automatically blocked from approval.'],
+    failure: ['Rejected global learnings retain reviewer rationale in audit history to prevent repeat suggestions.'],
+    related: ['sop_studio', 'gov_pii', 'gov_audit']
+  },
+  {
+    id: 'agm_perf', group: 'pillar_agents', accent: COL.blue, tag: 'Agents · Perf',
+    title: 'Agent Performance & SLA Telemetry',
+    sub: 'Tracks run success, tool latency, time saved, SLA compliance & unsupported claims.',
+    resp: [
+      'Aggregates per-agent KPIs: run volume, p95 latency, queue wait vs. execution time, tool error rates, and AFASA/loan SLA adherence.',
+      'Tracks operational ROI metrics (estimated analyst hours saved per team) and clarification/escalation rates.'
+    ],
+    contracts: ['AgentTelemetryMetric', 'GET /v1/observability/metrics'],
+    rules: ['Excludes sandbox/mock test runs from production SLA dashboards by default.', 'Separates model latency from bank connector latency so bottlenecks are obvious.'],
+    failure: ['Latency or error spikes trigger automatic alerts to Platform Engineering & Agent Owner.'],
+    related: ['gov_audit', 'inf_pg']
+  },
+
+  // Pillar C: Governance
+  {
+    id: 'gov_policy', group: 'pillar_gov', accent: COL.amber, tag: 'Governance · Policy',
+    title: 'Policy Engine & HITL Approval Gates',
+    sub: 'Fail-closed policy evaluation separating autonomous actions from human-gated mutations.',
+    resp: [
+      'Evaluates every tool invocation against active policies: environment allow-list, write-tool allow-list, AFASA freeze approval, credit officer HITL sign-off, and regulator filing lock.',
+      'Enforces "Denial takes precedence" and "Missing policy fails closed".',
+      'Routes gated actions into a unified Approvals Inbox with timeout escalation to named alternates.'
+    ],
+    contracts: ['IPolicyEvaluator.evaluate(actor, agent, tool, scope)', 'ApprovalRequest + ApprovalToken'],
+    rules: ['Autonomous: watchlists, Jira tickets, Teams alerts, missing-doc emails, CVE PR flags.', 'Approval-Gated: freeze_account, loan approve/decline, BSP/AMLC submission, PR merge.'],
+    failure: ['Policy evaluation failure defaults to DENY and logs a high-severity governance event.'],
+    related: ['conn_mcp', 'gov_rbac', 'gov_audit']
+  },
+  {
+    id: 'gov_pii', group: 'pillar_gov', accent: COL.amber, tag: 'Governance · Privacy',
+    title: 'RA 10173 PII Detection & Masking',
+    sub: 'Classifies & redacts PhilSys, TIN, account numbers, emails & phones at every boundary.',
+    resp: [
+      'Scans inbound emails, tool results, prompts, LLM outputs, logs, and exports for Philippine PII (PhilSys, TIN, SSS, bank account numbers, mobile numbers, emails).',
+      'Redacts or replaces sensitive values with approved masked tokens before payloads leave to AWS Bedrock or external MCPs.',
+      'Logs any PII leakage attempts or prompt-injection attacks as restricted Privacy/Security incidents.'
+    ],
+    contracts: ['IPiiGuardrail.sanitize(payload, context)', 'PiiIncidentRecord'],
+    rules: ['Fail-closed masking on outbound LLM prompts and audit logs.', 'Unmasking in investigator views requires explicit role entitlement and creates an audit record.'],
+    failure: ['If PII scanner service is unreachable, blocks external LLM egress for sensitive datasets.'],
+    related: ['ag_sarah', 'inf_bedrock', 'gov_audit']
+  },
+  {
+    id: 'gov_tokens', group: 'pillar_gov', accent: COL.amber, tag: 'Governance · Cost',
+    title: 'Token Governance & Atomic Budgets',
+    sub: 'Real-time RPM/TPM/PHP cost caps per org, team & agent—enforced before Bedrock calls.',
+    resp: [
+      'Enforces daily and monthly token/PHP budgets per agent and organization (since AWS Bedrock only provides account-wide RPM/TPM quotas and delayed billing).',
+      'Atomically reserves estimated max_tokens in Redis before every model call so concurrent bursts cannot overspend hard caps.',
+      'Triggers warning alerts at 80% threshold and hard-blocks/throttles/falls back at 100%.'
+    ],
+    contracts: ['ITokenBudgetService.reserve(agent_id, est_tokens)', 'reconcile(actual_usage, rate_card_version)'],
+    rules: ['Most restrictive cap wins (org cap vs. agent cap vs. environment cap).', 'Unused reservations are released immediately upon Bedrock response completion.'],
+    failure: ['Budget exhaustion triggers graceful partial-answer recovery from already-collected tool results.'],
+    related: ['inf_bedrock', 'inf_streams', 'gov_audit']
+  },
+  {
+    id: 'gov_audit', group: 'pillar_gov', accent: COL.amber, tag: 'Governance · Audit',
+    title: 'Immutable Audit Logs & Langfuse Tracing',
+    sub: 'Append-only compliance ledger + full span/trace observability with correlation IDs.',
+    resp: [
+      'Records every SOP change, policy decision, HITL approval, tool execution, evidence access, and export in an append-only audit store with SHA-256 chain hashes.',
+      'Streams redacted OpenTelemetry/Langfuse spans for prompt versions, model latency, token counts, and tool errors.',
+      'Links every CXO answer back to exact run_id, trace_id, and source evidence.'
+    ],
+    contracts: ['IAuditRepository.append(AuditEvent)', 'LangfuseTraceContext'],
+    rules: ['Audit logs are strictly append-only; no update or delete endpoints exist.', 'Audit exports themselves generate an audit event and enforce PII masking.'],
+    failure: ['Critical audit write failures block gated write actions rather than executing un-audited mutations.'],
+    related: ['gov_policy', 'inf_pg']
+  },
+  {
+    id: 'gov_rbac', group: 'pillar_gov', accent: COL.amber, tag: 'Governance · IAM',
+    title: 'Entra ID OIDC/SCIM & Scoped RBAC',
+    sub: 'Maps bank Entra security groups to Nexus roles and branch/department data scopes.',
+    resp: [
+      'Integrates with UNO’s Microsoft Entra ID via OIDC for SSO and SCIM v2 for automated group sync (~40m cycle).',
+      'Evaluates caller role (CXO, Fraud Analyst, Credit Officer, Security Lead, Compliance Officer, SOP Reviewer, Auditor, Platform Admin) + data scope on every API & tool call.',
+      'Supports instant session/token revocation when an employee is disabled in Entra.'
+    ],
+    contracts: ['IIdentityProvider', 'EntraClaims -> CallerScope(roles[], teams[], branches[])'],
+    rules: ['Enforces separation of duties: Platform Admins manage infra/connectors but cannot read sensitive fraud/loan payloads without explicit grant.', 'Revocation invalidates active threads and reopened evidence links immediately.'],
+    failure: ['Unresolved scope or missing role claim fails closed (HTTP 403).'],
+    related: ['ch_chat', 'gov_policy', 'inf_mock']
+  },
+
+  // Infrastructure
+  {
+    id: 'inf_pg', group: 'infra', accent: COL.slate, tag: 'Persistence',
+    title: 'PostgreSQL + Alembic + S3 Evidence',
+    sub: 'Nexus operational store (runs, threads, SOPs, approvals, audit) + S3 document snapshots.',
+    resp: [
+      'Stores Nexus-owned operational state: conversations, SOP versions, run records, HITL approval records, token ledgers, and append-only audit logs.',
+      'Uses S3 object storage for source snapshots, loan application PDFs, and immutable evidence packs.'
+    ],
+    contracts: ['SQLAlchemy Async + Alembic Migrations', 'S3 Presigned/Scoped Artifact Store'],
+    rules: ['Stores evidence references and masked metadata—never replicates raw core banking ledger tables.', 'All timestamps stored in UTC with Asia/Manila business-calendar mapping.'],
+    failure: ['Connection pooling via asyncpg; durable Celery retries on transient DB locks.'],
+    related: ['gov_audit', 'agm_dir']
+  },
+  {
+    id: 'inf_streams', group: 'infra', accent: COL.red, tag: 'Event Bus & Workers',
+    title: 'Redis Streams + Celery (Kafka-Ready Seam)',
+    sub: 'Real-time event ingestion for Frank/Sarah + durable async Celery workers & Beat.',
+    resp: [
+      'Redis Streams ingests high-velocity InstaPay transaction events, OTP failures, API gateway anomalies, and mailbox webhook triggers.',
+      'Consumer groups feed Frank (pre-factor scoring) and Sarah (PAT/DoS correlation) with sub-second pickup and at-least-once delivery.',
+      'Celery + Beat schedule periodic compliance circular checks (Charlie), SLA deadline reminders, and heavy document OCR jobs (Louis).'
+    ],
+    contracts: ['IEventBus (RedisStreamsEventBus -> swappable KafkaEventBus)', 'Celery Task Dispatcher'],
+    rules: ['Domain services depend strictly on IEventBus—upgrading to Apache Kafka / MSK requires zero domain code changes.', 'Dead-letter streams capture poison events for ops inspection.'],
+    failure: ['Consumer group pending-entry recovery (XAUTOCLAIM) prevents lost fraud events on worker crash.'],
+    related: ['ag_frank', 'ag_sarah', 'ag_louis']
+  },
+  {
+    id: 'inf_bedrock', group: 'infra', accent: COL.blue, tag: 'LLM Gateway',
+    title: 'AWS Bedrock (asia-southeast1) Gateway',
+    sub: 'Data-resident model inference with per-agent tagged inference profiles & fallback routing.',
+    resp: [
+      'Routes all pydantic-ai model requests to approved models (e.g., Claude Sonnet/Opus/Haiku) hosted in AWS Singapore (asia-southeast1).',
+      'Uses per-agent tagged inference profiles for Cost Explorer attribution alongside real-time Redis token budgeting.'
+    ],
+    contracts: ['BedrockModelProvider (pydantic-ai)', 'ModelPolicy (approved_models_per_env)'],
+    rules: ['Zero training or retention on customer prompts.', 'Model outputs are parsed via strict Pydantic structured schemas—never executed as code.'],
+    failure: ['Automatic fallback or graceful budget-exhaustion recovery using already-fetched tool evidence.'],
+    related: ['gov_tokens', 'gov_pii']
+  },
+  {
+    id: 'inf_mock', group: 'infra', accent: COL.green, tag: 'Bank Sandbox & Vault',
+    title: 'Mock PH Bank Sandbox & Secrets Manager',
+    sub: 'Simulated Mambu, InstaPay/PESONet, LOS, Mailboxes, Jira/Teams & SBOM + AWS Secrets Manager.',
+    resp: [
+      'Provides a full, realistic Philippine banking testbed behind the exact same Connector/MCP interfaces used in production.',
+      'Includes seeded Mambu accounts, 90-day transaction baselines, InstaPay/GCash/PESONet transfers, loan docs (PhilSys/TIN/ITR), mock BSF/BSP emails, Jira/Teams webhook sinks, and sample SBOM CVEs.',
+      'AWS Secrets Manager / HashiCorp Vault stores all connector/MCP credentials; console displays masked key references only.'
+    ],
+    contracts: ['MockMambuAdapter', 'MockLosAdapter', 'ISecretStore (AWS Secrets Manager)'],
+    rules: ['Swapping Mock Sandbox → Live UNO Systems requires changing Container DI bindings & Secrets—zero agent or domain edits.', 'Secrets never appear in git, logs, or UI responses.'],
+    failure: ['Sandbox supports chaos flags (latency injection, 401 auth expiry, malformed docs) to test agent resilience.'],
+    related: ['conn_db', 'conn_mcp', 'ag_frank']
+  }
+];
+const COMP_BY = Object.fromEntries(COMP.map(c => [c.id, c]));
+
+const PROBLEMS = [
+  {
+    accent: COL.red, reg: 'AFASA (RA 12010) · BSP Circ. 1215 & 1140',
+    title: 'Reactive Post-Factor Fraud vs. 4-Hr SLA Liability',
+    prob: 'Banks react hours after inter-bank scam notices arrive via email; failing to hold disputed funds quickly risks restitution liability while instant InstaPay rails drain funds in seconds.',
+    fix: 'Frank monitors Redis Streams in real time against per-account baselines (pre-factor) and automates 4-hour BSF/AFASA correlation + HITL freeze workflows (post-factor).'
+  },
+  {
+    accent: COL.blue, reg: 'Mambu Core · InstaPay (24/7) vs. PESONet (Batch)',
+    title: 'Fragmented Databases, Systems & Missing APIs',
+    prob: 'Instant rails, batch clearing, Mambu core, LOS, EDW, mailboxes, and document lakes sit in silos; many legacy ops portals lack clean APIs, and banks forbid duplicating live ledgers.',
+    fix: 'Read-through DB/API Adapters + Unified MCP Gateway translate fragmented schemas into canonical contracts on the fly with zero shadow ledger duplication.'
+  },
+  {
+    accent: COL.teal, reg: 'Loan Origination · PhilSys / TIN / ITR / Payslips',
+    title: 'Manual, Document-Heavy Loan Underwriting',
+    prob: 'Applicants send partial or unreadable docs across email, WhatsApp, and field agents in batches, causing multi-day manual back-and-forth before credit review.',
+    fix: 'Louis automates multi-channel doc extraction, cross-checks Mambu/LOS, sends polite missing-doc follow-ups, and delivers audit-ready credit memos to officers.'
+  },
+  {
+    accent: COL.violet, reg: 'Supply-Chain CVEs · API / PAT · RA 10173 Privacy',
+    title: 'N-Day Patch Windows, Token Abuse & Prompt Threats',
+    prob: 'Attackers reverse-engineer public SDK/payment-gateway patches before bank teams update; APIs face DoS/PAT anomalies and inbound emails carry prompt injections or PII.',
+    fix: 'Sarah continuously maps CVEs against the bank SBOM/code index, correlates PAT/API anomalies, and enforces RA 10173 PII masking & prompt guardrails.'
+  },
+  {
+    accent: COL.amber, reg: 'BSP Circulars · AMLC STR/CTR Deadlines',
+    title: 'Manual Regulatory Circular & Deadline Tracking',
+    prob: 'BSP circulars (e.g., interest rate changes, ITRM rules) arrive via bulletins/emails and are tracked manually via scripts or spreadsheets, risking missed compliance deadlines.',
+    fix: 'Charlie ingests BSP circulars, maps impacted products and owners, creates Jira compliance tasks with due dates, and chases owners until closure.'
+  },
+  {
+    accent: COL.green, reg: 'Executive Visibility · Governance & Cost Control',
+    title: 'Siloed Department Updates & Unchecked AI Risk',
+    prob: 'CEOs/CFOs lack a live, unified view across Fraud, Lending, Security, and Compliance—while unmanaged AI bots risk hallucinated figures, PII leaks, and runaway token bills.',
+    fix: 'Nexus orchestrates all digital employees in Chat & LiveKit Voice under strict Entra RBAC, SOP Maker-Checker, atomic PHP token caps, and immutable audit logs.'
+  }
+];
+
+/* =========================================================================
+   2. AGENT DEEP-DIVE SPECIFICATIONS
+   ========================================================================= */
+const AGENT_SPECS = [
+  {
+    id: 'nexus', name: 'Nexus (CXO Orchestrator)', role: 'Executive Multi-Agent Orchestrator · Chat & Voice',
+    owner: 'Executive Leadership (CEO / CFO / CTO / CRO)',
+    triggers: ['Ask Nexus Chat API (POST /v1/nexus/ask + SSE)', 'LiveKit Voice Room Audio Stream (STT → Nexus → TTS)'],
+    sops: ['Cross-Department Briefing SOP', 'Incident Escalation & Expedite SOP', 'Una & Data Prism Bridge Routing'],
+    auto: ['Classify executive intent & resolve date/entity filters', 'Invoke Frank, Louis, Sarah, Charlie, Una, Data Prism concurrently via ports', 'Synthesize verified evidence with citations & run IDs'],
+    hitl: ['Dispatching any approval-gated write requested in follow-up (e.g., "Expedite freeze" creates an approval item for the Risk Officer rather than bypassing policy)'],
+    tools: ['invoke_frank_port', 'invoke_louis_port', 'invoke_sarah_port', 'invoke_charlie_port', 'bridge_una_port', 'bridge_dataprism_port', 'create_approval_request'],
+    layout: 'src/domain/agents/nexus_orchestrator/{agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md}'
+  },
+  {
+    id: 'frank', name: 'Frank (Fraud Detection)', role: 'Pre-Factor Anomaly Engine & Post-Factor AFASA Analyst',
+    owner: 'Head of Risk & Fraud Operations',
+    triggers: ['Redis Stream: bank.tx.events (InstaPay/PESONet/GCash)', 'Redis Stream: bank.otp.events (failed OTP bursts / SIM swap)', 'Compliance/BSF Scam Notice Mailbox Webhook (4-hr AFASA SLA)'],
+    sops: ['Pre-Factor Baseline Deviation SOP (90-day per-account profile)', 'AFASA RA 12010 Inter-Bank 4-Hr Triage & Verification SOP', 'Mule Fan-Out & Salary-Baseline Check SOP'],
+    auto: ['Score transaction against account’s own 90-day baseline', 'Apply internal watchlist flag (flag_account)', 'Create Jira Fraud Ticket & post Microsoft Teams / Slack alert', 'Track 4-hr SLA countdown and chase assigned analyst'],
+    hitl: ['Execute freeze_account / 30-day AFASA temporary fund hold (requires Fraud Lead approval token)', 'Submit statutory BSP/AMLC Suspicious Transaction Report (STR)'],
+    tools: ['get_account_baseline', 'fetch_account_transactions', 'screen_sanctions', 'flag_account', 'freeze_account (HITL)', 'create_jira_issue', 'post_teams_alert', 'fetch_compliance_requests'],
+    layout: 'src/domain/agents/frank_fraud/{agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md}'
+  },
+  {
+    id: 'louis', name: 'Louis (Loan Underwriting)', role: 'Multi-Channel Loan QA & Underwriting Assistant',
+    owner: 'Head of Lending Operations',
+    triggers: ['Loan Desk Mailbox (Gmail/M365) new application & attachments', 'Loan Origination DB (LOS) queue polling / event', 'Nexus CXO or Credit Officer query'],
+    sops: ['Document Completeness & OCR Verification SOP (PhilSys, TIN, ITR, 3-mo payslips)', 'Mambu & LOS Cross-Check SOP', 'Affordability / DTI & Sanctions Pre-Screen SOP'],
+    auto: ['Extract & validate document fields via IDP/OCR', 'Cross-check borrower records in LOS & Mambu replica', 'Email/message applicant for missing or unreadable documents (with masked PII)', 'Assemble structured credit recommendation memo with ageing metrics'],
+    hitl: ['Final loan credit decision (Approve / Refer / Decline)', 'Loan disbursement release in Mambu'],
+    tools: ['query_loan_application', 'extract_loan_document_fields', 'fetch_customer_profile', 'screen_sanctions', 'assess_loan_risk', 'request_applicant_information', 'store_case_record'],
+    layout: 'src/domain/agents/louis_underwriting/{agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md}'
+  },
+  {
+    id: 'sarah', name: 'Sarah (Security / Hermes)', role: 'Supply-Chain CVE, API/PAT Defense & AI Guardrail Agent',
+    owner: 'Chief Information Security Officer (CISO) / SecOps',
+    triggers: ['Upstream Package / CVE Advisory Feed & SBOM Code Index Diff', 'Redis Stream: bank.sec.events (Kong API bursts, DoS, PAT IP anomalies)', 'Runtime Prompt-Injection & RA 10173 PII Guardrail Alerts'],
+    sops: ['N-Day Patch Diff & Reachability Triage SOP', 'Anomalous PAT & API Gateway Defense SOP', 'Inbound Prompt-Injection Quarantine SOP'],
+    auto: ['Match new CVEs against bank code index & score reachability', 'Open patch PR & create high-priority Jira SEC + Teams alert', 'Quarantine prompt-injected email threads & alert SecOps on-call', 'Revoke/suspend compromised PATs flagged under emergency containment policy (configurable)'],
+    hitl: ['Merge patch PR to production main branch (CI + Code Owner)', 'Modify production Kong/WAF firewall rules above safety threshold'],
+    tools: ['scan_sbom_dependencies', 'open_patch_pr', 'check_pat_anomalies', 'get_kong_routes', 'set_kong_rate_limit (HITL)', 'quarantine_thread', 'create_jira_issue', 'post_teams_alert'],
+    layout: 'src/domain/agents/sarah_security/{agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md}'
+  },
+  {
+    id: 'charlie', name: 'Charlie (Compliance)', role: 'BSP Regulatory Circular & Examination Readiness Agent',
+    owner: 'Chief Compliance Officer (CCO)',
+    triggers: ['BSP Official Circular Feed / Compliance Requests Inbox', 'Scheduled Weekly Examination Readiness Sweep (Celery Beat)', 'Nexus CXO / Compliance Officer Query'],
+    sops: ['BSP Circular Ingestion & Product Impact Mapping SOP (e.g. FD base rate 7.25%)', 'Statutory Deadline & Jira Escalation SOP', 'BSP Examination Evidence Pack Assembly SOP'],
+    auto: ['Parse circular text, effective dates, and statutory deadlines', 'Map impacted banking products, SOPs, and department owners', 'Create Jira compliance tasks & send Teams/Email reminders before due dates', 'Flag evidence predating the examination window'],
+    hitl: ['Formal regulatory filing or attestation submission to BSP / AMLC', 'Approving policy rule edits triggered by a circular'],
+    tools: ['ingest_bsp_circular', 'read_sharepoint_document', 'map_policy_impact', 'create_jira_issue', 'send_templated_email', 'post_teams_alert', 'store_case_record'],
+    layout: 'src/domain/agents/charlie_compliance/{agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md}'
+  },
+  {
+    id: 'peers', name: 'Una & Data Prism (Integrated Peers)', role: 'Customer Support & Governed Analytics Bridges',
+    owner: 'Customer Experience & Data Engineering',
+    triggers: ['Customer App/Voice (Una)', 'BI/Slack Analytics Queries (Data Prism)', 'Nexus Orchestrator Bridge Calls'],
+    sops: ['Verified Customer Context & Escalation SOP (Una)', 'Curated-Only Read-Only SQL & Masking SOP (Data Prism)'],
+    auto: ['Una resolves customer FAQs & masks PII prior to storage', 'Data Prism compiles natural-language questions into governed read-only Snowflake/EDW SQL'],
+    hitl: ['Customer account modifications or manual complaint compensations'],
+    tools: ['search_knowledge_base', 'fetch_customer_profile', 'describe_edw_schema', 'run_edw_query', 'mask_pii'],
+    layout: 'Bridged via IUnaBridgePort & IDataPrismPort + Internal MCP Servers (/mcp/kb, /mcp/edw)'
+  }
+];
+
+/* =========================================================================
+   3. INTERACTIVE SEQUENCE SCENARIOS
+   ========================================================================= */
+const SCENARIOS = [
+  {
+    id: 'frank_pre',
+    title: 'Frank — Pre-Factor Fraud (Baseline Spike + OTP Burst)',
+    lanes: ['Bank Channels', 'Redis Streams', 'Frank Agent', 'Tool Broker & Policy', 'Mambu / Ops / HITL'],
+    steps: [
+      { from: 0, to: 1, kind: 'evt', title: '1. Real-time InstaPay + OTP events arrive', event: 'stream: bank.tx.events & bank.otp.events', desc: 'An account with a PHP 30 average transaction suddenly receives PHP 12,500 from an unknown sender, followed by 5 failed OTP attempts from a new device.', payload: 'acct_ref: ••••4471, delta: +₱12,500, otp_failures_5m: 5, new_device: true', state: 'Event persisted in Redis Stream consumer group cg-frank-prefactor', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Frank picks up pre-factor anomaly', event: 'IFrankAgent.evaluate_stream_batch()', desc: 'Frank worker consumes the event batch and loads its pinned Pre-Factor Baseline SOP and UsageLimits.', payload: 'correlation_id: corr_9012, sop_version: v2.3', state: 'Token reservation acquired in Redis for Frank run', gate: false },
+      { from: 2, to: 3, kind: 'msg', title: '3. Request 90-day account baseline', event: 'broker.invoke("get_account_baseline", acct_ref)', desc: 'Frank asks the Tool Broker for the account’s historical baseline via the Accounts & Risk MCP.', payload: 'acct_ref: ••••4471, window_days: 90', state: 'RBAC & read-scope verified by Tool Broker', gate: false },
+      { from: 3, to: 4, kind: 'msg', title: '4. Read-through query against Core / EDW', event: 'MCP -> Mambu / EDW View', desc: 'Returns 90-day mean tx PHP 30, zero prior link to sender, and SIM-swap indicator without duplicating ledger data.', payload: 'mean_tx_php: 30, max_90d_php: 250, risk_score: 0.94', state: 'Masked evidence bundle returned to Frank', gate: false },
+      { from: 2, to: 3, kind: 'evt', title: '5. Autonomous Watchlist + Jira + Teams Alert', event: 'broker.invoke([flag_account, create_jira_issue, post_teams_alert])', desc: 'Policy Engine allows non-destructive watchlist & alerting autonomously. Risk team is notified before any funds exit.', payload: 'jira: FRD-8812, channel: #risk-prefactor-alerts, sla_status: proactive', state: 'Autonomous actions executed & audited in PostgreSQL', gate: false },
+      { from: 2, to: 3, kind: 'exc', title: '6. Frank proposes AFASA temporary hold (Gated)', event: 'broker.invoke("freeze_account") -> POLICY_APPROVAL_REQUIRED', desc: 'Frank recommends a temporary hold, but the Policy Engine blocks direct execution and queues an Approval Request.', payload: 'action: freeze_account, policy: pol_afasa_hitl, approval_id: apr_441', state: 'Waiting on Fraud Lead HITL approval token (no funds touched autonomously)', gate: true },
+      { from: 4, to: 3, kind: 'msg', title: '7. Fraud Lead approves AFASA hold', event: 'POST /v1/approvals/apr_441/decide {approve: true}', desc: 'On-duty Fraud Lead reviews Frank’s evidence card and signs the hold approval; Tool Broker executes freeze_account.', payload: 'approver: risk_lead@unobank.ph, afasa_hold_days: 30', state: 'Hold active in Mambu + Immutable Audit hash recorded', gate: false }
+    ]
+  },
+  {
+    id: 'frank_post',
+    title: 'Frank — Post-Factor AFASA / BSF 4-Hr Scam Notice',
+    lanes: ['BSF / Partner Bank', 'Mailbox Adapter', 'Frank Agent', 'Tool Broker & Policy', 'Mambu & Risk Team'],
+    steps: [
+      { from: 0, to: 1, kind: 'evt', title: '1. Inter-bank scam notification arrives', event: 'gmail.webhook -> Compliance Requests Inbox', desc: 'Partner bank reports via BSF/AFASA channel that UNO account ••••3157 received scam proceeds. 4-hour liability clock starts.', payload: 'subject: URGENT AFASA Hold Notice, acct_hint: 113157, sla_deadline: +4h', state: 'Inbound email hashed, PII scanned & queued in Redis', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Frank parses & starts 4-hr SLA timer', event: 'IFrankAgent.handle_interbank_notice()', desc: 'Frank extracts disputed amount, origin bank, and reference ID, and starts SLA watchdog alerts in Celery Beat.', payload: 'disputed_php: 285000, sla_remaining: 239m', state: 'Case opened in Mongo/PG Case Store', gate: false },
+      { from: 2, to: 3, kind: 'msg', title: '3. Correlate Mambu account & outbound transfers', event: 'broker.invoke("fetch_account_transactions")', desc: 'Checks if funds are still in account or fanned out via InstaPay/PESONet.', payload: 'acct: ••••3157, lookback: 24h', state: 'Found PHP 210,000 remaining; PHP 75,000 sent to GCash', gate: false },
+      { from: 2, to: 4, kind: 'evt', title: '4. Immediate Jira + Teams P1 Escalation', event: 'create_jira_issue + post_teams_alert (P1)', desc: 'Creates P1 Jira ticket with full trace & tags Risk Ops lead on Microsoft Teams with 4-hour countdown.', payload: 'jira: AFASA-209, teams_mention: @risk-oncall', state: 'Escalation delivered in < 12 seconds', gate: false },
+      { from: 4, to: 3, kind: 'exc', title: '5. Coordinated Verification & HITL Hold Sign-Off', event: 'Approval Inbox -> freeze_account + verify_reply_draft', desc: 'Risk Lead approves the 30-day AFASA temporary hold and confirms the inter-bank verification response.', payload: 'legal_basis: RA_12010_Sec8, hold_status: placed', state: 'Account held within 18 minutes (well inside 4-hr SLA)', gate: true }
+    ]
+  },
+  {
+    id: 'louis_loan',
+    title: 'Louis — Loan Underwriting & Missing Document Loop',
+    lanes: ['Applicant / Channel', 'Mail & Doc Lake', 'Louis Agent', 'Tool Broker & Mambu/LOS', 'Credit Officer'],
+    steps: [
+      { from: 0, to: 1, kind: 'evt', title: '1. Applicant emails partial loan docs', event: 'Loan Desk Mailbox + S3 Doc Lake', desc: 'Applicant sends loan application with blurry PhilSys ID and only 1 payslip instead of 3 required.', payload: 'app_id: LN-77412, attachments: [philsys.jpg, payslip_oct.pdf]', state: 'Attachment malware-scanned & stored in S3', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Louis runs Document QA SOP', event: 'ILouisAgent.process_application(LN-77412)', desc: 'Louis triggers OCR/IDP extraction and cross-checks borrower profile in LOS & Mambu.', payload: 'required_docs: [philsys, tin_or_itr, payslips_3m]', state: 'Extraction identifies unreadable ID + 2 missing payslips', gate: false },
+      { from: 2, to: 3, kind: 'evt', title: '3. Autonomous Applicant Follow-Up (PII Masked)', event: 'broker.invoke("request_applicant_information")', desc: 'Louis sends a polite, templated email asking for clear PhilSys ID & Aug/Sep payslips. Account/ID numbers are masked.', payload: 'missing: [philsys_blurry, payslips_aug_sep], pii_scan: clean', state: 'LOS application status updated to Awaiting Documents', gate: false },
+      { from: 0, to: 2, kind: 'msg', title: '4. Applicant replies with clear documents', event: 'Inbound Reply -> Louis Re-Validation', desc: 'Louis re-runs extraction, computes DTI ratio, and calls Sanctions Screening API.', payload: 'dti_pct: 31.4, sanctions_match: false, mambu_standing: good', state: 'All prerequisites satisfied', gate: false },
+      { from: 2, to: 4, kind: 'exc', title: '5. Credit Recommendation Memo -> Officer HITL', event: 'store_case_record -> Credit Officer Queue', desc: 'Louis cannot approve loans directly; delivers structured memo + evidence links to Credit Officer for final sign-off.', payload: 'recommendation: refer_approve, officer_queue: branch_makati', state: 'Credit Officer approves & Mambu books disbursement', gate: true }
+    ]
+  },
+  {
+    id: 'sarah_sec',
+    title: 'Sarah — N-Day CVE Watch & PAT Anomaly Defense',
+    lanes: ['CVE / Gateway Feeds', 'Redis Streams', 'Sarah Agent', 'Tool Broker & Policy', 'SecOps / Engineering'],
+    steps: [
+      { from: 0, to: 1, kind: 'evt', title: '1. Payment SDK patch + PAT IP spike detected', event: 'CVE Advisory Feed + stream: bank.sec.events', desc: 'Upstream payment SDK pushes a security patch (N-day risk). Simultaneously, a service PAT shows requests from an unrecognized foreign IP.', payload: 'pkg: paygate-sdk@2.4.1, pat_id: pat_ops_19, ip: anomalous', state: 'High-priority security events ingested', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Sarah correlates SBOM reachability & PAT logs', event: 'ISarahAgent.investigate_security_batch()', desc: 'Queries internal code index to find 3 services running vulnerable paygate-sdk@2.4.0 and confirms anomalous PAT scope.', payload: 'affected_repos: [checkout-svc, billing-api, settlement-worker]', state: 'Reachability scored as Critical', gate: false },
+      { from: 2, to: 3, kind: 'evt', title: '3. Autonomous Patch PRs, Jira SEC & Teams Page', event: 'broker.invoke([open_patch_pr, create_jira_issue, post_teams_alert])', desc: 'Sarah opens bump PRs (without merging), files Jira SEC-412, and pages SecOps & service owners on Teams.', payload: 'prs_opened: 3, jira: SEC-412, severity: P1', state: 'SecOps & Engineering alerted immediately', gate: false },
+      { from: 2, to: 3, kind: 'exc', title: '4. WAF / PR Merge & Kong Tighten (HITL Gate)', event: 'set_kong_rate_limit / merge_pr -> Approval Required', desc: 'Production firewall tightening and PR merges wait for Code Owner CI + SecOps approval token.', payload: 'pending_approvals: [pr_merge, kong_rate_limit]', state: 'Zero unreviewed prod mutations; full audit trail preserved', gate: true }
+    ]
+  },
+  {
+    id: 'charlie_comp',
+    title: 'Charlie — BSP Circular Ingestion & Deadline Tracking',
+    lanes: ['BSP Bulletin / Inbox', 'Celery Worker', 'Charlie Agent', 'Jira & Teams Tools', 'Compliance & Product'],
+    steps: [
+      { from: 0, to: 1, kind: 'evt', title: '1. BSP issues new FD interest rate circular', event: 'BSP Feed / Compliance Inbox -> Celery Ingest', desc: 'BSP directive mandates minimum/base FD interest rate adjustment to 7.25% with a 14-day implementation deadline.', payload: 'circular_id: BSP-2026-88, rule: fd_base_rate=7.25%, due: +14d', state: 'Circular PDF stored in S3 & indexed', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Charlie maps clauses to products & owners', event: 'ICharlieAgent.assess_regulatory_update()', desc: 'Identifies Mambu Time Deposit product config, Treasury rate sheet, and Una FAQ KB as impacted artifacts.', payload: 'impacted_systems: [Mambu Deposits, Treasury, Una KB]', state: 'Impact matrix validated against approved SOP', gate: false },
+      { from: 2, to: 3, kind: 'evt', title: '3. Creates Jira Compliance Tasks & Tracks Owners', event: 'broker.invoke([create_jira_issue, post_teams_alert])', desc: 'Creates linked Jira tasks per department with statutory due date and schedules automated T-7d / T-2d follow-up pings.', payload: 'jira_epic: COMP-304, subtasks: 3, due_date: 2026-12-15', state: 'Owners notified on Microsoft Teams', gate: false },
+      { from: 4, to: 2, kind: 'exc', title: '4. Evidence Assembly & Human Regulator Sign-Off', event: 'assemble_exam_pack -> CCO HITL Gate', desc: 'Once engineers close Jira tasks, Charlie compiles timestamps & evidence; CCO signs off and submits via official BSP portal.', payload: 'evidence_status: complete, submitter: cco@unobank.ph', state: 'Audit-ready compliance record closed', gate: true }
+    ]
+  },
+  {
+    id: 'nexus_voice',
+    title: 'Nexus — CXO Multi-Agent Orchestration & LiveKit Voice',
+    lanes: ['CFO (Voice / Chat)', 'LiveKit + Gateway', 'Nexus Orchestrator', 'Frank & Louis Ports', 'Policy & Audit'],
+    steps: [
+      { from: 0, to: 1, kind: 'msg', title: '1. CFO asks via Voice or Ask Nexus Chat', event: 'LiveKit STT -> POST /v1/nexus/ask', desc: 'CFO asks: "What is happening in fraud today, and why are Makati loan approvals delayed?"', payload: 'caller: cfo@unobank.ph (Entra Role: CXO), channel: voice', state: 'Entra JWT & CXO scope verified', gate: false },
+      { from: 1, to: 2, kind: 'msg', title: '2. Nexus plans parallel multi-agent handoff', event: 'NexusRouter -> Plan([Frank, Louis])', desc: 'Nexus identifies two domains (Fraud + Lending) and streams "Involving Frank and Louis into the conversation…".', payload: 'sub_runs: [frank_daily_brief, louis_makati_bottleneck]', state: 'Thread state updated; token budget reserved per sub-run', gate: false },
+      { from: 2, to: 3, kind: 'msg', title: '3. Frank & Louis execute scoped reads in parallel', event: 'asyncio.gather(IFrankAgent, ILouisAgent)', desc: 'Frank returns 2 pre-factor watchlists + 1 pending AFASA hold; Louis returns 214 missing-doc loans & 63 awaiting credit sign-off.', payload: 'frank_hits: 3, louis_missing_docs: 214, branch: Makati', state: 'All figures validated against deterministic DB/MCP outputs', gate: false },
+      { from: 3, to: 2, kind: 'evt', title: '4. Nexus synthesizes unified briefing + TTS audio', event: 'LiveKit TTS + SSE Response Card', desc: 'Nexus speaks a 20-second executive summary while pushing clickable Jira/case evidence cards to the CFO screen.', payload: 'citations: [FRD-8812, AFASA-209, LN-QUEUE-MKT]', state: 'Full trace & voice transcript audited', gate: false },
+      { from: 0, to: 4, kind: 'exc', title: '5. CFO says "Expedite Frank’s AFASA hold"', event: 'Follow-up -> Approval Escalation (No Bypass)', desc: 'Nexus translates the command into a P1 priority ping to the Fraud Lead’s Approvals Inbox rather than bypassing AFASA human sign-off.', payload: 'escalated_approval: apr_441, target: risk_lead@unobank.ph', state: 'Governance preserved; Fraud Lead paged with CFO expedite flag', gate: true }
+    ]
+  }
+];
+
+/* =========================================================================
+   4. PYTHON CLEAN ARCHITECTURE & API DATA
+   ========================================================================= */
+const REPO_TREE = `nexus-platform/
+├── alembic/                              <span class="cmt"># PostgreSQL schema migrations</span>
+├── pyproject.toml                        <span class="cmt"># Python 3.12+, pydantic-ai, fastapi, celery, redis, livekit</span>
+└── src/
+    ├── core/                             <span class="cmt"># Shared kernel (ZERO infra imports)</span>
+    │   ├── config.py                     <span class="cmt"># Pydantic settings (Bedrock region, Entra, Redis, PG)</span>
+    │   ├── entities/                     <span class="cmt"># Canonical domain models (FraudAlert, LoanApp, SopRev...)</span>
+    │   └── interfaces/                   <span class="cmt"># Abstract Ports (ABC/Protocol)</span>
+    │       ├── agents/                   <span class="cmt"># INexusOrchestrator, IFrankAgent, ILouisAgent, ISarahAgent, ICharlieAgent</span>
+    │       ├── connectors/               <span class="cmt"># ICoreBankingPort, ILoanPort, IMailboxPort, IMcpGateway, IToolBroker</span>
+    │       ├── events/                   <span class="cmt"># IEventBus (RedisStreams now -> Kafka later), ITaskDispatcher</span>
+    │       ├── governance/               <span class="cmt"># IPolicyEvaluator, IPiiGuardrail, ITokenBudgetService, IAuditRepo</span>
+    │       └── repositories/             <span class="cmt"># IThreadRepo, ISopRepo, IApprovalRepo, ILearningRepo</span>
+    ├── domain/                           <span class="cmt"># Business rules & pydantic-ai agents</span>
+    │   ├── agents/
+    │   │   ├── nexus_orchestrator/       <span class="cmt"># Top-level CXO router & multi-agent handoff engine</span>
+    │   │   ├── frank_fraud/              <span class="cmt"># Pre-factor baseline + AFASA 4h triage agent</span>
+    │   │   ├── louis_underwriting/       <span class="cmt"># Doc QA + Mambu/LOS underwriting assistant</span>
+    │   │   ├── sarah_security/           <span class="cmt"># SBOM/CVE + API/PAT + prompt-injection agent</span>
+    │   │   └── charlie_compliance/       <span class="cmt"># BSP circular ingestion + Jira compliance tracker</span>
+    │   └── services/                     <span class="cmt"># Pure domain workflows (SopLifecycle, TokenReserve, BaselineScorer)</span>
+    ├── application/                      <span class="cmt"># Use-case orchestrators (API/Worker/Voice entrypoints call here)</span>
+    ├── infrastructure/                   <span class="cmt"># Concrete adapters implementing core/interfaces</span>
+    │   ├── auth/entra_oidc.py            <span class="cmt"># Microsoft Entra ID JWT validation + SCIM sync</span>
+    │   ├── bedrock/gateway.py            <span class="cmt"># AWS Bedrock (ap-southeast-1) + rate-card metering</span>
+    │   ├── events/redis_streams_bus.py   <span class="cmt"># Redis Streams IEventBus impl (swappable to kafka_bus.py)</span>
+    │   ├── celery/                       <span class="cmt"># Durable background workers & Beat schedules</span>
+    │   ├── mcp/gateway.py                <span class="cmt"># Streamable HTTP / stdio MCP client + Tool Broker</span>
+    │   ├── bank_adapters/                <span class="cmt"># Live Mambu/LOS adapters + mock_ph_sandbox/ adapters</span>
+    │   ├── governance/                   <span class="cmt"># PII regex/NER masker, Langfuse OTel, SecretStore (AWS Secrets)</span>
+    │   ├── voice/livekit_bridge.py       <span class="cmt"># LiveKit WebRTC + STT/TTS bridge to INexusOrchestrator</span>
+    │   └── postgresql/                   <span class="cmt"># SQLAlchemy async models & repos</span>
+    ├── container/                        <span class="cmt"># Composition root (wires concrete infra into domain/app)</span>
+    └── presentation/                     <span class="cmt"># FastAPI v1 REST/SSE API + LiveKit CLI/Worker entrypoint</span>`;
+
+const AGENT_PATTERN_TREE = `<span class="cmt"># Mandatory layout for every Nexus specialist (Frank, Louis, Sarah, Charlie, Nexus):</span>
+src/core/interfaces/agents/&lt;agent_name&gt;/i_&lt;agent_name&gt;.py   <span class="cmt"># Async port (no pydantic-ai import)</span>
+src/domain/agents/&lt;agent_name&gt;/
+  ├── agent.py            <span class="cmt"># Implements port, builds deps, runs UsageLimits + snapshot recovery</span>
+  ├── pydantic_agent.py   <span class="cmt"># Module-level Agent singleton (model, deps_type, prompt.md)</span>
+  ├── deps.py             <span class="cmt"># Dataclass of service ports + caller identity for one run</span>
+  ├── tools.py            <span class="cmt"># Thin tool wrappers -> call IToolBroker (never raw DB/HTTP)</span>
+  ├── limits.py           <span class="cmt"># Tool-call &amp; token budget configuration</span>
+  └── prompt.md           <span class="cmt"># Role SOP instructions loaded via read_markdown_file()</span>
+
+<span class="cmt"># Swap-Ready Event Bus Port (Redis Streams today -> Kafka tomorrow):</span>
+class IEventBus(Protocol):
+    async def publish(self, stream: str, event: DomainEvent) -> str: ...
+    async def consume(self, stream: str, group: str, consumer: str) -> AsyncIterator[EventEnvelope]: ...
+    async def ack(self, stream: str, group: str, event_id: str) -> None: ...
+
+<span class="cmt"># container/events.py swaps implementation via config without touching Frank or Sarah:</span>
+# settings.EVENT_BUS_BACKEND == "redis_streams" -> RedisStreamsEventBus(redis_pool)
+# settings.EVENT_BUS_BACKEND == "kafka"         -> KafkaEventBus(msk_bootstrap_servers)`;
+
+const APIS = [
+  ['POST /v1/nexus/ask', 'presentation/api/v1/nexus.py → AskNexusUseCase', 'Entra OIDC + RBAC + Token Reserve', 'Streams SSE events (routing, agent_joined, tool_call, evidence_card, final_answer) with thread memory.'],
+  ['POST /v1/voice/token', 'presentation/api/v1/voice.py → LiveKitBridge', 'Entra OIDC + Voice Scope', 'Issues scoped LiveKit room token binding caller identity and spawns voice agent participant.'],
+  ['POST /v1/agents/{id}/invoke', 'presentation/api/v1/agents.py → AgentPort', 'S2S mTLS/JWT + Agent Scope', 'Direct programmatic invocation for Frank, Louis, Sarah, or Charlie from ops consoles or webhooks.'],
+  ['POST /v1/events/ingest/{source}', 'presentation/api/v1/ingest.py → IEventBus', 'HMAC Signature / Internal mTLS', 'Webhook ingestion for Mambu transactions, Kong security events, or mailbox push notifications into Redis Streams.'],
+  ['GET /v1/approvals & POST /v1/approvals/{id}/decide', 'presentation/api/v1/approvals.py', 'Checker Role != Maker (403 on self-approve)', 'Lists pending HITL gates (AFASA holds, loan approvals, SOP releases, PR merges) and records signed decision.'],
+  ['POST /v1/sops/{agent_id}/drafts & /submit', 'presentation/api/v1/sops.py → SopLifecycle', 'SOP Author Role + Fixture Pass', 'Saves revisioned SOP diffs, runs Mock Sandbox fixture suite, and submits for independent reviewer approval.'],
+  ['GET /v1/governance/audit & /tokens/usage', 'presentation/api/v1/governance.py', 'Auditor / Governance Officer', 'Queries immutable hash-chained audit logs, Langfuse trace links, and real-time PHP/token burn per agent.']
+];
+
+/* =========================================================================
+   5. MOCK SANDBOX SCHEMA, CONNECTORS, MCP & REDIS STREAMS
+   ========================================================================= */
+const DB_TABLES = [
+  { schema: 'mock_mambu_core', name: 'mambu_accounts', desc: 'Simulated Mambu deposit & loan accounts (Philippine Peso PHP). Read-through only in live mode.', cols: [['account_id', 'UUID PK', 'Unique Mambu account key'], ['masked_number', 'VARCHAR(24)', 'Masked display (•••• 4471)'], ['customer_id', 'UUID FK', 'Links to customer profile'], ['product_type', 'ENUM', 'SAVINGS | TIME_DEPOSIT | PERSONAL_LOAN'], ['balance_php', 'NUMERIC(18,2)', 'Current cleared PHP balance'], ['avg_tx_90d_php', 'NUMERIC(18,2)', 'Pre-computed 90-day transaction baseline for Frank'], ['hold_status', 'ENUM', 'NONE | WATCHLIST | AFASA_HOLD_30D'], ['hold_expires_at', 'TIMESTAMPTZ', 'AFASA 30-day statutory expiry']] },
+  { schema: 'mock_mambu_core', name: 'mambu_transactions', desc: 'Multi-rail Philippine transactions (InstaPay real-time, PESONet batch, GCash).', cols: [['tx_id', 'UUID PK', 'Immutable ledger entry ID'], ['account_id', 'UUID FK', 'Target/source account'], ['rail', 'ENUM', 'INSTAPAY | PESONET | GCASH | INTERNAL_SWEEP'], ['direction', 'ENUM', 'CREDIT | DEBIT'], ['amount_php', 'NUMERIC(18,2)', 'Transaction value in PHP'], ['counterparty_bank', 'VARCHAR(64)', 'Origin/destination institution'], ['device_fingerprint', 'VARCHAR(128)', 'Device hash for ATO / SIM-swap correlation'], ['posted_at', 'TIMESTAMPTZ', 'Settlement or real-time posting timestamp']] },
+  { schema: 'mock_los_lending', name: 'loan_applications', desc: 'Simulated Loan Origination System (LOS) queue for Louis.', cols: [['app_id', 'VARCHAR(32) PK', 'Application ID (e.g. LN-77412)'], ['customer_id', 'UUID', 'Applicant reference'], ['branch_code', 'VARCHAR(16)', 'Branch scope (e.g. PH-MKT-01 Makati)'], ['stage', 'ENUM', 'DOCS_MISSING | QA_REVIEW | OFFICER_HITL | SANCTIONS_HOLD | READY_DISBURSE'], ['requested_php', 'NUMERIC(18,2)', 'Loan principal requested'], ['dti_ratio', 'NUMERIC(5,2)', 'Debt-to-income computed by Louis'], ['assigned_officer', 'VARCHAR(128)', 'Human credit officer for HITL sign-off'], ['sla_due_at', 'TIMESTAMPTZ', 'Underwriting turnaround target']] },
+  { schema: 'mock_los_lending', name: 'loan_documents', desc: 'Applicant KYC & income artifacts (PhilSys, TIN, ITR, Payslips) ingested from Email/S3.', cols: [['doc_id', 'UUID PK', 'Document artifact ID'], ['app_id', 'VARCHAR(32) FK', 'Parent loan application'], ['doc_type', 'ENUM', 'PHILSYS_ID | TIN | ITR | PAYSLIP | BANK_STMT'], ['source_channel', 'ENUM', 'EMAIL | WHATSAPP | PORTAL'], ['s3_uri', 'TEXT', 'Encrypted S3 object pointer'], ['ocr_status', 'ENUM', 'VERIFIED | UNREADABLE | MISMATCH | PENDING'], ['extracted_json', 'JSONB', 'Masked extracted fields (no raw gov ID in logs)']] },
+  { schema: 'mock_ops_channels', name: 'inbound_regulatory_emails', desc: 'Mock BSF/AFASA 4-hr scam notices (Frank) & BSP circulars (Charlie).', cols: [['email_id', 'UUID PK', 'Inbound message ID'], ['mailbox', 'ENUM', 'FRAUD_BSF | BSP_COMPLIANCE | LOAN_DESK'], ['sender_domain', 'VARCHAR(128)', 'Verified sender domain'], ['subject', 'TEXT', 'Notice subject line'], ['body_masked', 'TEXT', 'PII-redacted message body'], ['sla_deadline_at', 'TIMESTAMPTZ', '4-hour AFASA SLA or BSP circular due date'], ['linked_ticket_key', 'VARCHAR(32)', 'Jira key created by Frank or Charlie']] },
+  { schema: 'mock_ops_channels', name: 'sbom_package_inventory', desc: 'Bank repository SBOM & CVE feed used by Sarah for N-day patch tracking.', cols: [['repo_name', 'VARCHAR(128)', 'Microservice repository'], ['package_name', 'VARCHAR(128)', 'Dependency (e.g. paygate-sdk)'], ['current_version', 'VARCHAR(32)', 'Deployed version'], ['latest_patched_version', 'VARCHAR(32)', 'Upstream security patch version'], ['cve_id', 'VARCHAR(32)', 'Published CVE identifier'], ['reachable', 'BOOLEAN', 'Code-index reachability flag'], ['patch_pr_url', 'TEXT', 'PR opened by Sarah (human merge gated)']] },
+  { schema: 'nexus_platform', name: 'agent_definitions_and_sops', desc: 'Published SOPs, versions & Maker-Checker release metadata.', cols: [['sop_id', 'UUID PK', 'SOP identifier'], ['agent_id', 'VARCHAR(64)', 'frank | louis | sarah | charlie | nexus'], ['version', 'INT', 'Monotonic version number'], ['status', 'ENUM', 'DRAFT | IN_REVIEW | PUBLISHED | SUSPENDED'], ['rules_json', 'JSONB', 'Structured predicates, SLAs, tool bindings'], ['author_sub', 'VARCHAR(128)', 'Entra immutable subject (Maker)'], ['reviewer_sub', 'VARCHAR(128)', 'Distinct Entra subject (Checker)']] },
+  { schema: 'nexus_platform', name: 'approvals_inbox', desc: 'Unified HITL queue for AFASA holds, loan sign-offs, SOP releases & PR merges.', cols: [['approval_id', 'UUID PK', 'Unique approval request ID'], ['agent_id', 'VARCHAR(64)', 'Requesting agent'], ['action_type', 'ENUM', 'AFASA_FREEZE | LOAN_DECISION | SOP_PUBLISH | SEC_MERGE | BSP_FILING'], ['target_ref', 'VARCHAR(128)', 'Account/App/SOP/PR reference'], ['evidence_bundle', 'JSONB', 'Validated evidence links & risk rationale'], ['status', 'ENUM', 'PENDING | APPROVED | REJECTED | EXPIRED'], ['decided_by', 'VARCHAR(128)', 'Entra subject (must differ from requester)'], ['decided_at', 'TIMESTAMPTZ', 'Decision timestamp']] },
+  { schema: 'nexus_platform', name: 'token_budgets_and_audit', desc: 'Atomic token accounting & hash-chained append-only audit log.', cols: [['event_id', 'UUID PK', 'Immutable audit event ID'], ['correlation_id', 'UUID', 'Links CXO turn -> sub-agents -> tool calls'], ['actor_sub', 'VARCHAR(128)', 'Entra user or workload identity'], ['agent_id', 'VARCHAR(64)', 'Executing agent'], ['policy_decision', 'ENUM', 'ALLOW | DENY | HITL_REQUIRED'], ['tokens_in_out', 'INT4RANGE', 'Actual Bedrock input/output tokens'], ['cost_php', 'NUMERIC(12,4)', 'Computed PHP cost via rate card'], ['prev_hash', 'CHAR(64)', 'SHA-256 tamper-evident chain link']] }
+];
+
+const MCPS = [
+  ['Accounts & Risk MCP', 'MCP · Internal (Streamable HTTP)', 'Mambu Core / mock_mambu_core + EDW', 'accounts:read, tx:read, flag:write, hold:hitl (Secrets Manager: mcp_acct_oauth)', 'Frank, Nexus'],
+  ['Loan Origination MCP', 'MCP · Internal (Streamable HTTP)', 'LOS PostgreSQL / mock_los_lending + S3', 'loans:read, docs:extract, risk:assess (Secrets Manager: mcp_los_oauth)', 'Louis, Nexus'],
+  ['Security & SBOM MCP', 'MCP · Internal (stdio / HTTP)', 'GitHub Enterprise / Code Index / Kong Admin', 'sbom:read, pr:open, kong:read, pat:audit (mTLS + Vault)', 'Sarah'],
+  ['Compliance & Circulars MCP', 'MCP · Internal (Streamable HTTP)', 'BSP Bulletins / SharePoint / Compliance Inbox', 'circulars:read, policies:map (Entra OAuth)', 'Charlie'],
+  ['Enterprise Tools Broker', 'Native Tool Adapter', 'Microsoft Teams, Slack, Jira, Gmail/SendGrid', 'alerts:write, jira:write, email:send_masked', 'Frank, Louis, Sarah, Charlie'],
+  ['Sanctions Screening MCP', 'MCP · External (Egress Proxy)', 'Refinitiv / World-Check Sanctions API', 'screen:party (PII-scrubbed payload via Egress Proxy)', 'Frank, Louis'],
+  ['KB & EDW Bridge MCPs', 'MCP · Internal (HTTP / stdio)', 'Customer KB Search & Snowflake Curated EDW', 'kb:search, edw:select_curated (read-only)', 'Una, Data Prism, Nexus']
+];
+
+const STREAMS = [
+  ['bank.tx.events', 'Mambu / Payment Hub Webhook', 'cg-frank-prefactor (Frank)', 'tx_id, account_id, rail (INSTAPAY/PESONET/GCASH), amount_php, device_fp', '< 500ms trigger; XAUTOCLAIM dead-letter recovery after 30s'],
+  ['bank.otp.events', 'Auth / Mobile Banking Gateway', 'cg-frank-prefactor (Frank)', 'account_id, otp_result, failure_streak, sim_swap_flag, ip_hash', 'Correlated over 5-min sliding window in Redis'],
+  ['bank.sec.events', 'Kong API Gateway / IAM / Code Index', 'cg-sarah-secops (Sarah)', 'event_type (DOS|PAT_ANOMALY|CVE_PUSH|PROMPT_INJ), severity, actor_ref', 'Immediate P1 alert + auto-quarantine for prompt injection'],
+  ['bank.mail.inbound', 'Gmail / M365 Poller & Webhook', 'cg-mail-router (Frank / Louis / Charlie)', 'mailbox, sender, subject, attachment_refs[], sla_deadline', 'Routes BSF notices -> Frank (4h SLA), Loan docs -> Louis, BSP -> Charlie'],
+  ['nexus.audit.events', 'Tool Broker & Policy Engine', 'cg-audit-sink (Audit Writer + Langfuse)', 'correlation_id, actor, agent, tool, decision, pii_status, tokens', 'Append-only persisted to PostgreSQL + OTel/Langfuse']
+];
+
+/* =========================================================================
+   6. GOVERNANCE MATRIX & SECURITY DATA
+   ========================================================================= */
+const POLICIES = [
+  ['flag_account (Pre-Factor Watchlist)', 'Frank', 'auto', 'Non-destructive internal risk tag; speeds early monitoring under BSP Circ. 1140.'],
+  ['create_jira_issue / post_teams_alert', 'All Agents', 'auto', 'Internal operational coordination; idempotency key prevents duplicate tickets.'],
+  ['request_applicant_information (Email)', 'Louis', 'auto', 'Approved template only; RA 10173 PII scanner masks account/ID numbers before send.'],
+  ['open_patch_pr (CVE Dependency Bump)', 'Sarah', 'auto', 'Creates branch & PR only; CI + human code owner required to merge.'],
+  ['quarantine_mailbox_thread', 'Sarah / Frank', 'auto', 'Containment of confirmed prompt-injection payloads before model ingestion.'],
+  ['freeze_account (AFASA 30-Day Hold)', 'Frank', 'hitl', 'Directly restricts customer funds; requires Fraud Lead approval token (RA 12010 audit).'],
+  ['approve_or_decline_loan', 'Louis', 'hitl', 'Credit decisions & Mambu disbursement remain strictly with licensed Credit Officers.'],
+  ['submit_bsp_or_amlc_report', 'Charlie / Frank', 'hitl', 'Regulator submissions must be signed and filed by Compliance Officers.'],
+  ['merge_security_pr / alter_waf_rule', 'Sarah', 'hitl', 'Production code/firewall mutations require SecOps + Code Owner approval.']
+];
+
+const SEC_CARDS = [
+  { accent: COL.teal, tag: 'Identity', title: 'Microsoft Entra ID (OIDC + SCIM)', sub: 'SSO authentication + ~40m SCIM group sync mapping bank Entra groups to Nexus roles & branch scopes. Instant token revocation.' },
+  { accent: COL.blue, tag: 'Inference', title: 'AWS Bedrock (ap-southeast-1)', sub: 'Data-resident Singapore inference with per-agent tagged profiles, zero model training on bank data, and strict Pydantic output validation.' },
+  { accent: COL.amber, tag: 'Cost Control', title: 'Atomic Redis Token Governance', sub: 'Pre-call atomic token reservation per agent/org in Redis, 80% warning alerts, 100% hard block/recovery, reconciled in PHP via rate cards.' },
+  { accent: COL.red, tag: 'Privacy & Secrets', title: 'RA 10173 PII + AWS Secrets Manager', sub: 'Masking gate scrubs PhilSys/TIN/accounts prior to LLM egress; all DB/MCP credentials live exclusively in AWS Secrets Manager / Vault.' }
+];
+
+/* =========================================================================
+   7. WALKTHROUGH DECK (8 STEPS)
+   ========================================================================= */
+const WALKTHROUGH = [
+  {
+    title: '1. Why Philippine Banks Need Nexus',
+    lead: 'Banks struggle with fragmented real-time vs. batch ledgers, missing APIs, manual loan underwriting, N-day security gaps, and strict BSP/AFASA liability.',
+    bullets: [
+      'Instant rails (InstaPay, GCash) settle in seconds while batch rails (PESONet, EOD jobs) and Mambu satellite systems (LOS, EDW, mailboxes) stay disconnected.',
+      'Under AFASA (RA 12010) & BSP Circular 1215, failing to act quickly on inter-bank scam notices creates direct restitution liability.',
+      'Manual loan doc chasing (PhilSys, TIN, ITR, payslips) and manual BSP circular tracking slow operations and create audit risk.'
+    ],
+    contract: 'Problem Space → Canonical Banking Domain Model (core/entities/)',
+    nodes: ['AFASA RA 12010', 'BSP Circ. 1140', 'RA 10173 Privacy', 'Mambu + InstaPay/PESONet'],
+    talk: 'We are not building generic chatbots. Every Nexus agent solves a specific Philippine banking bottleneck—moving Fraud from reactive post-factor triage to proactive pre-factor protection.'
+  },
+  {
+    title: '2. The 3-Pillar Control Center + Nexus CXO Layer',
+    lead: 'One unified backend platform organizing Connectors, Agents, and Governance beneath an executive Nexus orchestrator.',
+    bullets: [
+      'Connectors Pillar: API, DB, MCP Gateway, and Shared Tools (Teams, Jira, Email).',
+      'Agents Pillar: Agent Directory, Performance Telemetry, SOP Maker-Checker Lifecycle, and Personal vs. Global Learning.',
+      'Governance Pillar: Policy/HITL Engine, RA 10173 PII Masking, Atomic Token Budgets, Audit Logs, and Entra RBAC.',
+      'Nexus Top Layer: Single conversational & LiveKit voice interface for CEO/CFO/CRO.'
+    ],
+    contract: '3 Control Center Pillars ↔ INexusOrchestrator',
+    nodes: ['Connectors & MCP', 'Agents & SOPs', 'Governance & Audit', 'Nexus CXO + Voice'],
+    talk: 'Leadership talks to Nexus like a chief of staff. Behind the scenes, the 3-pillar Control Center guarantees every agent has scoped data, governed tools, and capped cost.'
+  },
+  {
+    title: '3. Python 3.12+ Clean / Hexagonal Architecture',
+    lead: 'Strict inward dependency flow ensures business logic stays isolated from databases, LLM vendors, and transport protocols.',
+    bullets: [
+      'core/ holds pure entities and async interfaces—zero imports from FastAPI, SQLAlchemy, Bedrock, or Redis.',
+      'domain/agents/ houses one standardized pydantic-ai package per agent (agent.py, pydantic_agent.py, deps.py, tools.py, limits.py, prompt.md).',
+      'infrastructure/ implements concrete adapters; container/ is the sole dependency-injection root.'
+    ],
+    contract: 'presentation → application → domain → core ← infrastructure',
+    nodes: ['FastAPI + SSE', 'pydantic-ai', 'Clean Ports', 'Container DI'],
+    talk: 'Because every bank system and event bus sits behind a core port, swapping Mock Sandbox to live UNO systems—or Redis Streams to Kafka—requires zero changes to agent logic.'
+  },
+  {
+    title: '4. No Live DB Cloning: MCP Gateway & Mock Sandbox',
+    lead: 'Banks forbid copying live ledgers. Nexus uses read-through adapters and MCP servers, simulated locally by a Mock PH Bank Sandbox.',
+    bullets: [
+      'Agents never touch raw database passwords; the Tool Broker + MCP Gateway holds workload identities via AWS Secrets Manager.',
+      'Read-through DB views enforce branch/team row scoping and column masking at query time.',
+      'Our seeded Mock Philippine Bank Sandbox simulates Mambu accounts, InstaPay/PESONet flows, LOS loan docs, BSF/BSP emails, and SBOM CVEs right now.'
+    ],
+    contract: 'IToolBroker.invoke() → MCP Gateway → Read-Through Adapter / Mock Sandbox',
+    nodes: ['Tool Broker', 'MCP Gateway', 'Mock Mambu & LOS', 'AWS Secrets Manager'],
+    talk: 'We can demo and test every single workflow end-to-end on realistic Philippine banking mock data today, then flip container bindings when UNO APIs and DB views are provisioned.'
+  },
+  {
+    title: '5. Frank: Pre-Factor Fraud & 4-Hr AFASA Triage',
+    lead: 'Redis Streams powers sub-second pre-factor anomaly detection while Celery handles inter-bank 4-hour SLA workflows.',
+    bullets: [
+      'Pre-Factor: Consumes bank.tx.events & bank.otp.events; compares spikes against each account’s own 90-day baseline (e.g., ₱30 avg vs ₱12.5k credit + OTP failures).',
+      'Post-Factor: Ingests inter-bank BSF/AFASA scam notices, starts SLA timers, correlates Mambu/InstaPay trails, and opens Jira + Teams P1 alerts.',
+      'Safety: Watchlists & alerts run autonomously; freeze_account strictly waits for a Risk Officer’s HITL approval token.'
+    ],
+    contract: 'IEventBus (Redis Streams) → IFrankAgent → HITL Approval Gate',
+    nodes: ['Redis Streams', '90-Day Baseline', 'AFASA 4-Hr SLA', 'HITL Freeze Gate'],
+    talk: 'Redis Streams gives us real-time fraud responsiveness today with an abstract IEventBus port so we can drop in Kafka at high bank volume without rewriting Frank.'
+  },
+  {
+    title: '6. Louis, Sarah & Charlie: Full Ops Coverage',
+    lead: 'Three dedicated digital employees automate Loan QA, Cyber/Supply-Chain Security, and BSP Compliance.',
+    bullets: [
+      'Louis: Automates email/doc-lake OCR (PhilSys, TIN, ITR, payslips), chases missing docs politely, and delivers credit memos for officer sign-off.',
+      'Sarah: Monitors package/CVE patches against the bank SBOM (preventing N-day exploits), spots anomalous PATs/APIs, and blocks prompt injections.',
+      'Charlie: Parses BSP circulars (e.g., FD 7.25% rate rules), maps affected products, creates Jira tasks, and tracks owners to deadline.'
+    ],
+    contract: 'ILouisAgent + ISarahAgent + ICharlieAgent → Shared Tools (Jira, Teams, Email)',
+    nodes: ['Louis (Lending)', 'Sarah (Security)', 'Charlie (BSP)', 'Shared Tools'],
+    talk: 'Instead of 24 fragmented micro-bots, every department has one accountable digital employee backed by clear SOPs and shared enterprise tools.'
+  },
+  {
+    title: '7. Nexus CXO Orchestration & LiveKit Voice',
+    lead: 'Executives ask questions in natural chat or voice; Nexus brings specialist agents into the same conversation.',
+    bullets: [
+      'LiveKit Voice Gateway streams executive speech (STT) into the exact same INexusOrchestrator port as web chat, replying via TTS + companion evidence links.',
+      'Nexus invokes Frank, Louis, Sarah, Charlie, Una, and Data Prism concurrently and attributes every fact to its source agent & run ID.',
+      'Follow-up voice/chat commands like "Expedite this" trigger prioritized workflow notifications without ever bypassing HITL security gates.'
+    ],
+    contract: 'LiveKit STT/TTS ↔ INexusOrchestrator ↔ Specialist Agent Ports',
+    nodes: ['LiveKit Voice', 'Parallel Handoff', 'Una & Data Prism', 'Verified Citations'],
+    talk: 'Voice isn’t bolted onto the side—it sits directly on top of the same governed orchestrator, Entra identity, and policy engine as chat.'
+  },
+  {
+    title: '8. Bank-Grade Governance, SOPs & Bedrock Control',
+    lead: 'Every run is bounded by Entra RBAC, SOP Maker-Checker, RA 10173 PII masking, atomic PHP token caps, and immutable audit hashes.',
+    bullets: [
+      'Maker-Checker SOPs & Global Learnings ensure no agent changes its operating rules without fixture tests and independent review.',
+      'Atomic Redis token reservations prevent concurrent bursts from overspending AWS Bedrock (ap-southeast-1) PHP budgets.',
+      'Append-only SHA-256 audit logs + Langfuse traces give internal audit and BSP examiners end-to-end lineage.'
+    ],
+    contract: 'Entra OIDC/SCIM → Policy Engine → Bedrock Gateway → Hash-Chained Audit',
+    nodes: ['Maker-Checker SOP', 'RA 10173 Masking', 'Atomic Token Cap', 'Langfuse + Audit'],
+    talk: 'This is why banks can trust Nexus in production: autonomous speed for triage and coordination, fail-closed governance for funds, credit, privacy, and cost.'
+  }
+];
+
+/* =========================================================================
+   8. ACRONYM & SHORT-FORM HOVER GLOSSARY
+   ========================================================================= */
+const GLOSSARY = {
+  'BSP': ['Bangko Sentral ng Pilipinas', 'Central bank of the Philippines; regulates banks, payment systems (InstaPay/PESONet), IT risk, and consumer protection.'],
+  'AFASA': ['Anti-Financial Account Scamming Act (RA 12010)', 'Philippine law empowering & obligating banks to temporarily hold disputed scam/mule funds (up to 30 days) and coordinate inter-bank verification.'],
+  'RA 12010': ['Republic Act No. 12010 (AFASA)', 'Statutory mandate for temporary holding of disputed funds, coordinated inter-bank verification, safe harbor, and restitution liability.'],
+  'RA 10173': ['Data Privacy Act of 2012', 'Philippine privacy law enforced by the NPC governing collection, masking, retention, and sharing of personal data (PII).'],
+  'Circular 1140': ['BSP Circular No. 1140 (ITRM)', 'Mandates real-time automated Fraud Management Systems across digital rails like InstaPay/PESONet and AMLC integration.'],
+  'Circ. 1140': ['BSP Circular No. 1140 (ITRM)', 'Mandates real-time automated Fraud Management Systems across digital rails like InstaPay/PESONet and AMLC integration.'],
+  'Circular 1215': ['BSP Circular No. 1215', 'Implementing regulation under AFASA governing temporary holds on disputed funds and coordinated verification.'],
+  'HITL': ['Human-in-the-Loop', 'Mandatory human officer review & approval token before executing high-risk mutations (account freezes, loan decisions, regulator filings, PR merges).'],
+  'AMLC': ['Anti-Money Laundering Council', 'Philippine financial intelligence unit receiving Suspicious and Covered Transaction Reports (STR/CTR).'],
+  'STR': ['Suspicious Transaction Report', 'Mandatory regulatory report filed with AMLC when fraud, scam, or money-laundering indicators are confirmed.'],
+  'CTR': ['Covered Transaction Report', 'Mandatory AMLC filing for transactions exceeding statutory value thresholds.'],
+  'BSF': ['Banking Security / Inter-Bank Fraud Notice Channel', 'Industry/regulator scam alert channel where partner banks report fraudulent destination accounts under strict response SLAs.'],
+  'NPC': ['National Privacy Commission', 'Philippine data privacy authority enforcing RA 10173 compliance.'],
+  'Mambu': ['Mambu Composable Core Banking Engine', 'Cloud-native SaaS core ledger managing deposit accounts, loan books, and interest rules at UNO Digital Bank.'],
+  'InstaPay': ['InstaPay Instant Payment Rail', '24/7 real-time, irrevocable low-value retail electronic fund transfer network under RA 11127.'],
+  'PESONet': ['Philippine Electronic Fund Transfer System', 'Batch-settled inter-bank clearing rail used for higher-value transfers.'],
+  'GCash': ['GCash Mobile Wallet & Payment Channel', 'Leading Philippine e-wallet integrated for customer disbursements and loan collections.'],
+  'PhilSys': ['Philippine Identification System', 'National biometric/demographic ID verified during digital banking KYC and loan underwriting.'],
+  'TIN': ['Taxpayer Identification Number', 'Bureau of Internal Revenue (BIR) tax ID cross-checked in borrower KYC and underwriting.'],
+  'ITR': ['Income Tax Return', 'Official tax filing used by Louis as income verification during loan underwriting.'],
+  'SSS': ['Social Security System', 'Philippine social insurance identifier used in employment and borrower verification.'],
+  'PHP': ['Philippine Peso (₱)', 'Primary currency for ledger balances, transaction thresholds, and Bedrock token cost reconciliation.'],
+  'FD': ['Fixed / Time Deposit', 'Interest-bearing term deposit product impacted by BSP base-rate circulars (e.g., 7.25% directive).'],
+  'SOP': ['Standard Operating Procedure', 'Versioned, structured operational rulebook compiled and reviewed via Maker-Checker before governing an agent.'],
+  'SOPs': ['Standard Operating Procedures', 'Versioned, structured operational rulebooks governing how digital employees execute, escalate, and handle exceptions.'],
+  'MCP': ['Model Context Protocol', 'Open standard exposing internal/external tools and read-through views to agents without giving them raw DB credentials.'],
+  'MCPs': ['Model Context Protocol Servers', 'Managed internal or egress-proxied tool servers wrapping bank databases, APIs, and code indexes.'],
+  'SBOM': ['Software Bill of Materials', 'Complete inventory of third-party packages & versions across bank microservices, scanned by Sarah for CVEs.'],
+  'CVE': ['Common Vulnerabilities and Exposures', 'Publicly disclosed software security vulnerability matched against the bank SBOM to prevent N-day exploits.'],
+  'CVEs': ['Common Vulnerabilities and Exposures', 'Publicly disclosed software vulnerabilities monitored continuously by Sarah.'],
+  'PAT': ['Personal Access Token', 'Service/developer auth token monitored by Sarah for anomalous IP origins or scope abuse.'],
+  'PATs': ['Personal Access Tokens', 'Service/developer auth tokens monitored for anomalous IP usage or credential compromise.'],
+  'DoS': ['Denial of Service', 'Traffic-flooding attack detected on Kong API Gateway and mitigated via rate limits.'],
+  'WAF': ['Web Application Firewall', 'Perimeter HTTP defense layer; production rule modifications require SecOps HITL approval.'],
+  'ATO': ['Account Takeover', 'Fraud pattern where attackers hijack an account via SIM swap, credential theft, or unfamiliar device.'],
+  'SIM': ['Subscriber Identity Module', 'Mobile carrier identity; SIM-swap signals elevate Frank’s pre-factor ATO risk score.'],
+  'OTP': ['One-Time Password', 'Second-factor verification code; repeated failed OTP bursts trigger Frank’s pre-factor alerts.'],
+  'PII': ['Personally Identifiable Information', 'Sensitive personal fields (PhilSys, TIN, account numbers, phones, emails) masked under RA 10173.'],
+  'KYC': ['Know Your Customer', 'Mandatory borrower and depositor identity verification checks.'],
+  'PEP': ['Politically Exposed Person', 'High-risk individual category screened against sanctions/watchlists.'],
+  'LOS': ['Loan Origination System', 'Core lending workflow database tracking applications, documents, stages, and officer queues.'],
+  'EDW': ['Enterprise Data Warehouse', 'Curated analytical store (e.g., Snowflake) queried read-only by Data Prism and baseline analytics.'],
+  'DTI': ['Debt-to-Income Ratio', 'Underwriting affordability ratio comparing borrower debt obligations against verified income.'],
+  'OCR': ['Optical Character Recognition', 'Automated text extraction from scanned IDs, payslips, and ITR PDFs.'],
+  'IDP': ['Intelligent Document Processing', 'AI extraction and cross-validation of unstructured loan documents against LOS records.'],
+  'RBAC': ['Role-Based Access Control', 'Server-side authorization restricting agents, data rows, and tools by caller role and branch scope.'],
+  'OIDC': ['OpenID Connect', 'Identity authentication protocol used with Microsoft Entra ID for enterprise SSO.'],
+  'SCIM': ['System for Cross-domain Identity Management', 'Automated directory sync (~40m cycle) keeping Microsoft Entra security groups aligned with Nexus roles.'],
+  'SSO': ['Single Sign-On', 'Centralized bank employee authentication via Microsoft Entra ID.'],
+  'JWT': ['JSON Web Token', 'Signed identity token validated on every FastAPI request to establish caller scope.'],
+  'mTLS': ['Mutual Transport Layer Security', 'Two-way certificate authentication protecting core banking and internal service-to-service links.'],
+  'S2S': ['Service-to-Service', 'Authenticated backend-to-backend API calls using workload identities rather than user sessions.'],
+  'HMAC': ['Hash-based Message Authentication Code', 'Cryptographic signature verifying authenticity of inbound payment and gateway webhooks.'],
+  'SSE': ['Server-Sent Events', 'HTTP streaming protocol delivering live Nexus reasoning steps, agent handoffs, and evidence cards.'],
+  'STT': ['Speech-to-Text', 'Real-time transcription converting executive voice audio in LiveKit into text queries for Nexus.'],
+  'TTS': ['Text-to-Speech', 'Natural voice synthesis reading Nexus executive summaries back to leadership in LiveKit.'],
+  'LiveKit': ['LiveKit Real-Time Voice Gateway', 'WebRTC media server connecting executive voice sessions directly into the Nexus orchestrator.'],
+  'CXO': ['Chief Executive / Executive Leadership Suite', 'Senior bank leadership (CEO, CFO, CTO, CRO, CCO, CISO) served by Nexus.'],
+  'CEO': ['Chief Executive Officer', 'Top executive consumer of cross-department Nexus briefings.'],
+  'CFO': ['Chief Financial Officer', 'Executive overseeing financial metrics, collections, token costs, and board packs.'],
+  'CTO': ['Chief Technology Officer', 'Executive overseeing platform reliability, connectors, and engineering security.'],
+  'CRO': ['Chief Risk Officer', 'Executive overseeing fraud exposure, AFASA compliance, and credit risk.'],
+  'CCO': ['Chief Compliance Officer', 'Executive accountable for BSP regulatory adherence and formal regulator filings.'],
+  'CISO': ['Chief Information Security Officer', 'Executive accountable for supply-chain CVEs, API defense, and RA 10173 privacy posture.'],
+  'CX': ['Customer Experience', 'Customer-facing support operations handled by Una.'],
+  'QA': ['Quality Assurance', 'Automated completeness and consistency validation performed by Louis on loan applications.'],
+  'SecOps': ['Security Operations', 'On-call security engineering team responding to Sarah’s CVE, PAT, and prompt-injection alerts.'],
+  'DI': ['Dependency Injection', 'Architectural wiring in container/ that binds concrete adapters to core abstract ports.'],
+  'DDL': ['Data Definition Language', 'Schema-altering SQL (CREATE/ALTER/DROP), strictly prohibited on all read-only bank adapters.'],
+  'DML': ['Data Manipulation Language', 'Data-mutating SQL (INSERT/UPDATE/DELETE), blocked on read-through banking views.'],
+  'RPM': ['Requests Per Minute', 'Bedrock concurrency rate limit monitored alongside per-agent token budgets.'],
+  'TPM': ['Tokens Per Minute', 'Bedrock throughput limit; Nexus reserves max_tokens atomically in Redis to prevent overspend.'],
+  'SLA': ['Service Level Agreement', 'Strict operational deadline (e.g., 4-hour AFASA fraud response or loan turnaround target).'],
+  'SLAs': ['Service Level Agreements', 'Binding response and turnaround deadlines tracked across fraud, lending, and compliance.'],
+  'PR': ['Pull Request', 'Code change proposal opened by Sarah to patch vulnerable dependencies (merge gated by CI + human).'],
+  'PRs': ['Pull Requests', 'Automated dependency-patch proposals awaiting CI checks and human code-owner merge.'],
+  'EOD': ['End-of-Day', 'Scheduled nightly banking batch settlement and ledger reconciliation cycle.'],
+  'API': ['Application Programming Interface', 'Typed software contract connecting banking systems, MCP servers, and Nexus endpoints.'],
+  'APIs': ['Application Programming Interfaces', 'Typed service endpoints exposing banking and platform capabilities.'],
+  'DB': ['Database', 'Persistent relational or document data store (e.g., PostgreSQL, Oracle/Mambu, Snowflake).'],
+  'BI': ['Business Intelligence', 'Self-serve analytics and executive reporting powered by Data Prism and EDW.'],
+  'NER': ['Named Entity Recognition', 'NLP entity detector paired with regex to spot customer names, IDs, and PII before LLM egress.'],
+  'OTel': ['OpenTelemetry', 'Standardized distributed tracing protocol exporting spans from Nexus to Langfuse.'],
+  'VPC': ['Virtual Private Cloud', 'Isolated private AWS network hosting Nexus backend, Bedrock endpoints, and internal MCP servers.'],
+  'IAM': ['Identity and Access Management', 'Role, policy, and workload identity governance across AWS and Entra ID.'],
+  'S3': ['Amazon Simple Storage Service', 'Encrypted object storage for loan PDFs, BSP circular snapshots, and immutable evidence packs.'],
+  'PG': ['PostgreSQL', 'Primary relational store for Nexus runs, SOPs, approvals, audit logs, and Mock Bank tables.'],
+  'MSK': ['Amazon Managed Streaming for Apache Kafka', 'Enterprise Kafka drop-in upgrade behind IEventBus when scaling beyond Redis Streams.'],
+  'FIFO': ['First-In, First-Out', 'Ordered queue processing preserving strict fairness for queued requests and events.'],
+  'ROI': ['Return on Investment', 'Measured operational impact such as analyst hours saved per banking team.'],
+  'P1': ['Priority 1 (Critical)', 'Highest severity incident/ticket level requiring immediate Teams and on-call escalation.'],
+  'CI': ['Continuous Integration', 'Automated test and security checks required before a human merges Sarah’s patch PR.'],
+  'PK': ['Primary Key', 'Unique relational database row identifier.'],
+  'FK': ['Foreign Key', 'Relational constraint linking records across normalized tables.'],
+  'UTC': ['Coordinated Universal Time', 'Canonical backend timestamp standard (mapped to Asia/Manila business calendars).'],
+  'A2A': ['Agent-to-Agent', 'Structured handoff protocol/ports allowing Nexus and specialist agents to collaborate in-thread.'],
+  'ABC': ['Abstract Base Class', 'Python contract pattern defining clean hexagonal ports inside core/interfaces/.'],
+  'ITRM': ['Information Technology Risk Management', 'BSP Circular 1140 framework governing cyber defense, real-time fraud monitoring, and API security.'],
+  'FAQ': ['Frequently Asked Questions', 'Customer support knowledge base articles served by Una.'],
+  'M365': ['Microsoft 365', 'Enterprise mail and SharePoint workspace used for compliance bulletins and loan desk intake.'],
+  'CLI': ['Command-Line Interface', 'Terminal entrypoint for administrative tools and LiveKit voice worker processes.'],
+  'pydantic-ai': ['Pydantic AI Agent Framework', 'Type-safe Python agent runtime powering Frank, Louis, Sarah, Charlie, and Nexus with structured outputs.'],
+  'Langfuse': ['Langfuse AI Observability', 'OpenTelemetry-backed tracing platform tracking agent spans, prompt versions, latency, and token usage.'],
+  'Bedrock': ['AWS Bedrock (ap-southeast-1)', 'Managed LLM inference service hosted in Singapore with tagged per-agent profiles and zero data retention.'],
+  'Alembic': ['Alembic Schema Migrations', 'Version-controlled PostgreSQL migration tool managing Nexus relational schema changes.'],
+  'Celery': ['Celery Distributed Task Queue', 'Durable background worker framework executing compliance sweeps, SLA timers, and heavy OCR jobs.']
+};
+
+const TERM_LOOKUP = Object.fromEntries(Object.entries(GLOSSARY).map(([k, v]) => [k.toLowerCase(), { key: k, full: v[0], def: v[1] }]));
+const TERM_REGEX = new RegExp(
+  '(^|[^A-Za-z0-9_])(' +
+  Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') +
+  ')(?=$|[^A-Za-z0-9_])',
+  'g'
+);
+
+function annotateTerms(root) {
+  if (!root) return;
+  const skipTags = new Set(['SCRIPT', 'STYLE', 'PRE', 'SVG', 'OPTION', 'INPUT', 'TEXTAREA']);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      const p = n.parentElement;
+      if (!p || skipTags.has(p.tagName) || p.closest('svg,pre,.term')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const textNode of nodes) {
+    const val = textNode.nodeValue;
+    TERM_REGEX.lastIndex = 0;
+    if (!TERM_REGEX.test(val)) continue;
+    TERM_REGEX.lastIndex = 0;
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    const inButton = !!textNode.parentElement.closest('button,a');
+    while ((m = TERM_REGEX.exec(val)) !== null) {
+      const lead = m[1], tok = m[2];
+      const start = m.index + lead.length;
+      if (start > last) frag.appendChild(document.createTextNode(val.slice(last, start)));
+      const span = document.createElement('span');
+      span.className = 'term';
+      span.dataset.term = tok.toLowerCase();
+      if (!inButton) span.tabIndex = 0;
+      span.textContent = tok;
+      frag.appendChild(span);
+      last = start + tok.length;
+    }
+    if (last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+}
+
+const termTip = $('#termTip');
+function showTermTip(el, clientX, clientY) {
+  const entry = TERM_LOOKUP[el.dataset.term];
+  if (!entry) return;
+  termTip.innerHTML = `<div class="tt-top"><span class="tt-abbr">${esc(entry.key)}</span><span class="tt-full">${esc(entry.full)}</span></div><div class="tt-def">${esc(entry.def)}</div>`;
+  termTip.hidden = false;
+  const rect = el.getBoundingClientRect();
+  const tw = termTip.offsetWidth || 320, th = termTip.offsetHeight || 90;
+  let x = (clientX ? clientX + 12 : rect.left);
+  let y = (clientY ? clientY + 18 : rect.bottom + 8);
+  if (x + tw > window.innerWidth - 12) x = window.innerWidth - tw - 12;
+  if (y + th > window.innerHeight - 12) y = rect.top - th - 10;
+  termTip.style.left = Math.max(10, x) + 'px';
+  termTip.style.top = Math.max(10, y) + 'px';
+}
+function hideTermTip() { termTip.hidden = true; }
+
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('.term');
+  if (t) showTermTip(t, e.clientX, e.clientY);
+});
+document.addEventListener('mousemove', e => {
+  if (termTip.hidden) return;
+  const t = e.target.closest('.term');
+  if (!t) { hideTermTip(); return; }
+  showTermTip(t, e.clientX, e.clientY);
+});
+document.addEventListener('mouseout', e => {
+  const t = e.target.closest('.term');
+  if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hideTermTip();
+});
+document.addEventListener('focusin', e => { const t = e.target.closest('.term'); if (t) showTermTip(t); });
+document.addEventListener('focusout', e => { if (e.target.closest('.term')) hideTermTip(); });
+window.addEventListener('scroll', hideTermTip, true);
+
+/* =========================================================================
+   RENDERING LOGIC
+   ========================================================================= */
+function renderNode(c) {
+  return `<button class="node ${c.group === 'agents' || c.group === 'nexus' ? 'tint' : ''}" data-comp="${c.id}" style="--accent:${c.accent}">
+    <span class="tag">${esc(c.tag)}</span>
+    <strong>${esc(c.title)}</strong>
+    <small>${esc(c.sub)}</small>
+  </button>`;
+}
+
+function initOverview() {
+  const byGroup = g => COMP.filter(c => c.group === g).map(renderNode).join('');
+  $('#grid-channels').innerHTML = byGroup('channels');
+  $('#grid-nexus').innerHTML = byGroup('nexus');
+  $('#grid-agents').innerHTML = byGroup('agents');
+  $('#grid-pillar-conn').innerHTML = byGroup('pillar_conn');
+  $('#grid-pillar-agents').innerHTML = byGroup('pillar_agents');
+  $('#grid-pillar-gov').innerHTML = byGroup('pillar_gov');
+  $('#grid-infra').innerHTML = byGroup('infra');
+
+  $('#probGrid').innerHTML = PROBLEMS.map(p => `
+    <article class="prob-card" style="--accent:${p.accent}">
+      <div class="reg">${esc(p.reg)}</div>
+      <h4>${esc(p.title)}</h4>
+      <p><strong>Banking Problem:</strong> ${esc(p.prob)}</p>
+      <div class="fix"><strong>Nexus Solution:</strong> ${esc(p.fix)}</div>
+    </article>`).join('');
+  annotateTerms($('#overview'));
+}
+
+/* Drawer */
+let activeCompIdx = 0;
+function openDrawer(id) {
+  const idx = COMP.findIndex(c => c.id === id);
+  if (idx < 0) return;
+  activeCompIdx = idx;
+  const c = COMP[idx];
+  $$('.node.active').forEach(n => n.classList.remove('active'));
+  $(`.node[data-comp="${id}"]`)?.classList.add('active');
+  $('#drawerKicker').textContent = c.tag;
+  $('#drawerKicker').style.color = c.accent;
+  $('#drawerTitle').textContent = c.title;
+  $('#drawerSummary').textContent = c.sub;
+  $('#drawerBody').innerHTML = `
+    <div class="d-sec"><h4>Responsibilities</h4><ul>${c.resp.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="d-sec"><h4>Interfaces &amp; Contracts</h4><div class="code-pills">${c.contracts.map(x => `<code>${esc(x)}</code>`).join('')}</div></div>
+    <div class="d-sec"><h4>Governance &amp; Security Rules</h4><div class="fact" style="--accent:${c.accent}"><ul>${c.rules.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="d-sec"><h4>Failure &amp; Recovery Behavior</h4><ul>${c.failure.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="d-sec"><h4>Connected Components</h4><div class="related">${c.related.map(r => COMP_BY[r] ? `<button data-comp="${r}">${esc(COMP_BY[r].title)}</button>` : '').join('')}</div></div>`;
+  annotateTerms($('#overlay'));
+  $('#overlay').hidden = false;
+}
+function closeDrawer() { $('#overlay').hidden = true; $$('.node.active').forEach(n => n.classList.remove('active')); }
+
+/* Agent Specs Tab */
+let curAgent = 'nexus';
+function renderAgentDetail(id) {
+  curAgent = id;
+  const a = AGENT_SPECS.find(x => x.id === id) || AGENT_SPECS[0];
+  $('#agentSideList').innerHTML = AGENT_SPECS.map(x => `
+    <button class="side-btn ${x.id === id ? 'on' : ''}" data-agent="${x.id}">
+      <strong>${esc(x.name)}</strong>
+      <small>${esc(x.role)}</small>
+    </button>`).join('');
+  $('#agentDetailBox').innerHTML = `
+    <span class="badge">${esc(a.owner)}</span>
+    <h3>${esc(a.name)}</h3>
+    <p style="color:var(--muted);margin:0 0 14px">${esc(a.role)}</p>
+    <div class="two-col">
+      <div class="subcard"><h4>Event &amp; Channel Triggers</h4><ul>${a.triggers.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+      <div class="subcard"><h4>Governed SOPs</h4><ul>${a.sops.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
+      <div class="subcard"><h4><span class="badge auto">Autonomous Actions</span></h4><ul>${a.auto.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div class="subcard"><h4><span class="badge hitl">Approval-Gated (HITL)</span></h4><ul>${a.hitl.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    </div>
+    <div class="subcard" style="margin-top:14px">
+      <h4>Bound Tools &amp; Clean Architecture Package</h4>
+      <div class="code-pills" style="margin-bottom:10px">${a.tools.map(t => `<code>${esc(t)}</code>`).join('')}</div>
+      <div style="font-size:12px;color:var(--muted)">Package Path: <code>${esc(a.layout)}</code></div>
+    </div>`;
+  annotateTerms($('#agents'));
+}
+
+/* Sequence Player */
+let seqIdx = 0, stepIdx = 0, playTimer = null;
+function renderSequence() {
+  const sc = SCENARIOS[seqIdx];
+  const st = sc.steps[stepIdx];
+  const svg = $('#sequenceSvg');
+  const W = 1140, laneW = W / sc.lanes.length, topY = 58, rowH = 52, totalH = topY + sc.steps.length * rowH + 30;
+  svg.setAttribute('viewBox', `0 0 ${W} ${totalH}`);
+  let out = `<defs><marker id="arr-msg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1f68ad"/></marker>
+    <marker id="arr-evt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#6749ad"/></marker>
+    <marker id="arr-exc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#b33f54"/></marker></defs>`;
+  sc.lanes.forEach((ln, i) => {
+    const x = laneW * i + laneW / 2;
+    out += `<rect x="${x - 95}" y="10" width="190" height="34" rx="8" fill="#102743"/><text x="${x}" y="32" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${esc(ln)}</text>
+      <line x1="${x}" y1="44" x2="${x}" y2="${totalH - 12}" stroke="#d5e2ec" stroke-dasharray="5 4" stroke-width="2"/>`;
+  });
+  sc.steps.forEach((s, i) => {
+    const y = topY + i * rowH + 22;
+    const x1 = laneW * s.from + laneW / 2, x2 = laneW * s.to + laneW / 2;
+    const isCur = i === stepIdx, isPast = i < stepIdx;
+    const col = s.kind === 'exc' ? '#b33f54' : s.kind === 'evt' ? '#6749ad' : '#1f68ad';
+    const op = isCur ? 1 : isPast ? 0.65 : 0.25;
+    const dir = x2 >= x1 ? 1 : -1;
+    out += `<g data-seq-step="${i}" style="cursor:pointer;opacity:${op}">`;
+    if (isCur) out += `<rect x="8" y="${y - 22}" width="${W - 16}" height="42" rx="8" fill="#eaf6f5" stroke="#9ad4cf"/>`;
+    out += `<line x1="${x1}" y1="${y}" x2="${x2 - dir * 8}" y2="${y}" stroke="${col}" stroke-width="${isCur ? 3.5 : 2}" marker-end="url(#arr-${s.kind})"/>
+      <rect x="${(x1 + x2) / 2 - 120}" y="${y - 19}" width="240" height="17" rx="4" fill="#fff"/>
+      <text x="${(x1 + x2) / 2}" y="${y - 7}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${esc(s.title)}</text></g>`;
+  });
+  svg.innerHTML = out;
+  $('#seqStatus').textContent = `${stepIdx + 1} / ${sc.steps.length}`;
+  $('#seqCount').textContent = `Step ${stepIdx + 1} of ${sc.steps.length}`;
+  $('#seqTitle').textContent = st.title;
+  $('#seqEvent').textContent = st.event;
+  $('#seqDesc').textContent = st.desc;
+  $('#seqPayload').textContent = st.payload;
+  const sb = $('#seqState');
+  sb.textContent = st.state;
+  sb.className = 'state-box' + (st.gate ? ' gate' : '');
+  $('#seqProgress').innerHTML = sc.steps.map((_, i) => `<button data-seq-step="${i}" class="${i === stepIdx ? 'current' : i < stepIdx ? 'done' : ''}">${i + 1}</button>`).join('');
+  annotateTerms($('.sequence-detail'));
+}
+function stopPlay() { clearInterval(playTimer); playTimer = null; $('#seqPlay').textContent = '▶ Play'; }
+function togglePlay() {
+  if (playTimer) { stopPlay(); return; }
+  $('#seqPlay').textContent = '⏸ Pause';
+  playTimer = setInterval(() => {
+    const n = SCENARIOS[seqIdx].steps.length;
+    if (stepIdx < n - 1) { stepIdx++; renderSequence(); } else stopPlay();
+  }, 2400);
+}
+
+/* Backend, Data & Governance */
+function initBackend() {
+  $('#repoTree').innerHTML = REPO_TREE;
+  $('#agentPatternTree').innerHTML = AGENT_PATTERN_TREE;
+  $('#apiRows').innerHTML = APIS.map(r => `<tr><td><code>${esc(r[0])}</code></td><td><code>${esc(r[1])}</code></td><td><span class="badge">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('');
+  annotateTerms($('#backend'));
+}
+
+let curDbIdx = 0;
+function renderDbList(q = '') {
+  const f = q.trim().toLowerCase();
+  const list = DB_TABLES.map((t, i) => ({ t, i })).filter(({ t }) => !f || t.name.includes(f) || t.schema.includes(f) || t.desc.toLowerCase().includes(f) || t.cols.some(c => c[0].includes(f) || c[2].toLowerCase().includes(f)));
+  $('#dbList').innerHTML = list.map(({ t, i }) => `<button class="side-btn ${i === curDbIdx ? 'on' : ''}" data-db="${i}"><strong>${esc(t.name)}</strong><small>${esc(t.schema)}</small></button>`).join('') || '<div class="notice">No matching table or column.</div>';
+  const cur = DB_TABLES[curDbIdx];
+  if (cur) {
+    $('#dbDetail').innerHTML = `
+      <span class="badge">${esc(cur.schema)}</span>
+      <h3>${esc(cur.name)}</h3>
+      <p style="color:var(--muted);margin:0 0 14px">${esc(cur.desc)}</p>
+      <div class="table-wrap"><table style="min-width:520px"><thead><tr><th>Column</th><th>Type / Key</th><th>Purpose</th></tr></thead>
+      <tbody>${cur.cols.map(c => `<tr><td><code>${esc(c[0])}</code></td><td><code>${esc(c[1])}</code></td><td>${esc(c[2])}</td></tr>`).join('')}</tbody></table></div>`;
+    annotateTerms($('#dbDetail'));
+  }
+}
+
+function initDataTab() {
+  renderDbList();
+  $('#mcpRows').innerHTML = MCPS.map(m => `<tr><td><strong>${esc(m[0])}</strong></td><td><span class="badge mcp">${esc(m[1])}</span></td><td>${esc(m[2])}</td><td><code>${esc(m[3])}</code></td><td>${esc(m[4])}</td></tr>`).join('');
+  $('#streamRows').innerHTML = STREAMS.map(s => `<tr><td><code>${esc(s[0])}</code></td><td>${esc(s[1])}</td><td><code>${esc(s[2])}</code></td><td><code>${esc(s[3])}</code></td><td>${esc(s[4])}</td></tr>`).join('');
+  annotateTerms($('#data'));
+}
+
+function initGovernance() {
+  $('#policyRows').innerHTML = POLICIES.map(p => `<tr><td><code>${esc(p[0])}</code></td><td>${esc(p[1])}</td><td><span class="badge ${p[2]}">${p[2] === 'auto' ? 'Autonomous' : 'HITL Gate'}</span></td><td>${esc(p[3])}</td></tr>`).join('');
+  $('#sopLifecycleBox').innerHTML = `
+    <div class="fact" style="--accent:${COL.blue};margin-bottom:12px">
+      <strong>Structured SOP Pipeline:</strong> <code>Draft</code> → <code>Fixture Test (Mock Sandbox)</code> → <code>Maker-Checker Review</code> → <code>Published Active</code> → <code>Suspended (Compliance Stop)</code>
+    </div>
+    <ul style="padding-left:18px;margin:0;color:#2c4660">
+      <li style="margin-bottom:8px"><strong>Maker-Checker Rule:</strong> Author (Maker) cannot approve their own SOP revision or global learning promotion.</li>
+      <li style="margin-bottom:8px"><strong>Personal vs. Global Learning:</strong> User formatting preferences stay private to that user; operational rule suggestions enter the Global Review Queue + PII scan.</li>
+      <li><strong>Deterministic Predicates:</strong> Critical thresholds (e.g., 4-hr AFASA window, DTI limits, FD 7.25% rate) are compiled into typed predicates—model output never becomes executable code.</li>
+    </ul>`;
+  $('#secGrid').innerHTML = SEC_CARDS.map(s => `<div class="prob-card" style="--accent:${s.accent}"><div class="reg">${esc(s.tag)}</div><h4>${esc(s.title)}</h4><p>${esc(s.sub)}</p></div>`).join('');
+  annotateTerms($('#governance'));
+}
+
+/* Walkthrough */
+let wtIdx = 0;
+function renderWalkthrough() {
+  const w = WALKTHROUGH[wtIdx];
+  $('#wtProgress').innerHTML = WALKTHROUGH.map((_, i) => `<button data-wt="${i}" class="${i <= wtIdx ? 'on' : ''}" aria-label="Step ${i + 1}"></button>`).join('');
+  $('#wtStepLabel').textContent = `Step ${wtIdx + 1} of ${WALKTHROUGH.length}`;
+  $('#wtTitle').textContent = w.title;
+  $('#wtLead').textContent = w.lead;
+  $('#wtBullets').innerHTML = w.bullets.map(b => `<li>${esc(b)}</li>`).join('');
+  $('#wtContract').textContent = w.contract;
+  $('#wtNodes').innerHTML = w.nodes.map(n => `<span><code>${esc(n)}</code></span>`).join('');
+  $('#wtTalk').textContent = w.talk;
+  annotateTerms($('#walkthrough'));
+}
+
+/* View Switching & Events */
+function showView(v) {
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
+  $$('.view').forEach(s => s.hidden = s.id !== v);
+  if (v !== 'sequence') stopPlay();
+}
+
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tab[data-view]');
+  if (tab) { showView(tab.dataset.view); return; }
+
+  const comp = e.target.closest('[data-comp]');
+  if (comp) { openDrawer(comp.dataset.comp); return; }
+
+  const ag = e.target.closest('[data-agent]');
+  if (ag) { renderAgentDetail(ag.dataset.agent); return; }
+
+  const dm = e.target.closest('[data-dmode]');
+  if (dm) {
+    $$('[data-dmode]').forEach(b => b.classList.toggle('on', b === dm));
+    ['sandbox', 'mcp', 'streams'].forEach(k => $(`#data-${k}`).hidden = dm.dataset.dmode !== k);
+    return;
+  }
+
+  const db = e.target.closest('[data-db]');
+  if (db) { curDbIdx = +db.dataset.db; renderDbList($('#dbSearch').value); return; }
+
+  const ss = e.target.closest('[data-seq-step]');
+  if (ss) { stopPlay(); stepIdx = +ss.dataset.seqStep; renderSequence(); return; }
+
+  const wt = e.target.closest('[data-wt]');
+  if (wt) { wtIdx = +wt.dataset.wt; renderWalkthrough(); return; }
+});
+
+$('#closeDrawer').onclick = closeDrawer;
+$('#overlay').onclick = e => { if (e.target === $('#overlay')) closeDrawer(); };
+$('#drawerPrev').onclick = () => openDrawer(COMP[(activeCompIdx - 1 + COMP.length) % COMP.length].id);
+$('#drawerNext').onclick = () => openDrawer(COMP[(activeCompIdx + 1) % COMP.length].id);
+
+$('#scenarioSelect').innerHTML = SCENARIOS.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join('');
+$('#scenarioSelect').onchange = e => { stopPlay(); seqIdx = +e.target.value; stepIdx = 0; renderSequence(); };
+$('#seqPrev').onclick = () => { stopPlay(); if (stepIdx > 0) { stepIdx--; renderSequence(); } };
+$('#seqNext').onclick = () => { stopPlay(); if (stepIdx < SCENARIOS[seqIdx].steps.length - 1) { stepIdx++; renderSequence(); } };
+$('#seqPlay').onclick = togglePlay;
+
+$('#dbSearch').oninput = e => renderDbList(e.target.value);
+$('#wtPrev').onclick = () => { if (wtIdx > 0) { wtIdx--; renderWalkthrough(); } };
+$('#wtNext').onclick = () => { if (wtIdx < WALKTHROUGH.length - 1) { wtIdx++; renderWalkthrough(); } };
+
+$('#presentBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+$('#printBtn').onclick = () => window.print();
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#overlay').hidden) { closeDrawer(); return; }
+  if (!$('#sequence').hidden) {
+    if (e.key === 'ArrowRight') { stopPlay(); if (stepIdx < SCENARIOS[seqIdx].steps.length - 1) { stepIdx++; renderSequence(); } }
+    if (e.key === 'ArrowLeft') { stopPlay(); if (stepIdx > 0) { stepIdx--; renderSequence(); } }
+    if (e.key === ' ' && !e.target.matches('button,select,input')) { e.preventDefault(); togglePlay(); }
+  }
+});
+
+initOverview();
+renderAgentDetail('nexus');
+renderSequence();
+initBackend();
+initDataTab();
+initGovernance();
+renderWalkthrough();
+annotateTerms($('header'));
+annotateTerms($('footer'));
+</script>
+</body>
+</html>

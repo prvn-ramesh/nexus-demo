@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNO Digital Bank — Mock Bank Operations Console</title>
+  <style>
+    :root {
+      --navy: #0e223d;
+      --navy-hover: #173358;
+      --navy-border: #1e3b63;
+      --slate-bg: #f3f6fa;
+      --card-bg: #ffffff;
+      --border: #dfe6ef;
+      --border-strong: #c7d3e3;
+      --ink: #10233c;
+      --muted: #5b6b82;
+      --teal: #087d79;
+      --teal-hover: #066663;
+      --teal-soft: #e6f5f4;
+      --green-bg: #dcfce7;
+      --green-ink: #166534;
+      --green-border: #bbf7d0;
+      --amber-bg: #fef3c7;
+      --amber-ink: #92400e;
+      --amber-border: #fde68a;
+      --red-bg: #fee2e2;
+      --red-ink: #991b1b;
+      --red-border: #fecaca;
+      --blue-bg: #e0f2fe;
+      --blue-ink: #075985;
+      --blue-border: #bae6fd;
+      --shadow-sm: 0 1px 2px rgba(14, 34, 61, 0.05);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--slate-bg);
+      color: var(--ink);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--navy);
+      color: #dbe7f5;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      border-right: 1px solid var(--navy-border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--navy-border);
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--teal), #0ea5a0);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; margin: 0; }
+    .brand-sub { font-size: 11px; color: #96adc9; margin: 2px 0 0; }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cfe0f5;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: var(--navy-hover); color: #fff; }
+    .nav-btn.active {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(8, 125, 121, 0.35);
+    }
+
+    .nav-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .sidebar-health {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--navy-border);
+      font-size: 12px;
+    }
+
+    .health-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+    .dot.err { background: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25); }
+
+    .health-meta {
+      color: #9bb1cd;
+      font-size: 11px;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    /* Main Content */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--navy); }
+    .topbar-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nexus-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--slate-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+    .nexus-input-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .nexus-input-group input {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      color: var(--ink);
+      width: 170px;
+      outline: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--slate-bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .content {
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--card-bg);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #aebfd4; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-hover); border-color: var(--teal-hover); }
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; border-color: #991b1b; }
+    .btn-danger-outline {
+      background: #fff;
+      border-color: var(--red-border);
+      color: var(--red-ink);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--red-bg); }
+    .btn-approve {
+      background: #15803d;
+      border-color: #15803d;
+      color: #fff;
+    }
+    .btn-approve:hover:not(:disabled) { background: #166534; }
+
+    .input, .select {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(8, 125, 121, 0.12);
+    }
+
+    /* Banner */
+    .feedback-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: #fff;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .feedback-banner.show { display: flex; }
+    .feedback-banner.info { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue-ink); }
+    .feedback-banner.success { background: var(--green-bg); border-color: var(--green-border); color: var(--green-ink); }
+    .feedback-banner.warn { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber-ink); }
+    .feedback-banner.error { background: var(--red-bg); border-color: var(--red-border); color: var(--red-ink); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-value { font-size: 24px; font-weight: 700; color: var(--navy); margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Cards & Layout */
+    .workspace-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 365px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fbfcfe;
+    }
+
+    .card-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-body { padding: 16px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--muted);
+      background: #f8fafd;
+      white-space: nowrap;
+    }
+    tbody tr.clickable { cursor: pointer; transition: background 0.1s ease; }
+    tbody tr.clickable:hover { background: #f4f8fc; }
+    tbody tr.selected { background: var(--teal-soft); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-ink); border-color: var(--red-border); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue-ink); border-color: var(--blue-border); }
+    .badge-slate { background: #eef2f7; color: #334155; border-color: #cbd5e1; }
+
+    /* Forms & Grids */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kv-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fafcff;
+    }
+    .kv-k { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .kv-v { font-size: 14px; font-weight: 600; color: var(--navy); margin-top: 3px; word-break: break-word; }
+
+    /* Drawer / Approvals */
+    .drawer { position: sticky; top: 82px; }
+    .actor-box {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafd;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .chip {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .approval-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 640px;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+
+    .approval-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .approval-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .approval-meta { font-size: 12px; color: var(--muted); }
+    .approval-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+    /* Sub-tabs */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .subtab-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .subtab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .tab-panel { display: none; flex-direction: column; gap: 18px; }
+    .tab-panel.active { display: flex; }
+
+    .empty-state {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .email-body-preview {
+      max-width: 360px;
+      white-space: pre-wrap;
+      font-size: 12px;
+      color: var(--ink);
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace-2col { grid-template-columns: 1fr; }
+      .drawer { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: static; }
+      .form-grid, .kv-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">UNO</div>
+        <div>
+          <h1 class="brand-title">Mock Bank Console</h1>
+          <p class="brand-sub">Core Ledger · LOS · Governance</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="tab-mambu" type="button">
+          <span>Mambu Core &amp; Simulator</span>
+          <span class="nav-pill tabular" id="nav-acct-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-los" type="button">
+          <span>Lending (LOS) &amp; Docs</span>
+          <span class="nav-pill tabular" id="nav-los-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-ops" type="button">
+          <span>Ops, SBOM &amp; Mailboxes</span>
+          <span class="nav-pill tabular" id="nav-ops-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-governance" type="button">
+          <span>Approvals &amp; Audit Chain</span>
+          <span class="nav-pill tabular" id="nav-pending-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-health" id="sidebar-health">
+        <div class="health-row">
+          <span class="dot" id="sidebar-health-dot"></span>
+          <span id="sidebar-health-label">Checking /health...</span>
+        </div>
+        <div class="health-meta mono" id="sidebar-health-meta">Waiting for API...</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div>
+          <h2 class="topbar-title" id="topbar-title">Mambu Core &amp; Simulator</h2>
+          <p class="topbar-sub" id="topbar-sub">Real-time deposit accounts, behavioral baselines, transaction posting, and fraud spike dispatch</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="nexus-input-group" title="Target Nexus Agent Gateway URL for live fraud scoring &amp; Frank dispatch">
+            <label for="nexus-url-input">Nexus URL</label>
+            <input id="nexus-url-input" type="url" value="http://localhost:8001" aria-label="Nexus URL" />
+          </div>
+
+          <button id="btn-simulate-spike" class="btn btn-danger" type="button">
+            Simulate Fraud Spike (₱12,500 + 5 OTPs)
+          </button>
+
+          <button id="btn-refresh-all" class="btn" type="button">Refresh</button>
+
+          <div class="status-pill" id="topbar-health-pill" title="PostgreSQL and Redis backend status">
+            <span class="dot" id="topbar-health-dot"></span>
+            <span id="topbar-health-text">Connecting...</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite">
+          <div id="feedback-text"></div>
+          <button id="btn-close-banner" class="btn btn-sm" type="button">Dismiss</button>
+        </div>
+
+        <!-- TAB 1: Mambu Core & Simulator -->
+        <section id="tab-mambu" class="tab-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Deposit Accounts</div>
+              <div class="kpi-value tabular" id="kpi-accounts">—</div>
+              <div class="kpi-sub" id="kpi-accounts-sub">Active / Hold ledger accounts</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Loan Queue (LOS)</div>
+              <div class="kpi-value tabular" id="kpi-loans">—</div>
+              <div class="kpi-sub" id="kpi-loans-sub">Applications under review</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending HITL Approvals</div>
+              <div class="kpi-value tabular" id="kpi-approvals">—</div>
+              <div class="kpi-sub">Maker ≠ Checker enforced</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">SHA-256 Audit Chain</div>
+              <div class="kpi-value tabular" id="kpi-chain">—</div>
+              <div class="kpi-sub tabular" id="kpi-chain-sub">0 immutable events</div>
+            </div>
+          </div>
+
+          <div class="workspace-2col">
+            <div class="stack">
+              <!-- Deposit Accounts Table -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Mambu Deposit Accounts</h3>
+                    <div class="card-sub">Click any row to inspect 90d baseline, client KYC, and transaction ledger</div>
+                  </div>
+                  <div class="toolbar">
+                    <input id="acct-search" class="input" style="width: 190px;" type="search" placeholder="Filter account or status..." />
+                    <select id="acct-status-filter" class="select" style="width: 155px;">
+                      <option value="">All Statuses</option>
+                      <option value="ACTIVE">ACTIVE</option>
+                      <option value="WATCHLIST">WATCHLIST</option>
+                      <option value="AFASA_HOLD_30D">AFASA_HOLD_30D</option>
+                      <option value="FROZEN">FROZEN</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Status</th>
+                        <th>Balance</th>
+                        <th>90d Avg Bal</th>
+                        <th>Notice</th>
+                        <th>Hold Reason</th>
+                        <th>Updated</th>
+                      </tr>
+                    </thead>
+                    <tbody id="accounts-tbody">
+                      <tr><td colspan="7" class="empty-state">Loading deposit accounts...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Selected Account Baseline & Ledger -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Account Baseline &amp; Transaction Ledger</h3>
+                    <div class="card-sub" id="selected-acct-subtitle">Select an account above to load baseline and transactions</div>
+                  </div>
+                  <span class="badge badge-slate mono" id="selected-acct-pill">None</span>
+                </div>
+                <div class="card-body stack">
+                  <div class="kv-grid" id="baseline-grid">
+                    <div class="empty-state" style="grid-column: 1 / -1;">No account selected.</div>
+                  </div>
+
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Tx Ref</th>
+                          <th>Type / Channel</th>
+                          <th>Amount</th>
+                          <th>Balance After</th>
+                          <th>Counterparty</th>
+                          <th>Description</th>
+                          <th>Occurred At</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tx-tbody">
+                        <tr><td colspan="7" class="empty-state">Select an account to view transactions.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Post Live Transaction Form -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Post Live Transaction</h3>
+                    <div class="card-sub">Posts to Mambu Core, emits Redis Stream <span class="mono">bank.tx.events</span>, and appends to SHA-256 audit log</div>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <form id="post-tx-form" class="stack">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="tx-account">Account Number</label>
+                        <select id="tx-account" class="select" required></select>
+                      </div>
+                      <div class="field">
+                        <label for="tx-type">Transaction Type</label>
+                        <select id="tx-type" class="select" required>
+                          <option value="CREDIT">CREDIT</option>
+                          <option value="DEBIT">DEBIT</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="tx-channel">Channel</label>
+                        <select id="tx-channel" class="select" required>
+                          <option value="INSTAPAY">INSTAPAY</option>
+                          <option value="PESONET">PESONET</option>
+                          <option value="INTERNAL_SWEEP">INTERNAL_SWEEP</option>
+                          <option value="ATM">ATM</option>
+                          <option value="BRANCH">BRANCH</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="tx-amount">Amount (PHP)</label>
+                        <input id="tx-amount" class="input tabular" type="number" step="0.01" min="0.01" value="12500.00" required />
+                      </div>
+                      <div class="field">
+                        <label for="tx-cp-name">Counterparty Name</label>
+                        <input id="tx-cp-name" class="input" type="text" value="Meridian Wallet Hub" required />
+                      </div>
+                      <div class="field">
+                        <label for="tx-cp-acct">Counterparty Account</label>
+                        <input id="tx-cp-acct" class="input mono" type="text" value="998877665544" required />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="tx-desc">Description</label>
+                      <input id="tx-desc" class="input" type="text" value="Live InstaPay transfer simulation" required />
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                      <button type="submit" class="btn btn-primary" id="btn-post-tx">Post Transaction</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Persistent Approvals Inbox Drawer -->
+            <aside class="card drawer" aria-label="Approvals Inbox Drawer">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Approvals Inbox (HITL)</h3>
+                  <div class="card-sub">Live policy gate queue</div>
+                </div>
+                <span class="badge badge-amber tabular" id="drawer-pending-badge">0 Pending</span>
+              </div>
+              <div class="actor-box">
+                <div class="field">
+                  <label for="drawer-actor-input">Deciding Actor (Checker)</label>
+                  <input id="drawer-actor-input" class="input actor-sync" type="text" value="risk-lead@unobank.ph" />
+                </div>
+                <div class="chip-row">
+                  <span style="font-size: 11px; color: var(--muted);">Quick switch:</span>
+                  <button type="button" class="chip actor-chip active" data-actor="risk-lead@unobank.ph">risk-lead@unobank.ph</button>
+                  <button type="button" class="chip actor-chip" data-actor="frank-worker">frank-worker</button>
+                </div>
+              </div>
+              <div class="approval-list" id="drawer-approvals-list">
+                <div class="empty-state">Loading approvals...</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB 2: Lending (LOS) & Docs -->
+        <section id="tab-los" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Loan Origination System (LOS) Queue</h3>
+                <div class="card-sub">Click an application row to inspect submitted documents and download artifacts from S3/MinIO</div>
+              </div>
+              <div class="toolbar">
+                <select id="los-status-filter" class="select" style="width: 170px;">
+                  <option value="">All Statuses</option>
+                  <option value="DOCS_MISSING">DOCS_MISSING</option>
+                  <option value="UNDER_REVIEW">UNDER_REVIEW</option>
+                  <option value="APPROVED">APPROVED</option>
+                  <option value="REJECTED">REJECTED</option>
+                </select>
+                <input id="los-branch-filter" class="input" style="width: 160px;" type="search" placeholder="Filter branch..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>App Code</th>
+                    <th>Applicant</th>
+                    <th>Branch</th>
+                    <th>Purpose</th>
+                    <th>Requested</th>
+                    <th>Term</th>
+                    <th>Credit Score</th>
+                    <th>Status</th>
+                    <th>Blocker</th>
+                  </tr>
+                </thead>
+                <tbody id="los-tbody">
+                  <tr><td colspan="9" class="empty-state">Loading loan applications...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Application Documents</h3>
+                <div class="card-sub" id="los-docs-subtitle">Select an application above to view OCR quality &amp; download files</div>
+              </div>
+              <span class="badge badge-slate mono" id="los-selected-pill">None</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Doc Type</th>
+                    <th>Filename</th>
+                    <th>OCR Quality</th>
+                    <th>Verified</th>
+                    <th>S3 Key</th>
+                    <th>Uploaded</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="los-docs-tbody">
+                  <tr><td colspan="7" class="empty-state">Select a loan application to load documents.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Ops, SBOM & Mailboxes -->
+        <section id="tab-ops" class="tab-panel">
+          <div class="subtabs" id="ops-subtabs">
+            <button type="button" class="subtab-btn active" data-ops-tab="emails">
+              Inbound Emails <span class="badge badge-slate tabular" id="cnt-emails">0</span>
+            </button>
+            <button type="button" class="subtab-btn" data-ops-tab="jira">
+              Jira Issues <span class="badge badge-slate tabular" id="cnt-jira">0</span>
+            </button>
+            <button type="button" class="subtab-btn" data-ops-tab="teams">
+              Teams Messages <span class="badge badge-slate tabular" id="cnt-teams">0</span>
+            </button>
+            <button type="button" class="subtab-btn" data-ops-tab="sbom">
+              SBOM CVEs <span class="badge badge-slate tabular" id="cnt-sbom">0</span>
+            </button>
+            <button type="button" class="subtab-btn" data-ops-tab="pat">
+              PAT Logs <span class="badge badge-slate tabular" id="cnt-pat">0</span>
+            </button>
+            <button type="button" class="subtab-btn" data-ops-tab="circulars">
+              BSP Circulars <span class="badge badge-slate tabular" id="cnt-circulars">0</span>
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" id="ops-card-title">Inbound Emails</h3>
+                <div class="card-sub" id="ops-card-sub">Monitored mailboxes with prompt-injection and quarantine flags</div>
+              </div>
+            </div>
+            <div class="table-wrap" id="ops-table-container">
+              <div class="empty-state">Loading operational feeds...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Approvals (HITL) & Audit Chain -->
+        <section id="tab-governance" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">HITL Approvals Queue (Maker ≠ Checker)</h3>
+                <div class="card-sub">Switching actor to <span class="mono">frank-worker</span> demonstrates Maker == Checker <span class="mono">403 Forbidden</span> enforcement</div>
+              </div>
+              <div class="toolbar">
+                <select id="gov-status-filter" class="select" style="width: 150px;">
+                  <option value="">All Statuses</option>
+                  <option value="PENDING">PENDING</option>
+                  <option value="APPROVED">APPROVED</option>
+                  <option value="REJECTED">REJECTED</option>
+                </select>
+              </div>
+            </div>
+            <div class="actor-box" style="flex-direction: row; flex-wrap: wrap; align-items: end; justify-content: space-between;">
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end; flex: 1;">
+                <div class="field" style="min-width: 230px;">
+                  <label for="gov-actor-input">Deciding Actor (Checker)</label>
+                  <input id="gov-actor-input" class="input actor-sync" type="text" value="risk-lead@unobank.ph" />
+                </div>
+                <div class="field" style="min-width: 240px; flex: 1;">
+                  <label for="gov-notes-input">Decision Notes (optional)</label>
+                  <input id="gov-notes-input" class="input" type="text" placeholder="Verified via UNO Ops Console" />
+                </div>
+              </div>
+              <div class="chip-row">
+                <span style="font-size: 11.5px; color: var(--muted);">Actor presets:</span>
+                <button type="button" class="chip actor-chip active" data-actor="risk-lead@unobank.ph">risk-lead@unobank.ph</button>
+                <button type="button" class="chip actor-chip" data-actor="frank-worker">frank-worker</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Action / Policy</th>
+                    <th>Target</th>
+                    <th>Amount</th>
+                    <th>Requester (Maker)</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Decided By</th>
+                    <th>Decision</th>
+                  </tr>
+                </thead>
+                <tbody id="gov-approvals-tbody">
+                  <tr><td colspan="9" class="empty-state">Loading approvals...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Immutable SHA-256 Audit Chain</h3>
+                <div class="card-sub">Hash-linked ledger events (<span class="mono">prev_hash → payload_hash</span>)</div>
+              </div>
+              <div class="toolbar">
+                <input id="audit-filter-subject" class="input" style="width: 175px;" type="search" placeholder="Filter subject_ref..." />
+                <button id="btn-verify-chain" class="btn btn-primary" type="button">Verify SHA-256 Audit Chain</button>
+              </div>
+            </div>
+            <div class="card-body stack">
+              <div class="kv-grid" id="chain-verify-summary">
+                <div class="kv-item">
+                  <div class="kv-k">Chain Integrity</div>
+                  <div class="kv-v" id="chain-valid-text">Checking...</div>
+                </div>
+                <div class="kv-item">
+                  <div class="kv-k">Total Events</div>
+                  <div class="kv-v tabular" id="chain-total-text">0</div>
+                </div>
+                <div class="kv-item">
+                  <div class="kv-k">Verification Detail</div>
+                  <div class="kv-v" id="chain-detail-text">—</div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Event Type</th>
+                      <th>Actor</th>
+                      <th>Subject Ref</th>
+                      <th>Outcome</th>
+                      <th>Policy</th>
+                      <th>Hash Chain</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-tbody">
+                    <tr><td colspan="8" class="empty-state">Loading audit events...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const state = {
+        activeTab: "tab-mambu",
+        activeOpsTab: "emails",
+        actor: "risk-lead@unobank.ph",
+        health: null,
+        accounts: [],
+        selectedAccount: null,
+        baseline: null,
+        transactions: [],
+        applications: [],
+        selectedAppCode: null,
+        documents: [],
+        emails: [],
+        jira: [],
+        teams: [],
+        sbom: [],
+        patLogs: [],
+        circulars: [],
+        approvals: [],
+        auditEvents: [],
+        chainVerification: null,
+      };
+
+      const TAB_META = {
+        "tab-mambu": {
+          title: "Mambu Core & Simulator",
+          sub: "Real-time deposit accounts, behavioral baselines, transaction posting, and fraud spike dispatch",
+        },
+        "tab-los": {
+          title: "Lending (LOS) & Docs",
+          sub: "Loan origination queue, OCR verification status, and S3/MinIO artifact downloads",
+        },
+        "tab-ops": {
+          title: "Ops, SBOM & Mailboxes",
+          sub: "Monitored mailboxes, Jira & Teams escalations, reachable CVEs, PAT anomalies, and BSP circulars",
+        },
+        "tab-governance": {
+          title: "Approvals & Audit Chain",
+          sub: "Maker ≠ Checker HITL enforcement and SHA-256 tamper-evident audit chain verification",
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escHtml(value) {
+        if (value === null || value === undefined) return "";
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function fmtPhp(val) {
+        if (val === null || val === undefined || val === "") return "—";
+        const num = Number(val);
+        if (Number.isNaN(num)) return escHtml(val);
+        return "₱" + num.toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return "—";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return escHtml(iso);
+        return d.toLocaleString("en-PH", {
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+      }
+
+      function shortHash(h) {
+        if (!h) return "—";
+        return h.length > 14 ? `${h.slice(0, 8)}…${h.slice(-6)}` : h;
+      }
+
+      function statusBadge(raw) {
+        const s = String(raw || "UNKNOWN").toUpperCase();
+        let cls = "badge-slate";
+        if (["ACTIVE", "VERIFIED", "APPROVED", "ALLOWED", "VALID", "CLEAN", "OK", "CLEAR"].includes(s)) {
+          cls = "badge-green";
+        } else if (["PENDING", "WATCHLIST", "DOCS_MISSING", "UNDER_REVIEW", "NEW", "HIGH", "UNREAD", "MEDIUM", "OPEN"].includes(s)) {
+          cls = "badge-amber";
+        } else if (["AFASA_HOLD_30D", "FROZEN", "REJECTED", "DENIED", "CRITICAL", "INVALID", "QUARANTINED", "BLURRY", "FAILED"].includes(s)) {
+          cls = "badge-red";
+        } else if (["CREDIT", "DEBIT", "INFO"].includes(s)) {
+          cls = "badge-blue";
+        }
+        return `<span class="badge ${cls}">${escHtml(s)}</span>`;
+      }
+
+      function showBanner(kind, message) {
+        const banner = $("feedback-banner");
+        const text = $("feedback-text");
+        banner.className = `feedback-banner show ${kind}`;
+        text.innerHTML = message;
+      }
+
+      function hideBanner() {
+        $("feedback-banner").className = "feedback-banner";
+      }
+
+      async function apiJson(url, options = {}) {
+        const resp = await fetch(url, {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options,
+        });
+        const raw = await resp.text();
+        let data = null;
+        if (raw) {
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            data = raw;
+          }
+        }
+        if (!resp.ok) {
+          const detail = data && typeof data === "object" && data.detail ? data.detail : `HTTP ${resp.status}`;
+          const err = new Error(String(detail));
+          err.status = resp.status;
+          err.payload = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function setActor(actor) {
+        const clean = (actor || "").trim() || "risk-lead@unobank.ph";
+        state.actor = clean;
+        document.querySelectorAll(".actor-sync").forEach((el) => {
+          el.value = clean;
+        });
+        document.querySelectorAll(".actor-chip").forEach((chip) => {
+          chip.classList.toggle("active", chip.dataset.actor === clean);
+        });
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === tabId);
+        });
+        const meta = TAB_META[tabId];
+        if (meta) {
+          $("topbar-title").textContent = meta.title;
+          $("topbar-sub").textContent = meta.sub;
+        }
+      }
+
+      /* Health */
+      async function loadHealth() {
+        try {
+          const data = await apiJson("/health");
+          state.health = data;
+          const ok = data && data.status === "ok";
+          $("sidebar-health-dot").className = `dot ${ok ? "ok" : "err"}`;
+          $("topbar-health-dot").className = `dot ${ok ? "ok" : "err"}`;
+          $("sidebar-health-label").textContent = ok
+            ? `PostgreSQL + Redis (${data.environment || "local"})`
+            : "Degraded";
+          $("topbar-health-text").textContent = ok
+            ? `DB & Redis OK · ${data.environment || "local"}`
+            : "Health Degraded";
+          const db = data?.services?.database || "n/a";
+          const redis = data?.services?.redis || "n/a";
+          $("sidebar-health-meta").textContent = `DB: ${db}\nRedis: ${redis}`;
+          $("topbar-health-pill").title = `DB: ${db} | Redis: ${redis}`;
+        } catch (err) {
+          $("sidebar-health-dot").className = "dot err";
+          $("topbar-health-dot").className = "dot err";
+          $("sidebar-health-label").textContent = "API Unreachable";
+          $("topbar-health-text").textContent = "Disconnected";
+          $("sidebar-health-meta").textContent = err.message;
+        }
+      }
+
+      /* Mambu Accounts + Baseline + Ledger */
+      async function loadAccounts() {
+        state.accounts = await apiJson("/mambu/api/v2/deposits?limit=200");
+        $("nav-acct-count").textContent = String(state.accounts.length);
+        $("kpi-accounts").textContent = String(state.accounts.length);
+        const holdCount = state.accounts.filter((a) => a.status !== "ACTIVE").length;
+        $("kpi-accounts-sub").textContent = `${holdCount} watchlist / held`;
+
+        const select = $("tx-account");
+        const prev = select.value;
+        select.innerHTML = state.accounts
+          .map((a) => `<option value="${escHtml(a.account_number)}">${escHtml(a.account_number)} (${escHtml(a.status)})</option>`)
+          .join("");
+        if (prev && state.accounts.some((a) => a.account_number === prev)) {
+          select.value = prev;
+        } else if (state.accounts.some((a) => a.account_number === "ACC-0001-4471")) {
+          select.value = "ACC-0001-4471";
+        }
+
+        renderAccountsTable();
+
+        if (!state.selectedAccount && state.accounts.length > 0) {
+          const preferred = state.accounts.find((a) => a.account_number === "ACC-0001-4471") || state.accounts[0];
+          await selectAccount(preferred.account_number);
+        } else if (state.selectedAccount && state.accounts.some((a) => a.account_number === state.selectedAccount)) {
+          await selectAccount(state.selectedAccount);
+        }
+      }
+
+      function renderAccountsTable() {
+        const search = $("acct-search").value.trim().toLowerCase();
+        const statusFilter = $("acct-status-filter").value;
+        const filtered = state.accounts.filter((a) => {
+          if (statusFilter && a.status !== statusFilter) return false;
+          if (!search) return true;
+          return (
+            a.account_number.toLowerCase().includes(search) ||
+            a.status.toLowerCase().includes(search) ||
+            (a.hold_reason || "").toLowerCase().includes(search)
+          );
+        });
+
+        const tbody = $("accounts-tbody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No deposit accounts match your filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((a) => {
+            const selected = a.account_number === state.selectedAccount ? "selected" : "";
+            return `
+              <tr class="clickable ${selected}" data-account="${escHtml(a.account_number)}">
+                <td class="mono"><strong>${escHtml(a.account_number)}</strong></td>
+                <td>${statusBadge(a.status)}</td>
+                <td class="tabular"><strong>${fmtPhp(a.balance)}</strong></td>
+                <td class="tabular">${fmtPhp(a.avg_daily_balance_90d)}</td>
+                <td class="tabular">${a.notice_hours ? escHtml(a.notice_hours) + "h" : "—"}</td>
+                <td>${escHtml(a.hold_reason || "—")}</td>
+                <td class="tabular">${fmtTime(a.updated_at)}</td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      async function selectAccount(accountNumber) {
+        state.selectedAccount = accountNumber;
+        $("tx-account").value = accountNumber;
+        $("selected-acct-pill").textContent = accountNumber;
+        $("selected-acct-subtitle").textContent = `Live 90-day baseline & transaction ledger for ${accountNumber}`;
+        renderAccountsTable();
+
+        const [baseline, txs] = await Promise.all([
+          apiJson(`/mambu/api/v2/deposits/${encodeURIComponent(accountNumber)}/baseline`),
+          apiJson(`/mambu/api/v2/deposits/${encodeURIComponent(accountNumber)}/transactions?limit=50`),
+        ]);
+        state.baseline = baseline;
+        state.transactions = txs;
+        renderBaselineAndTransactions();
+      }
+
+      function renderBaselineAndTransactions() {
+        const b = state.baseline;
+        const grid = $("baseline-grid");
+        if (!b) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">No baseline loaded.</div>';
+        } else {
+          const bal = Number(b.balance || 0);
+          const avg = Number(b.avg_daily_balance_90d || 0);
+          const ratio = avg > 0 ? `${(bal / avg).toFixed(1)}x vs 90d avg` : "—";
+          grid.innerHTML = `
+            <div class="kv-item">
+              <div class="kv-k">Client</div>
+              <div class="kv-v">${escHtml(b.client_name || "—")} <span class="mono">${escHtml(b.client_code || "")}</span></div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Contact &amp; KYC</div>
+              <div class="kv-v">${escHtml(b.client_email || "—")} · ${statusBadge(b.kyc_status || "UNKNOWN")} ${statusBadge(b.risk_tier || "LOW")}</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-k">Balance vs 90d Avg</div>
+              <div class="kv-v tabular">${fmtPhp(b.balance)} / ${fmtPhp(b.avg_daily_balance_90d)} <span class="badge badge-blue">${escHtml(ratio)}</span></div>
+            </div>`;
+        }
+
+        const tbody = $("tx-tbody");
+        if (!state.transactions || state.transactions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No transactions posted for this account yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = state.transactions
+          .map(
+            (tx) => `
+              <tr>
+                <td class="mono">${escHtml(tx.tx_ref)}</td>
+                <td>${statusBadge(tx.tx_type)} <span class="badge badge-slate">${escHtml(tx.channel)}</span></td>
+                <td class="tabular"><strong>${fmtPhp(tx.amount)}</strong></td>
+                <td class="tabular">${fmtPhp(tx.balance_after)}</td>
+                <td>${escHtml(tx.counterparty_name)}<br><span class="mono" style="color: var(--muted);">${escHtml(tx.counterparty_account)}</span></td>
+                <td>${escHtml(tx.description)}</td>
+                <td class="tabular">${fmtTime(tx.occurred_at)}</td>
+              </tr>`
+          )
+          .join("");
+      }
+
+      /* LOS & Docs */
+      async function loadApplications() {
+        state.applications = await apiJson("/los/api/v1/applications?limit=100");
+        $("nav-los-count").textContent = String(state.applications.length);
+        $("kpi-loans").textContent = String(state.applications.length);
+        const blocked = state.applications.filter((a) => a.status !== "APPROVED").length;
+        $("kpi-loans-sub").textContent = `${blocked} needing review / docs`;
+        renderApplicationsTable();
+        if (!state.selectedAppCode && state.applications.length > 0) {
+          await selectApplication(state.applications[0].application_code);
+        } else if (state.selectedAppCode) {
+          await selectApplication(state.selectedAppCode);
+        }
+      }
+
+      function renderApplicationsTable() {
+        const statusFilter = $("los-status-filter").value;
+        const branchFilter = $("los-branch-filter").value.trim().toLowerCase();
+        const filtered = state.applications.filter((a) => {
+          if (statusFilter && a.status !== statusFilter) return false;
+          if (branchFilter && !a.branch.toLowerCase().includes(branchFilter)) return false;
+          return true;
+        });
+
+        const tbody = $("los-tbody");
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No loan applications match filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((a) => {
+            const selected = a.application_code === state.selectedAppCode ? "selected" : "";
+            return `
+              <tr class="clickable ${selected}" data-app-code="${escHtml(a.application_code)}">
+                <td class="mono"><strong>${escHtml(a.application_code)}</strong></td>
+                <td>${escHtml(a.applicant_name)}</td>
+                <td>${escHtml(a.branch)}</td>
+                <td>${escHtml(a.loan_purpose)}</td>
+                <td class="tabular"><strong>${fmtPhp(a.requested_amount)}</strong></td>
+                <td class="tabular">${escHtml(a.term_months)} mo</td>
+                <td class="tabular">${escHtml(a.credit_score)}</td>
+                <td>${statusBadge(a.status)}</td>
+                <td>${escHtml(a.blocker_reason || "—")}</td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      async function selectApplication(appCode) {
+        state.selectedAppCode = appCode;
+        $("los-selected-pill").textContent = appCode;
+        $("los-docs-subtitle").textContent = `Documents attached to ${appCode}`;
+        renderApplicationsTable();
+        state.documents = await apiJson(`/los/api/v1/applications/${encodeURIComponent(appCode)}/documents`);
+        renderDocumentsTable(appCode);
+      }
+
+      function renderDocumentsTable(appCode) {
+        const tbody = $("los-docs-tbody");
+        if (!state.documents || state.documents.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No documents uploaded for this application.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = state.documents
+          .map((d) => {
+            const href = `/los/api/v1/applications/${encodeURIComponent(appCode)}/documents/${encodeURIComponent(d.id)}/download`;
+            return `
+              <tr>
+                <td><strong>${escHtml(d.doc_type)}</strong></td>
+                <td class="mono">${escHtml(d.filename)}</td>
+                <td>${statusBadge(d.ocr_quality)}</td>
+                <td>${d.verified ? statusBadge("VERIFIED") : statusBadge("PENDING")}</td>
+                <td class="mono">${escHtml(d.s3_key)}</td>
+                <td class="tabular">${fmtTime(d.uploaded_at)}</td>
+                <td><a class="btn btn-sm btn-primary" href="${href}" target="_blank" rel="noopener noreferrer">Download</a></td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      /* Ops, SBOM & Mailboxes */
+      async function loadOpsData() {
+        const [emails, jira, teams, sbom, patLogs, circulars] = await Promise.all([
+          apiJson("/ops/api/v1/emails?limit=100"),
+          apiJson("/ops/api/v1/jira/issues?limit=100"),
+          apiJson("/ops/api/v1/teams/messages?limit=100"),
+          apiJson("/security/api/v1/sbom"),
+          apiJson("/security/api/v1/pat-logs?limit=100"),
+          apiJson("/ops/api/v1/circulars"),
+        ]);
+        state.emails = emails;
+        state.jira = jira;
+        state.teams = teams;
+        state.sbom = sbom;
+        state.patLogs = patLogs;
+        state.circulars = circulars;
+
+        $("cnt-emails").textContent = String(emails.length);
+        $("cnt-jira").textContent = String(jira.length);
+        $("cnt-teams").textContent = String(teams.length);
+        $("cnt-sbom").textContent = String(sbom.length);
+        $("cnt-pat").textContent = String(patLogs.length);
+        $("cnt-circulars").textContent = String(circulars.length);
+        $("nav-ops-count").textContent = String(emails.length + sbom.length + circulars.length);
+
+        renderOpsSubtab();
+      }
+
+      function renderOpsSubtab() {
+        const container = $("ops-table-container");
+        const tab = state.activeOpsTab;
+
+        if (tab === "emails") {
+          $("ops-card-title").textContent = "Inbound Emails";
+          $("ops-card-sub").textContent = "Mailboxes monitored by agents (prompt-injection payloads escaped & flagged)";
+          if (!state.emails.length) {
+            container.innerHTML = '<div class="empty-state">No inbound emails recorded.</div>';
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr>
+                  <th>Mailbox / Flags</th>
+                  <th>Sender → Recipient</th>
+                  <th>Subject &amp; Body</th>
+                  <th>Status</th>
+                  <th>Received</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.emails
+                  .map(
+                    (e) => `
+                      <tr>
+                        <td>
+                          <span class="badge badge-blue">${escHtml(e.mailbox)}</span>
+                          ${e.has_prompt_injection ? '<span class="badge badge-red">PROMPT INJECTION</span>' : '<span class="badge badge-green">CLEAN</span>'}
+                          ${e.quarantined ? '<span class="badge badge-red">QUARANTINED</span>' : ""}
+                        </td>
+                        <td>
+                          <div><strong>${escHtml(e.sender)}</strong></div>
+                          <div style="color: var(--muted); font-size: 12px;">→ ${escHtml(e.recipient)}</div>
+                        </td>
+                        <td>
+                          <div><strong>${escHtml(e.subject)}</strong></div>
+                          <div class="email-body-preview">${escHtml(e.body_text)}</div>
+                        </td>
+                        <td>${statusBadge(e.status)}</td>
+                        <td class="tabular">${fmtTime(e.received_at)}</td>
+                      </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
+        if (tab === "jira") {
+          $("ops-card-title").textContent = "Jira Issues";
+          $("ops-card-sub").textContent = "Automated escalations & remediation tickets";
+          if (!state.jira.length) {
+            container.innerHTML = '<div class="empty-state">No Jira issues found.</div>';
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr><th>Key</th><th>Project</th><th>Priority</th><th>Status</th><th>Summary</th><th>Assignee</th><th>Created</th></tr>
+              </thead>
+              <tbody>
+                ${state.jira
+                  .map(
+                    (j) => `
+                      <tr>
+                        <td class="mono"><strong>${escHtml(j.issue_key)}</strong></td>
+                        <td class="mono">${escHtml(j.project_key)}</td>
+                        <td>${statusBadge(j.priority)}</td>
+                        <td>${statusBadge(j.status)}</td>
+                        <td><strong>${escHtml(j.summary)}</strong><br><span style="color: var(--muted); font-size: 12px;">${escHtml(j.description)}</span></td>
+                        <td>${escHtml(j.assignee || "Unassigned")}</td>
+                        <td class="tabular">${fmtTime(j.created_at)}</td>
+                      </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
+        if (tab === "teams") {
+          $("ops-card-title").textContent = "Microsoft Teams Messages";
+          $("ops-card-sub").textContent = "SOC, Fraud Desk, and Ops channel alerts";
+          if (!state.teams.length) {
+            container.innerHTML = '<div class="empty-state">No Teams messages posted.</div>';
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr><th>Channel</th><th>Severity</th><th>Sender</th><th>Subject &amp; Body</th><th>Posted</th></tr>
+              </thead>
+              <tbody>
+                ${state.teams
+                  .map(
+                    (m) => `
+                      <tr>
+                        <td class="mono">${escHtml(m.channel_name)}</td>
+                        <td>${statusBadge(m.severity)}</td>
+                        <td>${escHtml(m.sender)}</td>
+                        <td><strong>${escHtml(m.subject)}</strong><div style="color: var(--muted); font-size: 12px;">${escHtml(m.body)}</div></td>
+                        <td class="tabular">${fmtTime(m.posted_at)}</td>
+                      </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
+        if (tab === "sbom") {
+          $("ops-card-title").textContent = "SBOM Vulnerability Findings";
+          $("ops-card-sub").textContent = "Reachable CVEs across UNO Digital Bank microservices";
+          if (!state.sbom.length) {
+            container.innerHTML = '<div class="empty-state">No SBOM findings recorded.</div>';
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr><th>CVE ID</th><th>Service</th><th>Package</th><th>Severity</th><th>Reachable</th><th>Remediation</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                ${state.sbom
+                  .map(
+                    (s) => `
+                      <tr>
+                        <td class="mono"><strong>${escHtml(s.cve_id)}</strong></td>
+                        <td class="mono">${escHtml(s.service_name)}</td>
+                        <td class="mono">${escHtml(s.package_name)}@${escHtml(s.package_version)}</td>
+                        <td>${statusBadge(s.severity)}</td>
+                        <td>${s.is_reachable ? '<span class="badge badge-red">REACHABLE</span>' : '<span class="badge badge-slate">NOT REACHABLE</span>'}</td>
+                        <td>${escHtml(s.remediation)}</td>
+                        <td>${statusBadge(s.status)}</td>
+                      </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
+        if (tab === "pat") {
+          $("ops-card-title").textContent = "API PAT Telemetry Logs";
+          $("ops-card-sub").textContent = "Personal Access Token usage & foreign-IP anomaly detection";
+          if (!state.patLogs.length) {
+            container.innerHTML = '<div class="empty-state">No PAT logs recorded.</div>';
+            return;
+          }
+          container.innerHTML = `
+            <table>
+              <thead>
+                <tr><th>Token ID</th><th>Service / Actor</th><th>Source IP (Country)</th><th>Request</th><th>Anomaly</th><th>Logged At</th></tr>
+              </thead>
+              <tbody>
+                ${state.patLogs
+                  .map(
+                    (p) => `
+                      <tr>
+                        <td class="mono"><strong>${escHtml(p.token_id)}</strong></td>
+                        <td>${escHtml(p.service_name)}<br><span style="color: var(--muted); font-size: 12px;">${escHtml(p.actor_email)}</span></td>
+                        <td class="mono">${escHtml(p.source_ip)} (${escHtml(p.country_code)})</td>
+                        <td class="mono">${escHtml(p.http_method)} ${escHtml(p.endpoint)} → ${escHtml(p.status_code)}</td>
+                        <td>
+                          ${p.is_anomalous ? '<span class="badge badge-red">ANOMALOUS</span>' : '<span class="badge badge-green">NORMAL</span>'}
+                          <div style="font-size: 12px; color: var(--muted);">${escHtml(p.anomaly_reason || "")}</div>
+                        </td>
+                        <td class="tabular">${fmtTime(p.logged_at)}</td>
+                      </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>`;
+          return;
+        }
+
+        $("ops-card-title").textContent = "BSP Regulatory Circulars";
+        $("ops-card-sub").textContent = "Bangko Sentral ng Pilipinas compliance directives";
+        if (!state.circulars.length) {
+          container.innerHTML = '<div class="empty-state">No BSP circulars found.</div>';
+          return;
+        }
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Circular</th><th>Category</th><th>Title &amp; Summary</th><th>FD Cap</th><th>Effective / Deadline</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              ${state.circulars
+                .map(
+                  (c) => `
+                    <tr>
+                      <td class="mono"><strong>${escHtml(c.circular_number)}</strong></td>
+                      <td><span class="badge badge-blue">${escHtml(c.category)}</span></td>
+                      <td><strong>${escHtml(c.title)}</strong><br><span style="color: var(--muted); font-size: 12px;">${escHtml(c.summary)}</span></td>
+                      <td class="tabular">${c.fd_rate_pct !== null && c.fd_rate_pct !== undefined ? escHtml(c.fd_rate_pct) + "%" : "—"}</td>
+                      <td class="tabular">${escHtml(c.effective_date)} → ${escHtml(c.deadline_date)}</td>
+                      <td>${statusBadge(c.status)}</td>
+                    </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>`;
+      }
+
+      /* Approvals & Audit Chain */
+      async function loadApprovals() {
+        state.approvals = await apiJson("/approvals/api/v1/?limit=100");
+        const pending = state.approvals.filter((a) => a.status === "PENDING");
+        $("nav-pending-count").textContent = String(pending.length);
+        $("kpi-approvals").textContent = String(pending.length);
+        $("drawer-pending-badge").textContent = `${pending.length} Pending`;
+        renderApprovals();
+      }
+
+      function renderApprovalActionButtons(item) {
+        if (item.status !== "PENDING") {
+          return `<span class="approval-meta">Decided by <strong>${escHtml(item.decided_by || "—")}</strong></span>`;
+        }
+        return `
+          <div class="approval-actions">
+            <button type="button" class="btn btn-sm btn-approve" data-decide="APPROVED" data-code="${escHtml(item.approval_code)}">Approve</button>
+            <button type="button" class="btn btn-sm btn-danger-outline" data-decide="REJECTED" data-code="${escHtml(item.approval_code)}">Reject</button>
+          </div>`;
+      }
+
+      function renderApprovals() {
+        const drawer = $("drawer-approvals-list");
+        const ordered = [...state.approvals].sort((a, b) => {
+          if (a.status === "PENDING" && b.status !== "PENDING") return -1;
+          if (a.status !== "PENDING" && b.status === "PENDING") return 1;
+          return new Date(b.created_at) - new Date(a.created_at);
+        });
+
+        if (ordered.length === 0) {
+          drawer.innerHTML = '<div class="empty-state">No HITL approval requests yet.</div>';
+        } else {
+          drawer.innerHTML = ordered
+            .map(
+              (a) => `
+                <div class="approval-card">
+                  <div class="approval-top">
+                    <span class="mono"><strong>${escHtml(a.approval_code)}</strong></span>
+                    ${statusBadge(a.status)}
+                  </div>
+                  <div style="font-weight: 600; font-size: 13px;">${escHtml(a.action_type)} · <span class="mono">${escHtml(a.target_ref)}</span></div>
+                  <div class="approval-meta">
+                    Maker: <strong>${escHtml(a.requester)}</strong>
+                    ${a.amount ? ` · <span class="tabular">${fmtPhp(a.amount)}</span>` : ""}
+                  </div>
+                  <div style="font-size: 12.5px;">${escHtml(a.reason)}</div>
+                  ${renderApprovalActionButtons(a)}
+                </div>`
+            )
+            .join("");
+        }
+
+        const filter = $("gov-status-filter").value;
+        const govFiltered = ordered.filter((a) => !filter || a.status === filter);
+        const tbody = $("gov-approvals-tbody");
+        if (govFiltered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No approvals match the selected status.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = govFiltered
+          .map(
+            (a) => `
+              <tr>
+                <td class="mono"><strong>${escHtml(a.approval_code)}</strong></td>
+                <td><strong>${escHtml(a.action_type)}</strong><br><span style="font-size: 12px; color: var(--muted);">${escHtml(a.policy_name)}</span></td>
+                <td class="mono">${escHtml(a.target_ref)}</td>
+                <td class="tabular">${a.amount ? fmtPhp(a.amount) : "—"}</td>
+                <td><strong>${escHtml(a.requester)}</strong></td>
+                <td>${escHtml(a.reason)}</td>
+                <td>${statusBadge(a.status)}</td>
+                <td>${escHtml(a.decided_by || "—")}</td>
+                <td>${renderApprovalActionButtons(a)}</td>
+              </tr>`
+          )
+          .join("");
+      }
+
+      async function decideApproval(approvalCode, decision) {
+        const actor = state.actor.trim();
+        if (!actor) {
+          showBanner("warn", "Please enter a deciding actor name/email first.");
+          return;
+        }
+        const notes = ($("gov-notes-input")?.value || "").trim() || `${decision} via UNO Ops Console`;
+        try {
+          const updated = await apiJson(`/approvals/api/v1/${encodeURIComponent(approvalCode)}/decide`, {
+            method: "POST",
+            body: JSON.stringify({
+              decision,
+              decided_by: actor,
+              decision_notes: notes,
+            }),
+          });
+          showBanner(
+            "success",
+            `Approval <strong>${escHtml(updated.approval_code)}</strong> marked <strong>${escHtml(updated.status)}</strong> by <strong>${escHtml(updated.decided_by)}</strong>.`
+          );
+          await Promise.all([loadApprovals(), loadAudit(), loadAccounts()]);
+        } catch (err) {
+          showBanner(
+            "error",
+            `<strong>Decision Blocked (${escHtml(err.status || "Error")}):</strong> ${escHtml(err.message)}`
+          );
+          await loadAudit();
+        }
+      }
+
+      async function verifyChain() {
+        const verify = await apiJson("/audit/api/v1/verify-chain");
+        state.chainVerification = verify;
+        const label = verify.valid ? "VALID" : "INVALID";
+        $("kpi-chain").innerHTML = statusBadge(label);
+        $("kpi-chain-sub").textContent = `${verify.total_events} immutable events`;
+        $("chain-valid-text").innerHTML = statusBadge(label);
+        $("chain-total-text").textContent = String(verify.total_events);
+        $("chain-detail-text").textContent = verify.valid
+          ? "All payload and chain hashes verified."
+          : `Broken at ${verify.broken_event_id || "unknown"}: ${verify.reason || "tamper detected"}`;
+        return verify;
+      }
+
+      async function loadAudit() {
+        const subjectFilter = ($("audit-filter-subject")?.value || "").trim();
+        const qs = new URLSearchParams({ limit: "100" });
+        if (subjectFilter) qs.set("subject_ref", subjectFilter);
+        const [events] = await Promise.all([
+          apiJson(`/audit/api/v1/events?${qs.toString()}`),
+          verifyChain(),
+        ]);
+        state.auditEvents = events;
+        const tbody = $("audit-tbody");
+        if (!events.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No audit events recorded yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = events
+          .map(
+            (ev) => `
+              <tr>
+                <td class="tabular">${fmtTime(ev.created_at)}</td>
+                <td class="mono"><strong>${escHtml(ev.event_type)}</strong></td>
+                <td>${escHtml(ev.actor)}</td>
+                <td class="mono">${escHtml(ev.subject_ref)}</td>
+                <td>${statusBadge(ev.outcome)}</td>
+                <td>${escHtml(ev.policy_name || "—")}</td>
+                <td class="mono" title="prev: ${escHtml(ev.prev_hash)}&#10;payload: ${escHtml(ev.payload_hash)}">
+                  ${escHtml(shortHash(ev.payload_hash))}
+                </td>
+                <td class="mono" style="max-width: 260px; word-break: break-word;">${escHtml(JSON.stringify(ev.details || {}))}</td>
+              </tr>`
+          )
+          .join("");
+      }
+
+      /* Actions */
+      async function handlePostTransaction(event) {
+        event.preventDefault();
+        const btn = $("btn-post-tx");
+        btn.disabled = true;
+        const acct = $("tx-account").value;
+        try {
+          const tx = await apiJson(`/mambu/api/v2/deposits/${encodeURIComponent(acct)}/transactions`, {
+            method: "POST",
+            body: JSON.stringify({
+              tx_type: $("tx-type").value,
+              channel: $("tx-channel").value,
+              amount: $("tx-amount").value,
+              counterparty_name: $("tx-cp-name").value.trim(),
+              counterparty_account: $("tx-cp-acct").value.trim(),
+              description: $("tx-desc").value.trim(),
+              actor: state.actor,
+            }),
+          });
+          showBanner(
+            "success",
+            `Posted <strong>${escHtml(tx.tx_type)}</strong> ${fmtPhp(tx.amount)} on <span class="mono">${escHtml(acct)}</span> (${escHtml(tx.tx_ref)}). New balance: <strong>${fmtPhp(tx.balance_after)}</strong>.`
+          );
+          await Promise.all([loadAccounts(), loadAudit()]);
+          await selectAccount(acct);
+        } catch (err) {
+          showBanner("error", `<strong>Transaction Failed:</strong> ${escHtml(err.message)}`);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function simulateFraudSpike() {
+        const btn = $("btn-simulate-spike");
+        const nexusUrl = ($("nexus-url-input").value || "http://localhost:8001").trim().replace(/\/+$/, "");
+        btn.disabled = true;
+        btn.textContent = "Simulating Fraud Spike...";
+        showBanner("info", "Step 1/3: Posting +₱12,500.00 InstaPay credit on <span class='mono'>ACC-0001-4471</span>...");
+
+        try {
+          const tx = await apiJson("/mambu/api/v2/deposits/ACC-0001-4471/transactions", {
+            method: "POST",
+            body: JSON.stringify({
+              tx_type: "CREDIT",
+              channel: "INSTAPAY",
+              amount: "12500.00",
+              counterparty_name: "Meridian Wallet Hub",
+              counterparty_account: "998877665544",
+              description: "Pre-factor spike PHP 12,500 InstaPay credit on ••••4471",
+              actor: "ui-simulator",
+              metadata_json: { scenario: "prefactor-spike", account_last4: "4471" },
+            }),
+          });
+
+          showBanner("info", "Step 2/3: Recording 5 failed OTP attempts on <span class='mono'>CLI-0001</span>...");
+          for (let attempt = 1; attempt <= 5; attempt += 1) {
+            await apiJson("/mambu/api/v2/auth/otp-events", {
+              method: "POST",
+              body: JSON.stringify({
+                client_code: "CLI-0001",
+                channel: "SMS",
+                purpose: "HIGH_VALUE_TRANSFER",
+                status: "FAILED",
+                device_id: `DEV-SIM-X991-${attempt}`,
+                ip_address: "185.220.101.42",
+              }),
+            });
+          }
+
+          showBanner(
+            "info",
+            `Step 3/3: Dispatching fraud trigger to <span class="mono">${escHtml(nexusUrl)}/v1/triggers/fraud?dispatch_agent=true</span>...`
+          );
+
+          let nexusOutcome = "";
+          let bannerKind = "success";
+          try {
+            const trig = await apiJson(`${nexusUrl}/v1/triggers/fraud?dispatch_agent=true`, {
+              method: "POST",
+              headers: {
+                "X-Dev-Role": "FRAUD_ANALYST",
+                "X-Dev-User": "ui-ops-console",
+              },
+              body: JSON.stringify({
+                event_id: `evt-4471-${Date.now()}`,
+                account_number: "ACC-0001-4471",
+                amount: 12500.0,
+                timestamp: new Date().toISOString(),
+                is_outbound: true,
+                avg_bal_90d: 30.0,
+                new_device: true,
+                otp_fail_10m: 5,
+              }),
+            });
+            const decision = trig?.decision || "TRIGGERED";
+            const score = trig?.score !== undefined ? ` (score ${trig.score})` : "";
+            const summary = trig?.agent_summary ? ` — ${escHtml(String(trig.agent_summary).slice(0, 180))}` : "";
+            nexusOutcome = `Nexus Frank dispatched: <strong>${escHtml(decision)}${escHtml(score)}</strong>${summary}`;
+          } catch (nexusErr) {
+            bannerKind = "warn";
+            nexusOutcome = `Nexus dispatch at <span class="mono">${escHtml(nexusUrl)}</span> unreachable/failed (${escHtml(nexusErr.message)}). Mock Bank tx + 5 OTP events were recorded.`;
+          }
+
+          showBanner(
+            bannerKind,
+            `<strong>Fraud Spike Complete:</strong> Posted ${fmtPhp(tx.amount)} (<span class="mono">${escHtml(tx.tx_ref)}</span>) + 5 FAILED OTPs. ${nexusOutcome}`
+          );
+
+          await Promise.all([loadAccounts(), loadApprovals(), loadAudit()]);
+          await selectAccount("ACC-0001-4471");
+        } catch (err) {
+          showBanner("error", `<strong>Simulation Failed:</strong> ${escHtml(err.message)}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Simulate Fraud Spike (₱12,500 + 5 OTPs)";
+        }
+      }
+
+      async function refreshAll() {
+        await Promise.allSettled([
+          loadHealth(),
+          loadAccounts(),
+          loadApplications(),
+          loadOpsData(),
+          loadApprovals(),
+          loadAudit(),
+        ]);
+      }
+
+      function wireEvents() {
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        $("btn-close-banner").addEventListener("click", hideBanner);
+        $("btn-refresh-all").addEventListener("click", refreshAll);
+        $("btn-simulate-spike").addEventListener("click", simulateFraudSpike);
+        $("post-tx-form").addEventListener("submit", handlePostTransaction);
+
+        $("acct-search").addEventListener("input", renderAccountsTable);
+        $("acct-status-filter").addEventListener("change", renderAccountsTable);
+        $("accounts-tbody").addEventListener("click", (ev) => {
+          const row = ev.target.closest("tr[data-account]");
+          if (row) selectAccount(row.dataset.account);
+        });
+
+        $("los-status-filter").addEventListener("change", renderApplicationsTable);
+        $("los-branch-filter").addEventListener("input", renderApplicationsTable);
+        $("los-tbody").addEventListener("click", (ev) => {
+          const row = ev.target.closest("tr[data-app-code]");
+          if (row) selectApplication(row.dataset.appCode);
+        });
+
+        $("ops-subtabs").addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-ops-tab]");
+          if (!btn) return;
+          state.activeOpsTab = btn.dataset.opsTab;
+          document.querySelectorAll("#ops-subtabs .subtab-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          renderOpsSubtab();
+        });
+
+        document.querySelectorAll(".actor-sync").forEach((inp) => {
+          inp.addEventListener("input", (ev) => setActor(ev.target.value));
+        });
+        document.querySelectorAll(".actor-chip").forEach((chip) => {
+          chip.addEventListener("click", () => setActor(chip.dataset.actor));
+        });
+
+        $("gov-status-filter").addEventListener("change", renderApprovals);
+        document.body.addEventListener("click", (ev) => {
+          const btn = ev.target.closest("button[data-decide][data-code]");
+          if (btn) {
+            decideApproval(btn.dataset.code, btn.dataset.decide);
+          }
+        });
+
+        $("btn-verify-chain").addEventListener("click", async () => {
+          const res = await verifyChain();
+          showBanner(
+            res.valid ? "success" : "error",
+            res.valid
+              ? `SHA-256 Audit Chain <strong>VALID</strong> across ${res.total_events} events.`
+              : `SHA-256 Audit Chain <strong>INVALID</strong>: ${escHtml(res.reason || "broken hash")}`
+          );
+        });
+        $("audit-filter-subject").addEventListener("input", loadAudit);
+      }
+
+      wireEvents();
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>

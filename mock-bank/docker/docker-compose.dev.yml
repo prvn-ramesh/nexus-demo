@@ -1,0 +1,73 @@
+# Development stack for UNO Mock Bank (api, celery worker, celery beat).
+# Reuses host VM PostgreSQL (uno-postgres-postgres-1 on :5432) and Redis
+# (uno-voice-calling-stack-2-voice-redis-1 on :6330) plus ../docker-compose.yml (minio, mailpit).
+#
+#   docker compose -f docker/docker-compose.dev.yml up -d
+
+name: nexus-mock-bank
+
+services:
+  # Host VM PostgreSQL (:5432) and Redis (:6330) are reused; see ../docker-compose.yml if standalone needed.
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:127.0.0.1"
+    env_file:
+      - path: ../.env
+        required: false
+    command:
+      - uv
+      - run
+      - uvicorn
+      - presentation.api.app:app
+      - --app-dir
+      - src
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${API_PORT:-8000}"
+    restart: unless-stopped
+
+  celery-worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:127.0.0.1"
+    env_file:
+      - path: ../.env
+        required: false
+    command:
+      - uv
+      - run
+      - celery
+      - -A
+      - infrastructure.celery.celery_app
+      - worker
+      - --loglevel=info
+      - --concurrency=${CELERY_CONCURRENCY:-1}
+    restart: unless-stopped
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    network_mode: host
+    extra_hosts:
+      - "host.docker.internal:127.0.0.1"
+    env_file:
+      - path: ../.env
+        required: false
+    command:
+      - uv
+      - run
+      - celery
+      - -A
+      - infrastructure.celery.celery_app
+      - beat
+      - --loglevel=info
+    restart: unless-stopped

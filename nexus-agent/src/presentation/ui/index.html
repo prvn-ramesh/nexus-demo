@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS — UNO Digital Bank CXO &amp; Multi-Agent Control Console</title>
+  <style>
+    :root {
+      --navy: #0e223d;
+      --navy-2: #163257;
+      --slate-bg: #f3f6fa;
+      --card: #ffffff;
+      --border: #dfe6ef;
+      --teal: #087d79;
+      --teal-soft: #e6f4f3;
+      --teal-dark: #06615e;
+      --text: #132238;
+      --muted: #5b6b7f;
+      --emerald: #047857;
+      --emerald-bg: #d1fae5;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --crimson: #b91c1c;
+      --crimson-bg: #fee2e2;
+      --indigo: #3730a3;
+      --indigo-bg: #e0e7ff;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(14, 34, 61, 0.06), 0 1px 2px rgba(14, 34, 61, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--sans);
+      background: var(--slate-bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--navy);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      background: var(--teal);
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 7px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #b7c8df;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+
+    .ctrl-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b7c8df;
+      white-space: nowrap;
+    }
+
+    .ctrl-group input,
+    .ctrl-group select {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 12px;
+      outline: none;
+      min-width: 120px;
+    }
+
+    .ctrl-group select option {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #c7d4e4;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .btn-navy {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger {
+      background: var(--crimson-bg);
+      border-color: #fca5a5;
+      color: var(--crimson);
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    .jwt-drawer {
+      background: #132c4e;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jwt-drawer.open {
+      display: flex;
+    }
+
+    .jwt-drawer input {
+      flex: 1;
+      min-width: 260px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 8px 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--slate-bg);
+    }
+
+    .nav-btn.active {
+      background: var(--teal-soft);
+      border-color: rgba(8, 125, 121, 0.28);
+      color: var(--teal-dark);
+    }
+
+    .nav-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--slate-bg);
+      color: var(--muted);
+    }
+
+    .nav-btn.active .nav-tag {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .directory {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dir-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fbfcfe;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .dir-item:hover {
+      border-color: var(--teal);
+    }
+
+    .dir-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dir-role {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .health-card {
+      margin-top: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      background: #f8fafd;
+    }
+
+    .health-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      margin-right: 6px;
+    }
+
+    .status-dot.err {
+      background: var(--crimson);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-teal { background: var(--teal-soft); color: var(--teal-dark); }
+    .badge-navy { background: #e2e8f0; color: var(--navy); }
+    .badge-ok { background: var(--emerald-bg); color: var(--emerald); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-err { background: var(--crimson-bg); color: var(--crimson); }
+    .badge-indigo { background: var(--indigo-bg); color: var(--indigo); }
+
+    /* Main Content */
+    .main-content {
+      padding: 18px 20px;
+      min-width: 0;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    /* Tab 1: Ask Nexus */
+    .nexus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 620px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fafd;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 360px;
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 82%;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px 12px 2px 12px;
+      font-size: 13px;
+    }
+
+    .msg-nexus {
+      align-self: flex-start;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .specialist-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-joined {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid rgba(8, 125, 121, 0.25);
+    }
+
+    .pill-joined.streaming::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .formatted-md h1, .formatted-md h2, .formatted-md h3 {
+      color: var(--navy);
+      margin: 10px 0 6px;
+      font-size: 14px;
+    }
+
+    .formatted-md p { margin: 6px 0; }
+    .formatted-md ul { margin: 6px 0; padding-left: 18px; }
+    .formatted-md code {
+      font-family: var(--mono);
+      background: #eef3f8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .evidence-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      background: #f9fbfd;
+      border-radius: 7px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .approval-box {
+      margin-top: 10px;
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    textarea, input[type="text"], input[type="number"], select.field {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    textarea:focus, input:focus, select.field:focus {
+      outline: 2px solid rgba(8, 125, 121, 0.22);
+      border-color: var(--teal);
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stream-log {
+      max-height: 620px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sse-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fbfcfe;
+      font-size: 12px;
+    }
+
+    .sse-item summary {
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sse-item pre {
+      margin: 6px 0 0;
+      padding: 7px;
+      background: #0e223d;
+      color: #e2e8f0;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* Tab 2: Specialist Agents */
+    .agent-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .agent-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      background: var(--card);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .agent-card:hover {
+      border-color: var(--teal);
+    }
+
+    .agent-card.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      box-shadow: 0 0 0 2px rgba(8, 125, 121, 0.12);
+    }
+
+    /* Tab 3: Fraud Lab */
+    .fraud-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .field-wrap label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .score-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 9px;
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .score-num {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: var(--mono);
+      color: var(--navy);
+      line-height: 1;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--teal);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Tab 4: Governance */
+    .gov-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafd;
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-err {
+      background: var(--crimson-bg);
+      border-color: #fca5a5;
+      color: var(--crimson);
+    }
+
+    .alert-ok {
+      background: var(--emerald-bg);
+      border-color: #6ee7b7;
+      color: var(--emerald);
+    }
+
+    .alert-info {
+      background: var(--teal-soft);
+      border-color: rgba(8, 125, 121, 0.3);
+      color: var(--teal-dark);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+      .nexus-grid, .fraud-layout, .two-col { grid-template-columns: 1fr; }
+      .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">NEXUS</div>
+        <div>
+          <div class="brand-title">UNO Digital Bank — CXO &amp; Multi-Agent Control Console</div>
+          <div class="brand-sub">Clean Hexagonal Agent Runtime · RBAC · Maker-Checker · Pre-Factor Noisy-OR</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="ctrl-group">
+          <label for="actorInput">X-Dev-User</label>
+          <input id="actorInput" type="text" value="cfo@unobank.ph" aria-label="Actor User ID" />
+        </div>
+
+        <div class="ctrl-group">
+          <label for="roleSelect">X-Dev-Role</label>
+          <select id="roleSelect" aria-label="Caller Role">
+            <option value="CXO" selected>CXO</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="FRAUD_ANALYST">FRAUD_ANALYST</option>
+            <option value="RISK_LEAD">RISK_LEAD</option>
+            <option value="CREDIT_OFFICER">CREDIT_OFFICER</option>
+            <option value="LENDING_OPS">LENDING_OPS</option>
+            <option value="SECOPS">SECOPS</option>
+            <option value="CISO">CISO</option>
+            <option value="COMPLIANCE_OFFICER">COMPLIANCE_OFFICER</option>
+            <option value="CCO">CCO</option>
+            <option value="SOP_AUTHOR">SOP_AUTHOR</option>
+            <option value="SOP_REVIEWER">SOP_REVIEWER</option>
+            <option value="AUDITOR">AUDITOR</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="bankUrlInput">Mock Bank</label>
+          <input id="bankUrlInput" type="text" value="http://localhost:8000" aria-label="Mock Bank Base URL" />
+          <a id="bankUiLink" class="btn btn-navy btn-sm" href="http://localhost:8000/ui" target="_blank" rel="noopener noreferrer">Bank UI ↗</a>
+        </div>
+
+        <button id="toggleJwtBtn" type="button" class="btn btn-navy">Bearer JWT</button>
+        <button id="newThreadBtn" type="button" class="btn btn-primary">+ New Thread</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Bearer JWT Input -->
+    <div id="jwtDrawer" class="jwt-drawer">
+      <span class="mono" style="font-size:12px;">Authorization: Bearer</span>
+      <input id="jwtTokenInput" type="password" placeholder="Optional Entra / API Bearer JWT for non-bypass mode" />
+      <button id="clearJwtBtn" type="button" class="btn btn-navy btn-sm">Clear Token</button>
+    </div>
+
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div>
+          <div class="sidebar-section-title">Console Views</div>
+          <div class="nav-list" id="navTabs">
+            <button type="button" class="nav-btn active" data-tab="tab-nexus">
+              <span>Ask Nexus (SSE)</span>
+              <span class="nav-tag">CXO</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="tab-agents">
+              <span>Specialist Agents</span>
+              <span class="nav-tag">4</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="tab-fraud">
+              <span>Fraud Scoring Lab</span>
+              <span class="nav-tag">6</span>
+            </button>
+            <button type="button" class="nav-btn" data-tab="tab-gov">
+              <span>SOP &amp; Learnings</span>
+              <span class="nav-tag">HITL</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Digital Employees</div>
+          <div class="directory" id="digitalEmployees">
+            <div class="dir-item" data-jump-agent="frank">
+              <div class="dir-name"><span>Frank</span><span class="badge badge-err">Fraud</span></div>
+              <div class="dir-role">AFASA 4h Holds · Pre-Factor Triage</div>
+            </div>
+            <div class="dir-item" data-jump-agent="louis">
+              <div class="dir-name"><span>Louis</span><span class="badge badge-teal">Credit</span></div>
+              <div class="dir-role">Underwriting · KYC &amp; Income</div>
+            </div>
+            <div class="dir-item" data-jump-agent="sarah">
+              <div class="dir-name"><span>Sarah</span><span class="badge badge-warn">SecOps</span></div>
+              <div class="dir-role">SBOM Reachable CVEs · PATs</div>
+            </div>
+            <div class="dir-item" data-jump-agent="charlie">
+              <div class="dir-name"><span>Charlie</span><span class="badge badge-indigo">BSP</span></div>
+              <div class="dir-role">Circulars · Regulatory Filings</div>
+            </div>
+            <div class="dir-item" data-jump-tab="tab-nexus">
+              <div class="dir-name"><span>Una &amp; Data Prism</span><span class="badge badge-navy">Peers</span></div>
+              <div class="dir-role">CX Sentiment &amp; BI Analytics Bridges</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="health-card">
+          <div class="health-row" style="margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--navy);">
+              <span id="healthDot" class="status-dot"></span>Runtime Health
+            </span>
+            <button id="refreshHealthBtn" type="button" class="btn btn-sm">Refresh</button>
+          </div>
+          <div id="healthDetails" class="muted">Checking /health…</div>
+        </div>
+      </aside>
+
+      <!-- Main Panel -->
+      <main class="main-content">
+        <!-- TAB 1: ASK NEXUS -->
+        <section id="tab-nexus" class="tab-panel active">
+          <div class="nexus-grid">
+            <div class="card chat-panel">
+              <div class="card-header" style="margin-bottom:4px;">
+                <div>
+                  <h2 class="card-title">Ask Nexus — Live Executive SSE Orchestrator</h2>
+                  <div class="muted">
+                    Thread: <span id="activeThreadLabel" class="mono">New Session</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button id="inspectThreadBtn" type="button" class="btn btn-sm" disabled>Inspect Thread</button>
+                </div>
+              </div>
+
+              <div class="chips-row" id="nexusChips">
+                <button type="button" class="chip" data-prompt="What happened in fraud and Makati loans today?">
+                  What happened in fraud and Makati loans today?
+                </button>
+                <button type="button" class="chip" data-prompt="Check BSP circular &amp; security CVEs">
+                  Check BSP circular &amp; security CVEs
+                </button>
+                <button type="button" class="chip" data-prompt="Expedite Frank's critical hold">
+                  Expedite Frank's critical hold
+                </button>
+              </div>
+
+              <div id="chatMessages" class="chat-messages">
+                <div class="muted" id="chatEmptyHint">
+                  Select a prompt chip or type an executive directive below to stream live routing, specialist joins, evidence cards, and HITL escalations.
+                </div>
+              </div>
+
+              <div id="threadInspectorBox" class="card hidden" style="background:#f8fafd;padding:10px 12px;">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <span style="font-weight:700;font-size:12px;color:var(--navy);">Persisted Thread Snapshot</span>
+                  <button id="closeInspectorBtn" type="button" class="btn btn-sm">Close</button>
+                </div>
+                <pre id="threadInspectorJson" class="mono" style="margin:0;font-size:11px;max-height:200px;overflow:auto;"></pre>
+              </div>
+
+              <form id="nexusForm" class="composer">
+                <textarea id="nexusPrompt" rows="3" placeholder="Ask Nexus across Frank, Louis, Sarah, Charlie, Una &amp; Data Prism..."></textarea>
+                <div class="composer-actions">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="nexusCorrId" type="text" placeholder="Correlation ID (optional)" style="width:210px;" />
+                  </div>
+                  <button id="nexusSendBtn" type="submit" class="btn btn-primary">Stream Executive Answer</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Drawer: Live SSE Event Stream Log -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Live SSE Event Stream Log</h3>
+                  <div class="muted"><span id="sseCount">0</span> events received</div>
+                </div>
+                <button id="clearSseBtn" type="button" class="btn btn-sm">Clear</button>
+              </div>
+              <div id="sseLog" class="stream-log">
+                <div class="muted">Waiting for <code>POST /v1/nexus/ask</code> (<code>stream: true</code>)…</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: SPECIALIST AGENTS -->
+        <section id="tab-agents" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Specialist Agents — Direct Invocation &amp; RBAC Boundary</h2>
+                <div class="muted">Calls <code>POST /v1/agents/{frank|louis|sarah|charlie}/respond</code> using header identity.</div>
+              </div>
+              <span id="agentCurrentRoleBadge" class="badge badge-navy">Role: CXO</span>
+            </div>
+
+            <div class="agent-grid" id="agentCards">
+              <div class="agent-card selected" data-agent="frank">
+                <div style="font-weight:700;color:var(--navy);">Frank — Fraud &amp; AFASA</div>
+                <div class="muted" style="margin-top:4px;">Allowed: <code>FRAUD_ANALYST</code>, <code>RISK_LEAD</code>, <code>CXO</code>, <code>ADMIN</code></div>
+              </div>
+              <div class="agent-card" data-agent="louis">
+                <div style="font-weight:700;color:var(--navy);">Louis — Credit &amp; Underwriting</div>
+                <div class="muted" style="margin-top:4px;">Allowed: <code>CREDIT_OFFICER</code>, <code>LENDING_OPS</code>, <code>CXO</code>, <code>ADMIN</code></div>
+              </div>
+              <div class="agent-card" data-agent="sarah">
+                <div style="font-weight:700;color:var(--navy);">Sarah — SecOps &amp; SBOM</div>
+                <div class="muted" style="margin-top:4px;">Allowed: <code>SECOPS</code>, <code>CISO</code>, <code>CXO</code>, <code>ADMIN</code></div>
+              </div>
+              <div class="agent-card" data-agent="charlie">
+                <div style="font-weight:700;color:var(--navy);">Charlie — BSP Compliance</div>
+                <div class="muted" style="margin-top:4px;">Allowed: <code>COMPLIANCE_OFFICER</code>, <code>CCO</code>, <code>CXO</code>, <code>ADMIN</code></div>
+              </div>
+            </div>
+
+            <form id="agentForm" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <span class="muted">Selected Specialist: <strong id="selectedAgentLabel" style="color:var(--navy);">Frank (frank)</strong></span>
+                <button id="fillAgentSampleBtn" type="button" class="btn btn-sm">Load Sample Prompt</button>
+              </div>
+              <textarea id="agentPrompt" rows="3" placeholder="Enter direct prompt for selected specialist..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <input id="agentCorrId" type="text" placeholder="Correlation ID (optional)" style="width:220px;" />
+                <button id="agentSubmitBtn" type="submit" class="btn btn-primary">Invoke Specialist</button>
+              </div>
+            </form>
+
+            <div id="agentResultBox" class="hidden" style="margin-top:14px;"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PRE-FACTOR FRAUD SCORING LAB -->
+        <section id="tab-fraud" class="tab-panel">
+          <div class="fraud-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Pre-Factor Fraud Scoring Lab</h2>
+                  <div class="muted">6 deterministic detectors + Noisy-OR aggregation via <code>POST /v1/triggers/fraud</code></div>
+                </div>
+              </div>
+
+              <div class="preset-grid" id="fraudPresets">
+                <button type="button" class="btn btn-sm" data-preset="spike">₱12,500 Spike</button>
+                <button type="button" class="btn btn-sm" data-preset="mule">3-Min Mule Layering</button>
+                <button type="button" class="btn btn-sm" data-preset="ato">IMSI-ATO (SIM Swap + Geo Jump)</button>
+                <button type="button" class="btn btn-sm" data-preset="ring">Rent-a-Mule Ring</button>
+                <button type="button" class="btn btn-sm" data-preset="payday">Payday Credit Baseline</button>
+                <button type="button" class="btn btn-sm" data-preset="amlc">₱490k AMLC Structuring</button>
+              </div>
+
+              <form id="fraudForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div class="form-grid">
+                  <div class="field-wrap">
+                    <label for="f_event_id">event_id</label>
+                    <input id="f_event_id" type="text" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_account_number">account_number</label>
+                    <input id="f_account_number" type="text" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_amount">amount (PHP)</label>
+                    <input id="f_amount" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_counterparty">counterparty</label>
+                    <input id="f_counterparty" type="text" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_is_outbound">is_outbound</label>
+                    <select id="f_is_outbound" class="field">
+                      <option value="true">true (outbound)</option>
+                      <option value="false">false (inbound)</option>
+                    </select>
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_timestamp">timestamp (ISO UTC)</label>
+                    <input id="f_timestamp" type="text" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_median_tx">median_tx_amount</label>
+                    <input id="f_median_tx" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_mad_tx">mad_tx_amount</label>
+                    <input id="f_mad_tx" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_avg_bal">avg_bal_90d</label>
+                    <input id="f_avg_bal" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_inflow_15m">inflow_15m</label>
+                    <input id="f_inflow_15m" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_outflow_15m">outflow_15m</label>
+                    <input id="f_outflow_15m" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_dwell">dwell_time_sec</label>
+                    <input id="f_dwell" type="number" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_balance_after">balance_after</label>
+                    <input id="f_balance_after" type="number" step="0.01" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_unique_cp">unique_counterparties_15m</label>
+                    <input id="f_unique_cp" type="number" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_otp_fail">otp_fail_10m</label>
+                    <input id="f_otp_fail" type="number" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_accounts_dev">accounts_per_device_24h</label>
+                    <input id="f_accounts_dev" type="number" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_dormant_days">days_since_last_tx</label>
+                    <input id="f_dormant_days" type="number" />
+                  </div>
+                  <div class="field-wrap">
+                    <label for="f_daily_cum">daily_cumulative_php</label>
+                    <input id="f_daily_cum" type="number" step="0.01" />
+                  </div>
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;">
+                  <label><input id="f_new_device" type="checkbox" /> new_device</label>
+                  <label><input id="f_sim_swap" type="checkbox" /> sim_swap</label>
+                  <label><input id="f_geo_jump" type="checkbox" /> geo_jump</label>
+                  <label><input id="f_profile_upd" type="checkbox" /> profile_updated_24h</label>
+                  <label style="font-weight:700;color:var(--teal-dark);"><input id="f_dispatch_agent" type="checkbox" /> dispatch_agent (Invoke Frank on CRITICAL_TRIGGER)</label>
+                </div>
+
+                <details>
+                  <summary class="muted" style="cursor:pointer;">Editable Raw JSON Payload (synced with form)</summary>
+                  <textarea id="fraudRawJson" class="mono" rows="7" style="margin-top:6px;font-size:11px;"></textarea>
+                </details>
+
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                  <button id="fraudSubmitBtn" type="submit" class="btn btn-primary">Evaluate Fraud Event</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Fraud Output Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Noisy-OR Decision &amp; Detector Breakdown</h3>
+                <span id="fraudSourceBadge" class="badge badge-navy">Ready</span>
+              </div>
+              <div id="fraudResultArea">
+                <div class="muted">Select a scenario preset and click <strong>Evaluate Fraud Event</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: SOP MAKER-CHECKER & LEARNING GOVERNANCE -->
+        <section id="tab-gov" class="tab-panel">
+          <div id="govAlert" class="alert hidden"></div>
+
+          <div class="gov-grid">
+            <!-- SOP Lifecycle -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">SOP Maker-Checker Lifecycle</h2>
+                  <div class="muted">Requires passing fixtures before submission; Reviewer must differ from Author (<code>reviewer_id != author_id</code>).</div>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="sopFilterAgent" type="text" placeholder="Filter agent (e.g. frank)" style="width:150px;" />
+                  <select id="sopFilterStatus" class="field" style="width:150px;">
+                    <option value="">All Statuses</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="IN_REVIEW">IN_REVIEW</option>
+                    <option value="PUBLISHED">PUBLISHED</option>
+                    <option value="CHANGES_NEEDED">CHANGES_NEEDED</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                  </select>
+                  <button id="refreshSopsBtn" type="button" class="btn">Refresh SOPs</button>
+                </div>
+              </div>
+
+              <form id="sopDraftForm" style="display:grid;grid-template-columns:130px 1fr 120px 80px;gap:8px;margin-bottom:12px;">
+                <input id="sopCode" type="text" placeholder="SOP code (SOP-FR-01)" required />
+                <input id="sopTitle" type="text" placeholder="SOP title" required />
+                <select id="sopAgent" class="field">
+                  <option value="frank">frank</option>
+                  <option value="louis">louis</option>
+                  <option value="sarah">sarah</option>
+                  <option value="charlie">charlie</option>
+                  <option value="nexus">nexus</option>
+                </select>
+                <input id="sopVersion" type="number" min="1" value="1" />
+                <textarea id="sopContent" rows="2" placeholder="SOP markdown policy content..." style="grid-column:1 / span 3;" required></textarea>
+                <button type="submit" class="btn btn-primary">Create Draft</button>
+              </form>
+
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Code / Title</th>
+                      <th>Agent</th>
+                      <th>Status</th>
+                      <th>Author / Reviewer</th>
+                      <th>Fixtures</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sopTableBody">
+                    <tr><td colspan="6" class="muted">Loading SOPs…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Personal & Global Learnings -->
+            <div class="two-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Personal Learnings (Private to Actor)</h3>
+                    <div class="muted">Strictly isolated per <code>X-Dev-User</code>.</div>
+                  </div>
+                  <button id="refreshPersonalBtn" type="button" class="btn btn-sm">Refresh</button>
+                </div>
+
+                <form id="personalLearningForm" style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+                  <div style="display:grid;grid-template-columns:110px 1fr 110px;gap:7px;">
+                    <select id="plAgent" class="field">
+                      <option value="frank">frank</option>
+                      <option value="louis">louis</option>
+                      <option value="sarah">sarah</option>
+                      <option value="charlie">charlie</option>
+                    </select>
+                    <input id="plSubject" type="text" placeholder="subject_ref (e.g. ACC-8821)" required />
+                    <input id="plCategory" type="text" value="preference" placeholder="category" required />
+                  </div>
+                  <div style="display:flex;gap:7px;">
+                    <input id="plSummary" type="text" placeholder="Private analyst note..." required />
+                    <button type="submit" class="btn btn-primary btn-sm">Save Private</button>
+                  </div>
+                </form>
+
+                <div id="personalLearningsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Global Learnings (RA 10173 PII Guard + Checker)</h3>
+                    <div class="muted">Rejects unmasked PH PII; requires Maker ≠ Checker approval.</div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button id="fillPiiSampleBtn" type="button" class="btn btn-sm">Test PII Guard</button>
+                    <button id="refreshGlobalBtn" type="button" class="btn btn-sm">Refresh</button>
+                  </div>
+                </div>
+
+                <form id="globalLearningForm" style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+                  <div style="display:grid;grid-template-columns:110px 1fr 110px;gap:7px;">
+                    <select id="glAgent" class="field">
+                      <option value="frank">frank</option>
+                      <option value="louis">louis</option>
+                      <option value="sarah">sarah</option>
+                      <option value="charlie">charlie</option>
+                    </select>
+                    <input id="glSubject" type="text" placeholder="subject_ref (e.g. RULE-MULE)" required />
+                    <input id="glCategory" type="text" value="pattern" placeholder="category" required />
+                  </div>
+                  <div style="display:flex;gap:7px;">
+                    <input id="glSummary" type="text" placeholder="Redacted bank-wide pattern proposal..." required />
+                    <button type="submit" class="btn btn-primary btn-sm">Propose Global</button>
+                  </div>
+                </form>
+
+                <div id="globalLearningsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const state = {
+        activeTab: "tab-nexus",
+        threadId: null,
+        selectedAgent: "frank",
+        sseCount: 0,
+        streaming: false,
+      };
+
+      const AGENT_META = {
+        frank: {
+          label: "Frank (frank)",
+          roles: ["FRAUD_ANALYST", "RISK_LEAD", "CXO", "ADMIN"],
+          sample: "Review any open critical fraud holds and summarize AFASA 4-hour freeze candidates.",
+        },
+        louis: {
+          label: "Louis (louis)",
+          roles: ["CREDIT_OFFICER", "LENDING_OPS", "CXO", "ADMIN"],
+          sample: "Check Makati loan applications pending KYC or income verification.",
+        },
+        sarah: {
+          label: "Sarah (sarah)",
+          roles: ["SECOPS", "CISO", "CXO", "ADMIN"],
+          sample: "List critical reachable SBOM CVEs and anomalous PAT activity.",
+        },
+        charlie: {
+          label: "Charlie (charlie)",
+          roles: ["COMPLIANCE_OFFICER", "CCO", "CXO", "ADMIN"],
+          sample: "Summarize latest BSP circulars impacting digital lending and AMLC reporting.",
+        },
+      };
+
+      const FRAUD_PRESETS = {
+        spike: {
+          event_id: "evt-spike-12500",
+          account_number: "ACC-1001",
+          amount: 12500.0,
+          currency: "PHP",
+          counterparty: "UNKNOWN-WALLET-99",
+          is_outbound: true,
+          timestamp: "2026-12-08T14:30:00Z",
+          median_tx_amount: 1200.0,
+          mad_tx_amount: 250.0,
+          avg_bal_90d: 3000.0,
+          known_payroll_counterparties: [],
+          inflow_15m: 0.0,
+          outflow_15m: 12500.0,
+          dwell_time_sec: null,
+          balance_after: 1500.0,
+          unique_counterparties_15m: 1,
+          new_device: false,
+          otp_fail_10m: 0,
+          sim_swap: false,
+          geo_jump: false,
+          accounts_per_device_24h: 1,
+          days_since_last_tx: 2,
+          profile_updated_24h: false,
+          near_threshold_transfers_24h: 0,
+          daily_cumulative_php: 12500.0,
+          recent_transfers_24h: [],
+        },
+        mule: {
+          event_id: "evt-mule-3min",
+          account_number: "ACC-2044",
+          amount: 48000.0,
+          currency: "PHP",
+          counterparty: "CASH-OUT-AGENT-07",
+          is_outbound: true,
+          timestamp: "2026-12-08T15:10:00Z",
+          median_tx_amount: 4500.0,
+          mad_tx_amount: 1000.0,
+          avg_bal_90d: 12000.0,
+          known_payroll_counterparties: [],
+          inflow_15m: 50000.0,
+          outflow_15m: 48000.0,
+          dwell_time_sec: 120,
+          balance_after: 500.0,
+          unique_counterparties_15m: 4,
+          new_device: false,
+          otp_fail_10m: 0,
+          sim_swap: false,
+          geo_jump: false,
+          accounts_per_device_24h: 1,
+          days_since_last_tx: 1,
+          profile_updated_24h: false,
+          near_threshold_transfers_24h: 0,
+          daily_cumulative_php: 48000.0,
+          recent_transfers_24h: [],
+        },
+        ato: {
+          event_id: "evt-ato-imsi",
+          account_number: "ACC-3088",
+          amount: 35000.0,
+          currency: "PHP",
+          counterparty: "EXTERNAL-CRYPTO-PH",
+          is_outbound: true,
+          timestamp: "2026-12-08T16:05:00Z",
+          median_tx_amount: 5000.0,
+          mad_tx_amount: 1200.0,
+          avg_bal_90d: 42000.0,
+          known_payroll_counterparties: [],
+          inflow_15m: 0.0,
+          outflow_15m: 35000.0,
+          dwell_time_sec: null,
+          balance_after: 7000.0,
+          unique_counterparties_15m: 1,
+          new_device: true,
+          otp_fail_10m: 4,
+          sim_swap: true,
+          geo_jump: true,
+          accounts_per_device_24h: 1,
+          days_since_last_tx: 3,
+          profile_updated_24h: true,
+          near_threshold_transfers_24h: 0,
+          daily_cumulative_php: 35000.0,
+          recent_transfers_24h: [],
+        },
+        ring: {
+          event_id: "evt-ring-4acct",
+          account_number: "ACC-4099",
+          amount: 2500.0,
+          currency: "PHP",
+          counterparty: "P2P-MULE-HUB",
+          is_outbound: true,
+          timestamp: "2026-12-08T16:40:00Z",
+          median_tx_amount: 2000.0,
+          mad_tx_amount: 500.0,
+          avg_bal_90d: 3500.0,
+          known_payroll_counterparties: [],
+          inflow_15m: 2600.0,
+          outflow_15m: 2500.0,
+          dwell_time_sec: 180,
+          balance_after: 100.0,
+          unique_counterparties_15m: 2,
+          new_device: false,
+          otp_fail_10m: 0,
+          sim_swap: false,
+          geo_jump: false,
+          accounts_per_device_24h: 4,
+          days_since_last_tx: 0,
+          profile_updated_24h: false,
+          near_threshold_transfers_24h: 0,
+          daily_cumulative_php: 2500.0,
+          recent_transfers_24h: [],
+        },
+        payday: {
+          event_id: "evt-payday-allow",
+          account_number: "ACC-5001",
+          amount: 120000.0,
+          currency: "PHP",
+          counterparty: "ACME CORP PAYROLL",
+          is_outbound: false,
+          timestamp: "2026-12-15T09:00:00Z",
+          median_tx_amount: 2000.0,
+          mad_tx_amount: 500.0,
+          avg_bal_90d: 15000.0,
+          known_payroll_counterparties: ["Acme Corp Payroll"],
+          inflow_15m: 120000.0,
+          outflow_15m: 0.0,
+          dwell_time_sec: null,
+          balance_after: 135000.0,
+          unique_counterparties_15m: 1,
+          new_device: false,
+          otp_fail_10m: 0,
+          sim_swap: false,
+          geo_jump: false,
+          accounts_per_device_24h: 1,
+          days_since_last_tx: 14,
+          profile_updated_24h: false,
+          near_threshold_transfers_24h: 0,
+          daily_cumulative_php: 120000.0,
+          recent_transfers_24h: [],
+        },
+        amlc: {
+          event_id: "evt-amlc-490k",
+          account_number: "ACC-6012",
+          amount: 490000.0,
+          currency: "PHP",
+          counterparty: "SHELL-TRADING-CORP",
+          is_outbound: true,
+          timestamp: "2026-12-08T17:15:00Z",
+          median_tx_amount: 45000.0,
+          mad_tx_amount: 10000.0,
+          avg_bal_90d: 120000.0,
+          known_payroll_counterparties: [],
+          inflow_15m: 0.0,
+          outflow_15m: 490000.0,
+          dwell_time_sec: null,
+          balance_after: 25000.0,
+          unique_counterparties_15m: 1,
+          new_device: false,
+          otp_fail_10m: 0,
+          sim_swap: false,
+          geo_jump: false,
+          accounts_per_device_24h: 1,
+          days_since_last_tx: 4,
+          profile_updated_24h: false,
+          near_threshold_transfers_24h: 2,
+          daily_cumulative_php: 980000.0,
+          recent_transfers_24h: [490000.0, 490000.0],
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escHtml(value) {
+        const str = value === null || value === undefined ? "" : String(value);
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderMarkdownSafe(rawText) {
+        const escaped = escHtml(rawText || "");
+        const lines = escaped.split(/\r?\n/);
+        let html = "";
+        let inList = false;
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
+            if (!inList) {
+              html += "<ul>";
+              inList = true;
+            }
+            html += "<li>" + formatInlineSafe(trimmed.slice(2)) + "</li>";
+            continue;
+          }
+          if (inList) {
+            html += "</ul>";
+            inList = false;
+          }
+          if (trimmed.startsWith("### ")) {
+            html += "<h3>" + formatInlineSafe(trimmed.slice(4)) + "</h3>";
+          } else if (trimmed.startsWith("## ")) {
+            html += "<h2>" + formatInlineSafe(trimmed.slice(3)) + "</h2>";
+          } else if (trimmed.startsWith("# ")) {
+            html += "<h1>" + formatInlineSafe(trimmed.slice(2)) + "</h1>";
+          } else if (trimmed === "") {
+            html += "<div style='height:6px;'></div>";
+          } else {
+            html += "<p>" + formatInlineSafe(line) + "</p>";
+          }
+        }
+        if (inList) html += "</ul>";
+        return html;
+      }
+
+      function formatInlineSafe(escapedLine) {
+        return escapedLine
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      }
+
+      function getBankBaseUrl() {
+        const raw = ($("bankUrlInput").value || "http://localhost:8000").trim();
+        return raw.replace(/\/+$/, "");
+      }
+
+      function syncBankLink() {
+        const uiHref = getBankBaseUrl() + "/ui";
+        $("bankUiLink").href = uiHref;
+      }
+
+      function buildAuthHeaders(extra = {}) {
+        const headers = Object.assign({}, extra);
+        const actor = ($("actorInput").value || "").trim();
+        const role = ($("roleSelect").value || "").trim();
+        const jwt = ($("jwtTokenInput").value || "").trim();
+        if (actor) headers["X-Dev-User"] = actor;
+        if (role) headers["X-Dev-Role"] = role;
+        if (jwt) headers["Authorization"] = jwt.startsWith("Bearer ") ? jwt : "Bearer " + jwt;
+        return headers;
+      }
+
+      async function apiJson(url, options = {}) {
+        const res = await fetch(url, {
+          ...options,
+          headers: buildAuthHeaders(options.headers || {}),
+        });
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {
+          data = { detail: text };
+        }
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === tabId);
+        });
+        if (tabId === "tab-gov") {
+          loadGovernanceData();
+        }
+      }
+
+      // Health check
+      async function refreshHealth() {
+        const dot = $("healthDot");
+        const box = $("healthDetails");
+        try {
+          const res = await fetch("/health");
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const h = await res.json();
+          dot.classList.remove("err");
+          const providerLabel = String(h.llm_provider || "bedrock").toUpperCase();
+          box.innerHTML =
+            '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;">' +
+              '<span class="badge badge-teal">LLM: ' + escHtml(providerLabel) + "</span>" +
+              '<span class="badge badge-navy">' + escHtml(h.environment || "dev") + "</span>" +
+            "</div>" +
+            '<div class="muted mono" style="margin-top:5px;">' +
+              escHtml(h.service || "nexus-agent") + " · " + escHtml(h.aws_region || "") +
+            "</div>";
+        } catch (err) {
+          dot.classList.add("err");
+          box.innerHTML = '<span class="badge badge-err">Offline: ' + escHtml(err.message || err) + "</span>";
+        }
+      }
+
+      // Tab 1: Ask Nexus SSE
+      function appendSseLog(ev) {
+        if (state.sseCount === 0) $("sseLog").innerHTML = "";
+        state.sseCount += 1;
+        $("sseCount").textContent = String(state.sseCount);
+
+        const typeBadgeMap = {
+          routing: "badge-navy",
+          agent_joined: "badge-teal",
+          tool_call: "badge-indigo",
+          evidence_card: "badge-ok",
+          approval_prompt: "badge-warn",
+          final_answer: "badge-teal",
+          error: "badge-err",
+        };
+        const cls = typeBadgeMap[ev.event_type] || "badge-navy";
+        const ts = ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString();
+
+        const item = document.createElement("div");
+        item.className = "sse-item";
+        item.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+            '<span class="badge ' + cls + '">' + escHtml(ev.event_type) + "</span>" +
+            '<span class="muted mono">' + escHtml(ev.agent || "nexus") + " · " + escHtml(ts) + "</span>" +
+          "</div>" +
+          '<div style="font-weight:600;margin-top:4px;color:var(--navy);">' + escHtml(ev.title || "") + "</div>" +
+          "<details><summary>Event JSON</summary><pre>" + escHtml(JSON.stringify(ev, null, 2)) + "</pre></details>";
+        $("sseLog").prepend(item);
+      }
+
+      function createTurnCard() {
+        const hint = $("chatEmptyHint");
+        if (hint) hint.remove();
+
+        const card = document.createElement("div");
+        card.className = "msg-nexus";
+        card.innerHTML =
+          '<div class="specialist-pills" data-role="pills">' +
+            '<span class="pill-joined streaming">Nexus Routing…</span>' +
+          "</div>" +
+          '<div class="formatted-md" data-role="answer"><span class="muted">Streaming specialist synthesis…</span></div>' +
+          '<div class="evidence-grid hidden" data-role="evidence"></div>' +
+          '<div data-role="approvals"></div>';
+        $("chatMessages").appendChild(card);
+        $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+        return card;
+      }
+
+      function parseSseBlock(block) {
+        let eventName = "message";
+        const dataLines = [];
+        for (const rawLine of block.split("\n")) {
+          const line = rawLine.replace(/\r$/, "");
+          if (line.startsWith("event:")) {
+            eventName = line.slice(6).trim();
+          } else if (line.startsWith("data:")) {
+            dataLines.push(line.slice(5).trim());
+          }
+        }
+        if (!dataLines.length) return null;
+        const payloadStr = dataLines.join("\n");
+        try {
+          const parsed = JSON.parse(payloadStr);
+          if (!parsed.event_type) parsed.event_type = eventName;
+          return parsed;
+        } catch {
+          return { event_type: eventName, title: eventName, data: { raw: payloadStr } };
+        }
+      }
+
+      async function sendNexusPrompt(promptText) {
+        const prompt = (promptText || "").trim();
+        if (!prompt || state.streaming) return;
+
+        state.streaming = true;
+        $("nexusSendBtn").disabled = true;
+
+        const hint = $("chatEmptyHint");
+        if (hint) hint.remove();
+
+        const userBubble = document.createElement("div");
+        userBubble.className = "msg-user";
+        userBubble.textContent = prompt;
+        $("chatMessages").appendChild(userBubble);
+
+        const turnCard = createTurnCard();
+        const pillsEl = turnCard.querySelector('[data-role="pills"]');
+        const answerEl = turnCard.querySelector('[data-role="answer"]');
+        const evidenceEl = turnCard.querySelector('[data-role="evidence"]');
+        const approvalsEl = turnCard.querySelector('[data-role="approvals"]');
+
+        const joinedAgents = new Map();
+        const seenCards = new Set();
+
+        function renderPills(isDone) {
+          if (joinedAgents.size === 0) {
+            pillsEl.innerHTML = isDone
+              ? '<span class="pill-joined">Nexus Direct</span>'
+              : '<span class="pill-joined streaming">Nexus Routing…</span>';
+            return;
+          }
+          pillsEl.innerHTML = Array.from(joinedAgents.entries())
+            .map(([key, label]) =>
+              '<span class="pill-joined ' + (isDone ? "" : "streaming") + '">' + escHtml(label || key) + "</span>"
+            )
+            .join("");
+        }
+
+        function addEvidenceCard(card) {
+          const sig = JSON.stringify([card.agent, card.title, card.summary]);
+          if (seenCards.has(sig)) return;
+          seenCards.add(sig);
+          evidenceEl.classList.remove("hidden");
+          const div = document.createElement("div");
+          div.className = "evidence-card";
+          div.innerHTML =
+            '<div style="font-weight:700;color:var(--navy);margin-bottom:4px;">' + escHtml(card.title || card.agent || "Evidence") + "</div>" +
+            '<div class="muted" style="color:var(--text);">' + escHtml(card.summary || JSON.stringify(card.data || {})) + "</div>";
+          evidenceEl.appendChild(div);
+        }
+
+        function addApprovalPrompt(ev) {
+          const d = ev.data || {};
+          const bankHref = getBankBaseUrl() + "/ui";
+          const box = document.createElement("div");
+          box.className = "approval-box";
+          box.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+              "<strong>" + escHtml(ev.title || "HITL Approval Required") + "</strong>" +
+              '<span class="badge badge-warn">HITL Mandatory (Not Bypassed)</span>' +
+            "</div>" +
+            '<div style="margin-top:4px;">Target: <code class="mono">' + escHtml(d.target_ref || "-") + "</code>" +
+              (d.approval_code ? ' · Code: <code class="mono">' + escHtml(d.approval_code) + "</code>" : "") +
+            "</div>" +
+            '<div class="muted" style="margin-top:4px;">' + escHtml(d.directive || "") + "</div>" +
+            '<div style="margin-top:8px;">' +
+              '<a class="btn btn-primary btn-sm" href="' + escHtml(bankHref) + '" target="_blank" rel="noopener noreferrer">Review &amp; Approve in Bank UI (:8000/ui) ↗</a>' +
+            "</div>";
+          approvalsEl.appendChild(box);
+        }
+
+        const corrId = ($("nexusCorrId").value || "").trim();
+        try {
+          const res = await fetch("/v1/nexus/ask", {
+            method: "POST",
+            headers: buildAuthHeaders({
+              "Content-Type": "application/json",
+              "Accept": "text/event-stream",
+            }),
+            body: JSON.stringify({
+              prompt,
+              channel: "web",
+              thread_id: state.threadId,
+              correlation_id: corrId,
+              stream: true,
+            }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            let detail = errText;
+            try {
+              detail = JSON.parse(errText).detail || errText;
+            } catch {}
+            appendSseLog({
+              event_type: "error",
+              agent: "nexus",
+              title: "HTTP " + res.status,
+              data: { status: res.status, detail },
+            });
+            renderPills(true);
+            answerEl.innerHTML =
+              '<div class="alert alert-err" style="margin:0;"><strong>HTTP ' +
+              escHtml(res.status) + ":</strong> " + escHtml(detail) + "</div>";
+            return;
+          }
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+
+            let sepIdx;
+            while ((sepIdx = buffer.indexOf("\n\n")) !== -1) {
+              const block = buffer.slice(0, sepIdx).trim();
+              buffer = buffer.slice(sepIdx + 2);
+              if (!block) continue;
+
+              const ev = parseSseBlock(block);
+              if (!ev) continue;
+              appendSseLog(ev);
+
+              if (ev.thread_id) {
+                state.threadId = ev.thread_id;
+                $("activeThreadLabel").textContent = ev.thread_id;
+                $("inspectThreadBtn").disabled = false;
+              }
+
+              if (ev.event_type === "agent_joined") {
+                const key = (ev.data && ev.data.agent) || ev.agent || "specialist";
+                const label = (ev.data && ev.data.label) || key;
+                joinedAgents.set(key, label);
+                renderPills(false);
+              } else if (ev.event_type === "evidence_card") {
+                addEvidenceCard(ev.data || {});
+              } else if (ev.event_type === "approval_prompt") {
+                addApprovalPrompt(ev);
+              } else if (ev.event_type === "final_answer") {
+                const payload = ev.data || {};
+                if (payload.thread_id) {
+                  state.threadId = payload.thread_id;
+                  $("activeThreadLabel").textContent = payload.thread_id;
+                  $("inspectThreadBtn").disabled = false;
+                }
+                if (Array.isArray(payload.agents_invoked)) {
+                  payload.agents_invoked.forEach((a) => {
+                    if (!joinedAgents.has(a)) joinedAgents.set(a, a);
+                  });
+                }
+                renderPills(true);
+                answerEl.innerHTML = renderMarkdownSafe(payload.answer || "No answer returned.");
+                if (Array.isArray(payload.evidence_cards)) {
+                  payload.evidence_cards.forEach(addEvidenceCard);
+                }
+              } else if (ev.event_type === "error") {
+                renderPills(true);
+                const msg = (ev.data && ev.data.error) || ev.title || "Stream error";
+                answerEl.innerHTML =
+                  '<div class="alert alert-err" style="margin:0;">' + escHtml(msg) + "</div>";
+              }
+              $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+            }
+          }
+          renderPills(true);
+        } catch (err) {
+          renderPills(true);
+          answerEl.innerHTML =
+            '<div class="alert alert-err" style="margin:0;">Stream failed: ' + escHtml(err.message || err) + "</div>";
+        } finally {
+          state.streaming = false;
+          $("nexusSendBtn").disabled = false;
+        }
+      }
+
+      // Tab 2: Specialist Agents
+      function selectSpecialist(agentKey) {
+        state.selectedAgent = agentKey;
+        document.querySelectorAll(".agent-card").forEach((c) => {
+          c.classList.toggle("selected", c.dataset.agent === agentKey);
+        });
+        $("selectedAgentLabel").textContent = AGENT_META[agentKey].label;
+      }
+
+      async function invokeSpecialist(e) {
+        e.preventDefault();
+        const prompt = ($("agentPrompt").value || "").trim();
+        if (!prompt) return;
+        const agent = state.selectedAgent;
+        const corrId = ($("agentCorrId").value || "").trim();
+        const box = $("agentResultBox");
+
+        $("agentSubmitBtn").disabled = true;
+        box.classList.remove("hidden");
+        box.innerHTML = '<div class="muted">Calling <code>POST /v1/agents/' + escHtml(agent) + "/respond</code>…</div>";
+
+        try {
+          const res = await apiJson("/v1/agents/" + encodeURIComponent(agent) + "/respond", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt, correlation_id: corrId }),
+          });
+
+          if (!res.ok) {
+            const detail = (res.data && res.data.detail) || "Access denied";
+            const allowed = AGENT_META[agent].roles.join(", ");
+            box.innerHTML =
+              '<div class="alert alert-err" style="margin:0;">' +
+                '<div style="font-weight:700;">HTTP ' + escHtml(res.status) + (res.status === 403 ? " Forbidden — RBAC Enforced" : " Error") + "</div>" +
+                '<div style="margin-top:4px;">' + escHtml(detail) + "</div>" +
+                '<div class="muted" style="margin-top:6px;color:var(--crimson);">Current X-Dev-Role: <code>' +
+                  escHtml($("roleSelect").value) + "</code> · Allowed for " + escHtml(agent) + ": <code>" + escHtml(allowed) + "</code></div>" +
+              "</div>";
+            return;
+          }
+
+          const out = res.data || {};
+          box.innerHTML =
+            '<div class="card" style="background:#f8fafd;">' +
+              '<div class="card-header" style="margin-bottom:8px;">' +
+                '<span class="badge badge-ok">200 OK · ' + escHtml(out.agent || agent) + "</span>" +
+                '<span class="muted mono">actor=' + escHtml(out.actor) + " · corr=" + escHtml(out.correlation_id || "-") + "</span>" +
+              "</div>" +
+              '<div class="formatted-md">' + renderMarkdownSafe(out.output || "") + "</div>" +
+            "</div>";
+        } catch (err) {
+          box.innerHTML = '<div class="alert alert-err">Request failed: ' + escHtml(err.message || err) + "</div>";
+        } finally {
+          $("agentSubmitBtn").disabled = false;
+        }
+      }
+
+      // Tab 3: Fraud Scoring Lab
+      let activeExtraPayload = { known_payroll_counterparties: [], recent_transfers_24h: [], near_threshold_transfers_24h: 0 };
+
+      function readFraudFormToPayload() {
+        const dwellRaw = ($("f_dwell").value || "").trim();
+        const balRaw = ($("f_balance_after").value || "").trim();
+        const medRaw = ($("f_median_tx").value || "").trim();
+        const madRaw = ($("f_mad_tx").value || "").trim();
+        const avgRaw = ($("f_avg_bal").value || "").trim();
+
+        return {
+          event_id: ($("f_event_id").value || "evt-ui-1").trim(),
+          account_number: ($("f_account_number").value || "ACC-1001").trim(),
+          amount: Number($("f_amount").value || 0),
+          currency: "PHP",
+          timestamp: ($("f_timestamp").value || new Date().toISOString()).trim(),
+          counterparty: ($("f_counterparty").value || "").trim() || null,
+          is_outbound: $("f_is_outbound").value === "true",
+          median_tx_amount: medRaw === "" ? null : Number(medRaw),
+          mad_tx_amount: madRaw === "" ? null : Number(madRaw),
+          avg_bal_90d: avgRaw === "" ? null : Number(avgRaw),
+          known_payroll_counterparties: activeExtraPayload.known_payroll_counterparties || [],
+          inflow_15m: Number($("f_inflow_15m").value || 0),
+          outflow_15m: Number($("f_outflow_15m").value || 0),
+          dwell_time_sec: dwellRaw === "" ? null : Number(dwellRaw),
+          balance_after: balRaw === "" ? null : Number(balRaw),
+          unique_counterparties_15m: Number($("f_unique_cp").value || 0),
+          new_device: $("f_new_device").checked,
+          otp_fail_10m: Number($("f_otp_fail").value || 0),
+          sim_swap: $("f_sim_swap").checked,
+          geo_jump: $("f_geo_jump").checked,
+          accounts_per_device_24h: Number($("f_accounts_dev").value || 1),
+          days_since_last_tx: Number($("f_dormant_days").value || 0),
+          profile_updated_24h: $("f_profile_upd").checked,
+          near_threshold_transfers_24h: activeExtraPayload.near_threshold_transfers_24h || 0,
+          daily_cumulative_php: Number($("f_daily_cum").value || 0),
+          recent_transfers_24h: activeExtraPayload.recent_transfers_24h || [],
+          dispatch_agent: $("f_dispatch_agent").checked,
+        };
+      }
+
+      function applyFraudPreset(presetKey) {
+        const p = FRAUD_PRESETS[presetKey];
+        if (!p) return;
+        $("f_event_id").value = p.event_id;
+        $("f_account_number").value = p.account_number;
+        $("f_amount").value = p.amount;
+        $("f_counterparty").value = p.counterparty || "";
+        $("f_is_outbound").value = p.is_outbound ? "true" : "false";
+        $("f_timestamp").value = p.timestamp;
+        $("f_median_tx").value = p.median_tx_amount ?? "";
+        $("f_mad_tx").value = p.mad_tx_amount ?? "";
+        $("f_avg_bal").value = p.avg_bal_90d ?? "";
+        $("f_inflow_15m").value = p.inflow_15m;
+        $("f_outflow_15m").value = p.outflow_15m;
+        $("f_dwell").value = p.dwell_time_sec ?? "";
+        $("f_balance_after").value = p.balance_after ?? "";
+        $("f_unique_cp").value = p.unique_counterparties_15m;
+        $("f_otp_fail").value = p.otp_fail_10m;
+        $("f_accounts_dev").value = p.accounts_per_device_24h;
+        $("f_dormant_days").value = p.days_since_last_tx;
+        $("f_daily_cum").value = p.daily_cumulative_php;
+        $("f_new_device").checked = !!p.new_device;
+        $("f_sim_swap").checked = !!p.sim_swap;
+        $("f_geo_jump").checked = !!p.geo_jump;
+        $("f_profile_upd").checked = !!p.profile_updated_24h;
+        activeExtraPayload = {
+          known_payroll_counterparties: p.known_payroll_counterparties || [],
+          recent_transfers_24h: p.recent_transfers_24h || [],
+          near_threshold_transfers_24h: p.near_threshold_transfers_24h || 0,
+        };
+        syncRawFraudJson();
+      }
+
+      function syncRawFraudJson() {
+        $("fraudRawJson").value = JSON.stringify(readFraudFormToPayload(), null, 2);
+      }
+
+      async function evaluateFraud(e) {
+        e.preventDefault();
+        let payload;
+        try {
+          const rawText = ($("fraudRawJson").value || "").trim();
+          payload = rawText ? JSON.parse(rawText) : readFraudFormToPayload();
+        } catch (err) {
+          $("fraudResultArea").innerHTML = '<div class="alert alert-err">Invalid JSON payload: ' + escHtml(err.message) + "</div>";
+          return;
+        }
+
+        const dispatch = $("f_dispatch_agent").checked;
+        payload.dispatch_agent = dispatch;
+        $("fraudSubmitBtn").disabled = true;
+        $("fraudResultArea").innerHTML = '<div class="muted">Scoring via <code>POST /v1/triggers/fraud</code>…</div>';
+
+        try {
+          const res = await apiJson("/v1/triggers/fraud?dispatch_agent=" + (dispatch ? "true" : "false"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) {
+            $("fraudResultArea").innerHTML =
+              '<div class="alert alert-err">HTTP ' + escHtml(res.status) + ": " + escHtml((res.data && res.data.detail) || JSON.stringify(res.data)) + "</div>";
+            return;
+          }
+
+          const d = res.data;
+          $("fraudSourceBadge").textContent = d.source || "algorithmic_engine";
+          const decCls = d.decision === "CRITICAL_TRIGGER" ? "badge-err" : d.decision === "STEP_UP_WATCHLIST" ? "badge-warn" : "badge-ok";
+          const barColor = d.decision === "CRITICAL_TRIGGER" ? "var(--crimson)" : d.decision === "STEP_UP_WATCHLIST" ? "#d97706" : "var(--emerald)";
+          const detectors = Object.entries(d.detector_scores || {});
+          const reasons = Array.isArray(d.reason_codes) ? d.reason_codes : [];
+
+          $("fraudResultArea").innerHTML =
+            '<div class="score-hero">' +
+              '<div style="flex:1;">' +
+                '<div class="muted">Noisy-OR Risk Score</div>' +
+                '<div class="score-num">' + escHtml(Number(d.score || 0).toFixed(2)) + ' <span style="font-size:14px;color:var(--muted);">/ 100</span></div>' +
+                '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, Number(d.score || 0))) + "%;background:" + barColor + ';"></div></div>' +
+              "</div>" +
+              '<div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;">' +
+                '<span class="badge ' + decCls + '">' + escHtml(d.decision) + "</span>" +
+                '<span class="badge ' + (d.suppressed_by_cooldown ? "badge-warn" : "badge-navy") + '">' +
+                  (d.suppressed_by_cooldown ? "Cooldown Suppressed (10m)" : "Cooldown Clear") +
+                "</span>" +
+              "</div>" +
+            "</div>" +
+            '<div style="margin-bottom:12px;">' +
+              '<div class="muted" style="margin-bottom:5px;">Reason Codes</div>' +
+              (reasons.length
+                ? reasons.map((r) => '<span class="badge badge-err" style="margin-right:5px;margin-bottom:4px;">' + escHtml(r) + "</span>").join("")
+                : '<span class="badge badge-ok">No Anomaly Detectors Fired</span>') +
+            "</div>" +
+            '<div style="margin-bottom:12px;">' +
+              '<div class="muted" style="margin-bottom:6px;">Per-Detector Probability Breakdown</div>' +
+              (detectors.length
+                ? detectors.map(([name, val]) =>
+                    '<div style="margin-bottom:8px;">' +
+                      '<div style="display:flex;justify-content:space-between;font-size:12px;">' +
+                        '<strong class="mono">' + escHtml(name) + "</strong>" +
+                        '<span class="mono">' + escHtml(Number(val).toFixed(2)) + "%</span>" +
+                      "</div>" +
+                      '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, Number(val))) + '%;"></div></div>' +
+                    "</div>"
+                  ).join("")
+                : '<div class="muted">All 6 detectors returned 0.00%.</div>') +
+            "</div>" +
+            '<div>' +
+              '<div class="muted" style="margin-bottom:5px;">Frank Investigation Summary</div>' +
+              (d.agent_summary
+                ? '<div class="card" style="background:#f8fafd;padding:10px 12px;"><div class="formatted-md">' + renderMarkdownSafe(d.agent_summary) + "</div></div>"
+                : '<div class="muted">Not dispatched (enable <code>dispatch_agent</code> on an unsuppressed <code>CRITICAL_TRIGGER</code> to invoke Frank).</div>') +
+            "</div>";
+        } catch (err) {
+          $("fraudResultArea").innerHTML = '<div class="alert alert-err">Evaluation error: ' + escHtml(err.message || err) + "</div>";
+        } finally {
+          $("fraudSubmitBtn").disabled = false;
+        }
+      }
+
+      // Tab 4: SOP Maker-Checker & Learning Governance
+      function showGovAlert(msg, kind = "err") {
+        const el = $("govAlert");
+        if (!msg) {
+          el.className = "alert hidden";
+          el.textContent = "";
+          return;
+        }
+        el.className = "alert " + (kind === "ok" ? "alert-ok" : kind === "info" ? "alert-info" : "alert-err");
+        el.textContent = msg;
+      }
+
+      function statusBadgeClass(st) {
+        if (st === "PUBLISHED" || st === "APPROVED") return "badge-ok";
+        if (st === "IN_REVIEW" || st === "PENDING_REVIEW") return "badge-warn";
+        if (st === "CHANGES_NEEDED" || st === "REJECTED" || st === "SUSPENDED") return "badge-err";
+        return "badge-navy";
+      }
+
+      async function loadSops() {
+        const params = new URLSearchParams();
+        const ag = ($("sopFilterAgent").value || "").trim();
+        const st = ($("sopFilterStatus").value || "").trim();
+        if (ag) params.set("agent_name", ag);
+        if (st) params.set("sop_status", st);
+        const q = params.toString() ? "?" + params.toString() : "";
+
+        const res = await apiJson("/v1/sops" + q);
+        const tbody = $("sopTableBody");
+        if (!res.ok) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">Failed to load SOPs (HTTP ' + escHtml(res.status) + ").</td></tr>";
+          return;
+        }
+        const rows = Array.isArray(res.data) ? res.data : [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="muted">No SOP drafts found. Create one above to test Maker-Checker workflow.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((s) => {
+          const fixBadge = s.fixture_passed === true
+            ? '<span class="badge badge-ok">PASS</span>'
+            : s.fixture_passed === false
+            ? '<span class="badge badge-err">FAIL</span>'
+            : '<span class="badge badge-navy">UNRUN</span>';
+          const activeTag = s.is_active ? ' <span class="badge badge-teal">ACTIVE</span>' : "";
+          return (
+            "<tr>" +
+              '<td><strong>' + escHtml(s.sop_code) + "</strong> v" + escHtml(s.version) + "<br/><span class='muted'>" + escHtml(s.title) + "</span></td>" +
+              '<td><span class="badge badge-navy">' + escHtml(s.agent_name) + "</span></td>" +
+              '<td><span class="badge ' + statusBadgeClass(s.status) + '">' + escHtml(s.status) + "</span>" + activeTag + "</td>" +
+              '<td class="mono" style="font-size:11px;">Author: ' + escHtml(s.author_id) + "<br/>Reviewer: " + escHtml(s.reviewer_id || "-") + "</td>" +
+              "<td>" + fixBadge + "</td>" +
+              '<td><div style="display:flex;flex-wrap:wrap;gap:4px;">' +
+                '<button type="button" class="btn btn-sm" data-sop-action="fix-pass" data-sop-id="' + escHtml(s.id) + '">Fix Pass</button>' +
+                '<button type="button" class="btn btn-sm" data-sop-action="fix-fail" data-sop-id="' + escHtml(s.id) + '">Fix Fail</button>' +
+                '<button type="button" class="btn btn-sm" data-sop-action="submit" data-sop-id="' + escHtml(s.id) + '">Submit</button>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-sop-action="approve" data-sop-id="' + escHtml(s.id) + '">Approve</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-sop-action="reject" data-sop-id="' + escHtml(s.id) + '">Reject</button>' +
+                '<button type="button" class="btn btn-sm" data-sop-action="suspend" data-sop-id="' + escHtml(s.id) + '">Suspend</button>' +
+              "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+      }
+
+      async function handleSopAction(sopId, action) {
+        showGovAlert("");
+        let res;
+        if (action === "fix-pass" || action === "fix-fail") {
+          const passed = action === "fix-pass";
+          res = await apiJson("/v1/sops/" + encodeURIComponent(sopId) + "/fixtures", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ passed, results: { suite: "ui-governance-check", passed } }),
+          });
+        } else if (action === "submit") {
+          res = await apiJson("/v1/sops/" + encodeURIComponent(sopId) + "/submit", { method: "POST" });
+        } else if (action === "approve" || action === "reject") {
+          res = await apiJson("/v1/sops/" + encodeURIComponent(sopId) + "/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ approve: action === "approve", comment: action === "approve" ? "Approved via Console" : "Changes requested via Console" }),
+          });
+        } else if (action === "suspend") {
+          res = await apiJson("/v1/sops/" + encodeURIComponent(sopId) + "/suspend", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ reason: "Suspended via Console" }),
+          });
+        }
+
+        if (res && !res.ok) {
+          showGovAlert("HTTP " + res.status + ": " + ((res.data && res.data.detail) || "Operation rejected"), "err");
+        } else if (res) {
+          showGovAlert("SOP updated (" + action + ") -> status: " + (res.data && res.data.status), "ok");
+        }
+        await loadSops();
+      }
+
+      async function loadPersonalLearnings() {
+        const res = await apiJson("/v1/learnings/personal");
+        const box = $("personalLearningsList");
+        if (!res.ok) {
+          box.innerHTML = '<div class="muted">HTTP ' + escHtml(res.status) + " loading personal learnings.</div>";
+          return;
+        }
+        const items = Array.isArray(res.data) ? res.data : [];
+        if (!items.length) {
+          box.innerHTML = '<div class="muted">No private learnings for current X-Dev-User.</div>';
+          return;
+        }
+        box.innerHTML = items.map((l) =>
+          '<div class="evidence-card">' +
+            '<div style="display:flex;justify-content:space-between;gap:6px;">' +
+              '<strong>' + escHtml(l.agent_name) + " · " + escHtml(l.subject_ref) + "</strong>" +
+              '<span class="badge badge-navy">' + escHtml(l.status) + "</span>" +
+            "</div>" +
+            '<div style="margin-top:4px;">' + escHtml(l.summary) + "</div>" +
+            '<div class="muted mono" style="margin-top:3px;">owner=' + escHtml(l.user_id) + "</div>" +
+          "</div>"
+        ).join("");
+      }
+
+      async function loadGlobalLearnings() {
+        const res = await apiJson("/v1/learnings/global");
+        const box = $("globalLearningsList");
+        if (!res.ok) {
+          box.innerHTML = '<div class="muted">HTTP ' + escHtml(res.status) + " loading global learnings.</div>";
+          return;
+        }
+        const items = Array.isArray(res.data) ? res.data : [];
+        if (!items.length) {
+          box.innerHTML = '<div class="muted">No global learning proposals yet.</div>';
+          return;
+        }
+        box.innerHTML = items.map((l) =>
+          '<div class="evidence-card">' +
+            '<div style="display:flex;justify-content:space-between;gap:6px;">' +
+              '<strong>' + escHtml(l.agent_name) + " · " + escHtml(l.subject_ref) + "</strong>" +
+              '<span class="badge ' + statusBadgeClass(l.status) + '">' + escHtml(l.status) + "</span>" +
+            "</div>" +
+            '<div style="margin-top:4px;">' + escHtml(l.summary) + "</div>" +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px;flex-wrap:wrap;">' +
+              '<span class="muted mono">proposer=' + escHtml(l.user_id) + (l.reviewer_id ? " · rev=" + escHtml(l.reviewer_id) : "") + "</span>" +
+              '<div style="display:flex;gap:4px;">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-gl-action="approve" data-gl-id="' + escHtml(l.id) + '">Approve</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-gl-action="reject" data-gl-id="' + escHtml(l.id) + '">Reject</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        ).join("");
+      }
+
+      async function loadGovernanceData() {
+        await Promise.all([loadSops(), loadPersonalLearnings(), loadGlobalLearnings()]);
+      }
+
+      // Wire events
+      $("navTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-btn");
+        if (btn && btn.dataset.tab) switchTab(btn.dataset.tab);
+      });
+
+      $("digitalEmployees").addEventListener("click", (e) => {
+        const item = e.target.closest(".dir-item");
+        if (!item) return;
+        if (item.dataset.jumpAgent) {
+          selectSpecialist(item.dataset.jumpAgent);
+          switchTab("tab-agents");
+        } else if (item.dataset.jumpTab) {
+          switchTab(item.dataset.jumpTab);
+        }
+      });
+
+      $("toggleJwtBtn").addEventListener("click", () => {
+        $("jwtDrawer").classList.toggle("open");
+      });
+
+      $("clearJwtBtn").addEventListener("click", () => {
+        $("jwtTokenInput").value = "";
+      });
+
+      $("bankUrlInput").addEventListener("input", syncBankLink);
+
+      $("roleSelect").addEventListener("change", () => {
+        $("agentCurrentRoleBadge").textContent = "Role: " + $("roleSelect").value;
+      });
+
+      $("actorInput").addEventListener("change", () => {
+        if (state.activeTab === "tab-gov") loadPersonalLearnings();
+      });
+
+      $("newThreadBtn").addEventListener("click", () => {
+        state.threadId = null;
+        state.sseCount = 0;
+        $("activeThreadLabel").textContent = "New Session";
+        $("inspectThreadBtn").disabled = true;
+        $("threadInspectorBox").classList.add("hidden");
+        $("chatMessages").innerHTML =
+          '<div class="muted" id="chatEmptyHint">Started a fresh Nexus executive thread. Send a prompt or click a chip below.</div>';
+        $("sseCount").textContent = "0";
+        $("sseLog").innerHTML = '<div class="muted">Waiting for <code>POST /v1/nexus/ask</code> (<code>stream: true</code>)…</div>';
+        switchTab("tab-nexus");
+      });
+
+      $("refreshHealthBtn").addEventListener("click", refreshHealth);
+
+      $("nexusChips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        $("nexusPrompt").value = chip.dataset.prompt || "";
+        sendNexusPrompt(chip.dataset.prompt || "");
+      });
+
+      $("nexusForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const prompt = $("nexusPrompt").value;
+        if (!prompt.trim()) return;
+        $("nexusPrompt").value = "";
+        sendNexusPrompt(prompt);
+      });
+
+      $("nexusPrompt").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          $("nexusForm").requestSubmit();
+        }
+      });
+
+      $("clearSseBtn").addEventListener("click", () => {
+        state.sseCount = 0;
+        $("sseCount").textContent = "0";
+        $("sseLog").innerHTML = '<div class="muted">Stream log cleared.</div>';
+      });
+
+      $("inspectThreadBtn").addEventListener("click", async () => {
+        if (!state.threadId) return;
+        const res = await apiJson("/v1/nexus/threads/" + encodeURIComponent(state.threadId));
+        $("threadInspectorBox").classList.remove("hidden");
+        $("threadInspectorJson").textContent = JSON.stringify(res.data, null, 2);
+      });
+
+      $("closeInspectorBtn").addEventListener("click", () => {
+        $("threadInspectorBox").classList.add("hidden");
+      });
+
+      $("agentCards").addEventListener("click", (e) => {
+        const card = e.target.closest(".agent-card");
+        if (card && card.dataset.agent) selectSpecialist(card.dataset.agent);
+      });
+
+      $("fillAgentSampleBtn").addEventListener("click", () => {
+        $("agentPrompt").value = AGENT_META[state.selectedAgent].sample;
+      });
+
+      $("agentForm").addEventListener("submit", invokeSpecialist);
+
+      $("fraudPresets").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset]");
+        if (btn) applyFraudPreset(btn.dataset.preset);
+      });
+
+      $("fraudForm").addEventListener("input", (e) => {
+        if (e.target.id !== "fraudRawJson") syncRawFraudJson();
+      });
+      $("fraudForm").addEventListener("change", (e) => {
+        if (e.target.id !== "fraudRawJson") syncRawFraudJson();
+      });
+      $("fraudForm").addEventListener("submit", evaluateFraud);
+
+      $("refreshSopsBtn").addEventListener("click", loadSops);
+      $("refreshPersonalBtn").addEventListener("click", loadPersonalLearnings);
+      $("refreshGlobalBtn").addEventListener("click", loadGlobalLearnings);
+
+      $("sopDraftForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showGovAlert("");
+        const res = await apiJson("/v1/sops/drafts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sop_code: $("sopCode").value.trim(),
+            title: $("sopTitle").value.trim(),
+            agent_name: $("sopAgent").value,
+            version: Number($("sopVersion").value || 1),
+            content_md: $("sopContent").value.trim(),
+          }),
+        });
+        if (!res.ok) {
+          showGovAlert("HTTP " + res.status + ": " + ((res.data && res.data.detail) || "Draft creation failed"), "err");
+          return;
+        }
+        showGovAlert("SOP Draft created (" + res.data.sop_code + " v" + res.data.version + ")", "ok");
+        $("sopDraftForm").reset();
+        $("sopVersion").value = "1";
+        await loadSops();
+      });
+
+      $("sopTableBody").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-sop-action]");
+        if (!btn) return;
+        handleSopAction(btn.dataset.sopId, btn.dataset.sopAction);
+      });
+
+      $("personalLearningForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showGovAlert("");
+        const res = await apiJson("/v1/learnings/personal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            agent_name: $("plAgent").value,
+            subject_ref: $("plSubject").value.trim(),
+            category: $("plCategory").value.trim(),
+            summary: $("plSummary").value.trim(),
+          }),
+        });
+        if (!res.ok) {
+          showGovAlert("HTTP " + res.status + ": " + ((res.data && res.data.detail) || "Failed to save personal learning"), "err");
+          return;
+        }
+        $("plSummary").value = "";
+        showGovAlert("Saved private learning for " + $("actorInput").value, "ok");
+        await loadPersonalLearnings();
+      });
+
+      $("fillPiiSampleBtn").addEventListener("click", () => {
+        $("glSubject").value = "CUST-PII-TEST";
+        $("glSummary").value = "Customer Juan Dela Cruz mobile +639171234567 and TIN 123-456-789-000 triggered alert.";
+      });
+
+      $("globalLearningForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showGovAlert("");
+        const res = await apiJson("/v1/learnings/global", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            agent_name: $("glAgent").value,
+            subject_ref: $("glSubject").value.trim(),
+            category: $("glCategory").value.trim(),
+            summary: $("glSummary").value.trim(),
+          }),
+        });
+        if (!res.ok) {
+          showGovAlert("HTTP " + res.status + ": " + ((res.data && res.data.detail) || "Global learning rejected"), "err");
+          return;
+        }
+        $("glSummary").value = "";
+        showGovAlert("Global learning proposed (PENDING_REVIEW).", "ok");
+        await loadGlobalLearnings();
+      });
+
+      $("globalLearningsList").addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-gl-action]");
+        if (!btn) return;
+        showGovAlert("");
+        const approve = btn.dataset.glAction === "approve";
+        const res = await apiJson("/v1/learnings/global/" + encodeURIComponent(btn.dataset.glId) + "/review", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            approve,
+            comment: approve ? "Approved via Console" : "Rejected via Console",
+          }),
+        });
+        if (!res.ok) {
+          showGovAlert("HTTP " + res.status + ": " + ((res.data && res.data.detail) || "Review rejected"), "err");
+        } else {
+          showGovAlert("Global learning " + (approve ? "approved" : "rejected") + ".", "ok");
+        }
+        await loadGlobalLearnings();
+      });
+
+      // Boot
+      syncBankLink();
+      applyFraudPreset("spike");
+      refreshHealth();
+    })();
+  </script>
+</body>
+</html>

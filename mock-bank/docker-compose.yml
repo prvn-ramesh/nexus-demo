@@ -1,0 +1,71 @@
+# Shared infrastructure for UNO Mock Bank.
+# Host VM PostgreSQL (uno-postgres-postgres-1 on :5432) and Redis
+# (uno-voice-calling-stack-2-voice-redis-1 on :6330->6379) are reused by default.
+# Uncomment postgres/redis below only on a fresh host without shared VM services.
+services:
+  # postgres:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: ${POSTGRES_USER:-mockbank}
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mockbank}
+  #     POSTGRES_DB: ${POSTGRES_DB:-mockbank}
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-mockbank} -d $${POSTGRES_DB:-mockbank}"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #
+  # redis:
+  #   image: redis:7-alpine
+  #   command: ["redis-server", "--appendonly", "yes"]
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 10
+
+  minio:
+    image: minio/minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    volumes:
+      - mailpit_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025/api/v1/info"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  # postgres_data:
+  # redis_data:
+  minio_data:
+  mailpit_data:

@@ -1,0 +1,19 @@
+{
+ "voice": "en-US-Chirp3-HD-Kore",
+ "clips": {
+  "Collected 167.5 million pesos against a 158.0 million pesos target (106%).": "collections.mp3",
+  "5 open alerts worth 4.00 million pesos.": "fraud.mp3",
+  "4 of 6 control areas have complete evidence.": "bsp.mp3",
+  "27 incidents are open or under investigation, 3 critical.": "pii.mp3",
+  "3 open criticals, two already contained.": "hermes.mp3",
+  "At 23:41 an inbound email tried to hijack the Louis loan agent into freezing a customer account.": "incident.mp3",
+  "Agents returned 5,130 hours, about 32 full-time people, worth roughly 3.18 million pesos at a 620 pesos an hour loaded cost.": "timesaved.mp3",
+  "214 applications wait on documents; Louis is already chasing them.": "lending.mp3",
+  "Pick a template; systems connect through the existing Microsoft Entra ID SSO and connectors; guardrails arrive pre-filled (approval above a pesos threshold, PII masking, audit).": "quicksetup.mp3",
+  "Loan book 14.2 billion pesos (+3.1%), deposits 31.8 billion pesos (+4.6%).": "boardpack.mp3",
+  "41 of 42 validations passed and every figure traces to a source table.": "bspq.mp3",
+  "Cure rate in Mindanao fell from 31% to 22% in six weeks.": "mindanao.mp3",
+  "24 agents serve 8 departments through one governed gateway.": "brain.mp3",
+  "In this demo Nexus is scripted for the questions below.": "fallback.mp3"
+ }
+}
