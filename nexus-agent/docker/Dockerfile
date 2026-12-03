@@ -9,8 +9,7 @@ WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src \
-    UV_HTTP_TIMEOUT=120 \
-    UV_CONCURRENT_DOWNLOADS=4
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 RUN printf 'precedence ::ffff:0:0/96  100\n' >> /etc/gai.conf \
     && apt-get update && apt-get install -y --no-install-recommends \
@@ -19,16 +18,18 @@ RUN printf 'precedence ::ffff:0:0/96  100\n' >> /etc/gai.conf \
     && rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-install-project --no-dev
+RUN --mount=type=cache,target=/root/.cache/pip \
+    uv export --frozen --no-dev --no-emit-project --offline -o /tmp/requirements.txt \
+    && python -m venv /app/.venv \
+    && /app/.venv/bin/pip install --timeout 120 --retries 5 --no-deps --require-hashes -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
+
+ENV UV_NO_SYNC=1
 
 COPY alembic.ini ./
 COPY alembic/ ./alembic/
 COPY scripts/ ./scripts/
 COPY src/ ./src/
-
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
 
 EXPOSE 8001
 
