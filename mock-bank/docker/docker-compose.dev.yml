@@ -18,8 +18,9 @@ services:
   #   ports: ["6330:6379"]
 
   minio:
-    image: minio/minio
-    command: ["server", "/data", "--console-address", ":9001"]
+    image: cgr.dev/chainguard/minio
+    entrypoint: sh
+    command: -c 'minio server --address ":9000" --console-address ":9001" /data'
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
@@ -29,7 +30,7 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD-SHELL", "mc ready local >/dev/null 2>&1 || wget -q --spider http://localhost:9000/minio/health/live || curl -fsS http://localhost:9000/minio/health/live"]
       interval: 5s
       timeout: 5s
       retries: 10
