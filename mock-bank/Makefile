@@ -1,4 +1,4 @@
-.PHONY: help check format lint test sync sync-dev lock migrate seed simulate start-infra stop-infra start-api-dev start-celery-worker-dev start-celery-beat-dev start-docker-dev stop-docker-dev logs-docker-dev start-docker stop-docker
+.PHONY: help check format lint test sync sync-dev lock migrate seed simulate docker-migrate docker-seed docker-simulate start-infra stop-infra start-api-dev start-celery-worker-dev start-celery-beat-dev start-docker-dev stop-docker-dev logs-docker-dev start-docker stop-docker
 
 COMPOSE_INFRA := docker compose -f docker-compose.yml
 COMPOSE_DEV := docker compose -f docker/docker-compose.dev.yml
@@ -30,7 +30,10 @@ help: ## Show available commands
 	@echo ">>> Deployment Commands (Docker — reuses VM Postgres :5432 & Redis :6330)"
 	@echo ">  make start-infra            Start MinIO (:9000/:9001) & Mailpit (:1025/:8025)"
 	@echo ">  make stop-infra             Stop MinIO & Mailpit"
-	@echo ">  make start-docker-dev       Build and start infra + api + celery worker + beat"
+	@echo ">  make start-docker-dev       Build, run migrations + idempotent seed inside Docker, and start all services"
+	@echo ">  make docker-migrate         Run Alembic migrations inside Docker container"
+	@echo ">  make docker-seed            Run idempotent seeder inside Docker container"
+	@echo ">  make docker-simulate [SCENARIO=all]  Run simulator inside Docker container"
 	@echo ">  make stop-docker-dev        Stop mock-bank containers"
 	@echo ">  make logs-docker-dev        Tail mock-bank container logs"
 	@echo ">  make start-docker           Alias for start-docker-dev"
@@ -80,9 +83,22 @@ start-celery-worker-dev:
 start-celery-beat-dev:
 	$(UV) run celery -A infrastructure.celery.celery_app beat --loglevel=info
 
+docker-migrate:
+	$(COMPOSE_DEV) run --rm --no-deps api uv run --no-sync alembic upgrade head
+
+docker-seed:
+	$(COMPOSE_DEV) up -d minio mailpit
+	$(COMPOSE_DEV) run --rm api uv run --no-sync python scripts/seed_mock_bank.py
+
+docker-simulate:
+	$(COMPOSE_DEV) run --rm api uv run --no-sync python scripts/simulate_events.py --scenario $(or $(SCENARIO),all)
+
 start-docker-dev:
 	$(COMPOSE_DEV) build
 	$(COMPOSE_DEV) down --remove-orphans
+	$(COMPOSE_DEV) up -d minio mailpit
+	$(COMPOSE_DEV) run --rm --no-deps api uv run --no-sync alembic upgrade head
+	$(COMPOSE_DEV) run --rm api uv run --no-sync python scripts/seed_mock_bank.py
 	$(COMPOSE_DEV) up -d
 
 stop-docker-dev:

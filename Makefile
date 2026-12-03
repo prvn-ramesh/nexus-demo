@@ -1,4 +1,4 @@
-.PHONY: help check format lint test sync sync-dev migrate seed start-infra stop-infra start-docker-dev stop-docker-dev demo-flow
+.PHONY: help check format lint test sync sync-dev migrate seed docker-migrate docker-seed start-infra stop-infra start-docker-dev stop-docker-dev demo-flow
 
 .DEFAULT_GOAL := help
 
@@ -17,8 +17,10 @@ help: ## Show available workspace commands
 	@echo ">  make migrate            Run Alembic migrations in both mock-bank & nexus-agent"
 	@echo ">  make seed               Seed deterministic UNO Mock Bank data"
 	@echo ""
-	@echo ">>> Docker Stacks"
-	@echo ">  make start-docker-dev   Build and start MinIO/Mailpit, mock-bank (:8000/ui), and nexus-agent (:8001/ui)"
+	@echo ">>> Docker Stacks (no host Python/uv sync required)"
+	@echo ">  make start-docker-dev   Build, migrate & seed inside Docker, and start mock-bank (:8000/ui) + nexus-agent (:8001/ui)"
+	@echo ">  make docker-migrate     Run Alembic migrations inside Docker containers"
+	@echo ">  make docker-seed        Run idempotent seed inside mock-bank Docker container"
 	@echo ">  make stop-docker-dev    Stop all NEXUS & Mock Bank containers"
 	@echo ">  make demo-flow          Run cross-system end-to-end demo script"
 	@echo ""
@@ -60,6 +62,13 @@ migrate:
 
 seed:
 	@$(MAKE) -C mock-bank seed
+
+docker-migrate:
+	@$(MAKE) -C mock-bank docker-migrate
+	@$(MAKE) -C nexus-agent docker-migrate
+
+docker-seed:
+	@$(MAKE) -C mock-bank docker-seed
 
 start-docker-dev:
 	@$(MAKE) -C mock-bank start-docker-dev
