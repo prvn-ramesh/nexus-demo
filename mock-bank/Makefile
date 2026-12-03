@@ -66,10 +66,10 @@ simulate:
 	$(UV) run python scripts/simulate_events.py --scenario $(or $(SCENARIO),all)
 
 start-infra:
-	$(COMPOSE_INFRA) up -d
+	$(COMPOSE_DEV) up -d minio mailpit
 
 stop-infra:
-	$(COMPOSE_INFRA) down --remove-orphans
+	$(COMPOSE_DEV) stop minio mailpit
 
 start-api-dev:
 	$(UV) run uvicorn presentation.api.app:app --app-dir src --reload --host 0.0.0.0 --port $(or $(API_PORT),8000)
@@ -80,7 +80,7 @@ start-celery-worker-dev:
 start-celery-beat-dev:
 	$(UV) run celery -A infrastructure.celery.celery_app beat --loglevel=info
 
-start-docker-dev: start-infra
+start-docker-dev:
 	$(COMPOSE_DEV) build
 	$(COMPOSE_DEV) down --remove-orphans
 	$(COMPOSE_DEV) up -d

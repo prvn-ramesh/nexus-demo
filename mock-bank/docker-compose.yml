@@ -2,6 +2,8 @@
 # Host VM PostgreSQL (uno-postgres-postgres-1 on :5432) and Redis
 # (uno-voice-calling-stack-2-voice-redis-1 on :6330->6379) are reused by default.
 # Uncomment postgres/redis below only on a fresh host without shared VM services.
+name: nexus-mock-bank
+
 services:
   # postgres:
   #   image: postgres:16-alpine
