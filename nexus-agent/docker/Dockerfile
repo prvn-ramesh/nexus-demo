@@ -12,7 +12,8 @@ ENV PATH="/app/.venv/bin:$PATH" \
     UV_HTTP_TIMEOUT=120 \
     UV_CONCURRENT_DOWNLOADS=4
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN printf 'precedence ::ffff:0:0/96  100\n' >> /etc/gai.conf \
+    && apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
