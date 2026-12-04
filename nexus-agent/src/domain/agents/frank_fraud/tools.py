@@ -127,6 +127,9 @@ async def create_jira_issue(
     labels: list[str] | None = None,
 ) -> dict[str, Any] | list[Any] | str:
     """Create a fraud or AFASA investigation ticket in Jira."""
+    if ctx.deps.ticket_after_response:
+        return "The posted-debit workflow files one ticket with your final response."
+
     return await call_mcp_tool(
         ctx,
         server_name="enterprise_tools",

@@ -220,3 +220,19 @@ async def test_redis_fraud_state_store_cooldown() -> None:
     await store.mark_triggered("ACC-R1", "MULE_VELOCITY", ttl_seconds=600)
     assert await store.is_in_cooldown("ACC-R1", "MULE_VELOCITY") is True
     assert fake_redis.data["nexus:fraud:cooldown:ACC-R1:MULE_VELOCITY"] == ("1", 600)
+
+
+def test_network_changes_need_corroboration_for_account_takeover() -> None:
+    engine = FraudScoringEngine()
+    roaming = FraudEventInput(
+        event_id="network-change",
+        account_number="ACC-TEST",
+        wifi_network_changed=True,
+        device_mac_changed=True,
+    )
+    assert engine.score_event(roaming).decision == "ALLOW"
+    spike = roaming.model_copy(update={"sim_swap": True, "geo_jump": True, "otp_fail_10m": 5})
+    decision = engine.score_event(spike)
+    assert decision.decision == "CRITICAL_TRIGGER"
+    assert decision.reason_codes == ["ATO_IMSI_PHISHING"]
+    assert "Device Wi-Fi MAC changed" in spike.session_observations()

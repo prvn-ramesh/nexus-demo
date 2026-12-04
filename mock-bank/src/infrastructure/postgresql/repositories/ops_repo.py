@@ -1,8 +1,10 @@
+import hashlib
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.entities.mambu import Product
@@ -160,9 +162,7 @@ class PostgresComplianceRepository(ICompliancePort):
         return [BspCircular.model_validate(r) for r in rows]
 
     async def get_circular(self, circular_number: str) -> BspCircular | None:
-        stmt = select(BspCircularModel).where(
-            BspCircularModel.circular_number == circular_number
-        )
+        stmt = select(BspCircularModel).where(BspCircularModel.circular_number == circular_number)
         row = (await self._session.execute(stmt)).scalar_one_or_none()
         return BspCircular.model_validate(row) if row is not None else None
 
@@ -203,10 +203,14 @@ class PostgresEnterpriseToolsRepository(IEnterpriseToolsPort):
         priority: str = "Medium",
         assignee: str | None = None,
         labels: list[str] | None = None,
+        dedupe_key: str | None = None,
     ) -> JiraIssue:
         now = _utcnow()
-        key = f"{project_key.upper()}-{uuid4().hex[:6].upper()}"
-        model = MockJiraIssueModel(
+        suffix = (
+            hashlib.sha256(dedupe_key.encode()).hexdigest()[:16] if dedupe_key else uuid4().hex[:6]
+        )
+        key = f"{project_key.upper()}-{suffix.upper()}"
+        stmt = insert(MockJiraIssueModel).values(
             id=uuid4(),
             issue_key=key,
             project_key=project_key.upper(),
@@ -220,9 +224,15 @@ class PostgresEnterpriseToolsRepository(IEnterpriseToolsPort):
             created_at=now,
             updated_at=now,
         )
-        self._session.add(model)
+        if dedupe_key:
+            stmt = stmt.on_conflict_do_nothing(index_elements=[MockJiraIssueModel.issue_key])
+        await self._session.execute(stmt)
         await self._session.commit()
-        await self._session.refresh(model)
+        model = (
+            await self._session.scalars(
+                select(MockJiraIssueModel).where(MockJiraIssueModel.issue_key == key)
+            )
+        ).one()
         return JiraIssue.model_validate(model)
 
     async def list_teams_messages(

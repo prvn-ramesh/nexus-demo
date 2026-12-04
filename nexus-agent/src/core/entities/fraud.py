@@ -37,8 +37,11 @@ class FraudEventInput(BaseModel):
     # Account takeover / IMSI / phishing features
     new_device: bool = False
     otp_fail_10m: int = 0
+    verified_debit_ref: str = Field(default="", max_length=64)
     sim_swap: bool = False
     geo_jump: bool = False
+    wifi_network_changed: bool = False
+    device_mac_changed: bool = False
 
     # Mule ring & dormant awakening
     accounts_per_device_24h: int = 1
@@ -51,6 +54,24 @@ class FraudEventInput(BaseModel):
     recent_transfers_24h: list[float] = Field(default_factory=list)
     dispatch_agent: bool = False
 
+    def session_observations(self) -> list[str]:
+        observations = [
+            label
+            for detected, label in (
+                (self.geo_jump, "Location jump"),
+                (self.wifi_network_changed, "Wi-Fi access point changed"),
+                (self.device_mac_changed, "Device Wi-Fi MAC changed"),
+                (self.sim_swap, "SIM profile changed"),
+                (self.new_device, "New device"),
+            )
+            if detected
+        ]
+        if self.otp_fail_10m:
+            observations.append(f"{self.otp_fail_10m} failed OTPs in 10 minutes")
+        if self.verified_debit_ref:
+            observations.append(f"OTP verified before posted debit {self.verified_debit_ref}")
+        return observations
+
 
 class AnomalyTriggerEvent(BaseModel):
     """Pre-scored anomaly trigger emitted by a bank-side Edge Trigger."""
@@ -61,6 +82,8 @@ class AnomalyTriggerEvent(BaseModel):
     decision: FraudDecisionLevel
     reason_codes: list[str] = Field(default_factory=list)
     detector_scores: dict[str, float] = Field(default_factory=dict)
+    verified_debit_ref: str = Field(default="", max_length=64)
+    session_observations: list[str] = Field(default_factory=list)
     source: str = "edge_trigger"
     timestamp: datetime = Field(default_factory=_utcnow)
     dispatch_agent: bool = False
@@ -78,3 +101,5 @@ class FraudDecision(BaseModel):
     suppressed_by_cooldown: bool = False
     source: str = "algorithmic_engine"
     agent_summary: str | None = None
+    ticket_key: str | None = None
+    ticket_unconfirmed: bool = False

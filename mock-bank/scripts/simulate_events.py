@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import httpx
 
@@ -15,6 +16,7 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from application.use_cases.fraud_spike import SESSION_CHANGES  # noqa: E402
 from core.config import get_settings  # noqa: E402
 from infrastructure.mail.mailpit_client import MailpitClient  # noqa: E402
 
@@ -38,6 +40,23 @@ class SimulatedAction:
     payload: dict[str, Any]
 
 
+def _spike_otp_action(run_id: str, outcome: str) -> SimulatedAction:
+    return SimulatedAction(
+        scenario="prefactor-spike",
+        transport="http",
+        target="/mambu/api/v2/auth/otp-events",
+        payload={
+            "client_code": "CLI-0002",
+            "channel": "SMS",
+            "purpose": "HIGH_VALUE_TRANSFER",
+            "status": outcome,
+            "device_id": "DEV-SIM-X991",
+            "ip_address": "192.0.2.42",
+            "correlation_id": run_id,
+        },
+    )
+
+
 def build_scenario_actions(scenario: str) -> list[SimulatedAction]:
     """Generate deterministic HTTP/SMTP payloads for the requested scenario."""
     if scenario not in SCENARIO_CHOICES:
@@ -52,39 +71,44 @@ def build_scenario_actions(scenario: str) -> list[SimulatedAction]:
     actions: list[SimulatedAction] = []
     for name in selected:
         if name == "prefactor-spike":
-            actions.append(
-                SimulatedAction(
-                    scenario=name,
-                    transport="http",
-                    target="/mambu/api/v2/deposits/ACC-0001-4471/transactions",
-                    payload={
-                        "tx_type": "CREDIT",
-                        "channel": "INSTAPAY",
-                        "amount": "12500.00",
-                        "counterparty_name": "Meridian Wallet Hub",
-                        "counterparty_account": "998877665544",
-                        "description": "Pre-factor spike PHP 12,500 InstaPay credit on ••••4471",
-                        "actor": "simulator",
-                        "metadata_json": {"scenario": "prefactor-spike", "account_last4": "4471"},
-                    },
-                )
-            )
-            for attempt in range(1, 6):
+            run_id = f"spike-{uuid4()}"
+
+            actions.extend(_spike_otp_action(run_id, "FAILED") for _ in range(5))
+            for change in SESSION_CHANGES:
                 actions.append(
                     SimulatedAction(
                         scenario=name,
                         transport="http",
-                        target="/mambu/api/v2/auth/otp-events",
+                        target="/security/api/v1/events",
                         payload={
-                            "client_code": "CLI-0001",
-                            "channel": "SMS",
-                            "purpose": "HIGH_VALUE_TRANSFER",
-                            "status": "FAILED",
-                            "device_id": f"DEV-SIM-X991-{attempt}",
-                            "ip_address": "185.220.101.42",
+                            "event_type": change["event_type"],
+                            "title": change["label"],
+                            "source": "fraud-spike-simulator",
+                            "target_ref": "ACC-0002-3157",
+                            "correlation_id": run_id,
+                            "metadata": {"before": change["before"], "after": change["after"]},
                         },
                     )
                 )
+            actions.append(_spike_otp_action(run_id, "VERIFIED"))
+            actions.append(
+                SimulatedAction(
+                    scenario=name,
+                    transport="http",
+                    target="/mambu/api/v2/deposits/ACC-0002-3157/transactions",
+                    payload={
+                        "tx_type": "DEBIT",
+                        "correlation_id": run_id,
+                        "channel": "INSTAPAY",
+                        "amount": "12500.00",
+                        "counterparty_name": "Meridian Wallet Hub",
+                        "counterparty_account": "998877665544",
+                        "description": "Demo outgoing InstaPay transfer on ••••3157",
+                        "actor": "simulator",
+                        "metadata_json": {"scenario": "prefactor-spike", "account_last4": "3157"},
+                    },
+                )
+            )
 
         elif name == "bsf-notice":
             actions.append(

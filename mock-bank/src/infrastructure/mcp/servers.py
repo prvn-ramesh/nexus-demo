@@ -496,6 +496,7 @@ def _build_enterprise_tools(
             priority=str(args.get("priority", "Medium")),
             assignee=args.get("assignee"),
             labels=list(args.get("labels") or []),
+            **({"dedupe_key": args["dedupe_key"]} if args.get("dedupe_key") else {}),
         )
         return issue.model_dump(mode="json")
 
@@ -579,6 +580,7 @@ def _build_enterprise_tools(
                     "description": {"type": "string"},
                     "issue_type": {"type": "string"},
                     "priority": {"type": "string"},
+                    "dedupe_key": {"type": "string", "maxLength": 64},
                     "assignee": {"type": "string"},
                     "labels": {"type": "array", "items": {"type": "string"}},
                 },

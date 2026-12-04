@@ -615,8 +615,8 @@
     .spike-balance span,.receipt-balances span { font-size:13px; color:var(--muted); }
     .spike-balance strong { font:500 30px/1.3 Georgia,serif; color:var(--navy); }
     #btn-simulate-spike { margin:12px 0 0; }
-    #balance-receipt { margin-top:16px; padding:14px; border:1px solid #c7dece; border-radius:8px; background:#edf6ee; }
-    #balance-receipt > strong { display:block; font-size:14px; color:#245638; }
+    #balance-receipt { margin-top:16px; padding:14px; border:1px solid #c7dece; border-radius:8px; background:#fff7ef; }
+    #balance-receipt > strong { display:block; font-size:14px; color:#864516; }
     .receipt-balances { display:flex; gap:24px; flex-wrap:wrap; margin:8px 0; }
     .receipt-balances b { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
     #receipt-reference { color:var(--muted); } #run-trace { margin:0; }
@@ -732,13 +732,13 @@
                   <p id="spike-account"></p></div>
               </div>
               <div class="spike-balance"><span>Current balance</span><strong id="spike-balance" class="tabular">—</strong></div>
-              <p id="spike-description">Post a ₱12,500 InstaPay credit followed by five failed OTP attempts.</p>
+              <p id="spike-description">Five failed OTPs and a session change precede a successful OTP. The bank then debits ₱12,500 and sends the transfer to Frank for investigation.</p>
               <button id="btn-simulate-spike" class="btn btn-primary" type="button" disabled>Simulate fraud spike</button>
               <div id="balance-receipt" role="status" hidden>
-                <strong>Credit posted <span id="receipt-credit"></span></strong>
+                <strong>Debit posted <span id="receipt-debit"></span></strong>
                 <div class="receipt-balances">
-                  <div><span>Before credit</span><b id="receipt-before"></b></div>
-                  <div><span>After credit</span><b id="receipt-after"></b></div>
+                  <div><span>Before debit</span><b id="receipt-before"></b></div>
+                  <div><span>After debit</span><b id="receipt-after"></b></div>
                 </div>
                 <small id="receipt-reference" class="mono"></small>
               </div>
@@ -1357,7 +1357,7 @@
           renderSpikeAccount();
           renderBaselineAndTransactions();
         } else if (!accounts.some(a => a.account_number === state.selectedAccount)) {
-          const preferred = state.accounts.find((a) => a.account_number === "ACC-0001-4471") || state.accounts[0];
+          const preferred = state.accounts.find(a => !debitUnavailable(a)) || state.accounts[0];
           await selectAccount(preferred.account_number);
         } else if (state.selectedAccount && state.accounts.some((a) => a.account_number === state.selectedAccount)) {
           await selectAccount(state.selectedAccount);
@@ -1418,15 +1418,21 @@
         return formatCents(ledgerCents(value), currency);
       }
 
+      function debitUnavailable(account) {
+        if (!account || account.currency !== "PHP") return "Select a peso account for this simulation.";
+        if (["FROZEN", "AFASA_HOLD_30D"].includes(account.status)) return "Debits are blocked on this account.";
+        if (ledgerCents(account.balance) < 1250000n) return "This simulation requires a balance of at least ₱12,500.";
+        return "";
+      }
+
       function renderSpikeAccount() {
         const account = state.accounts.find(a => a.account_number === state.selectedAccount);
         $("spike-customer").textContent = account?.client_name || account?.account_number || "Select a customer";
         $("spike-account").textContent = account?.account_number || "";
         $("spike-balance").textContent = account ? accountMoney(account.balance, account.currency) : "—";
-        $("spike-description").textContent = account && account.currency !== "PHP"
-          ? "Select a peso account for this InstaPay simulation."
-          : "Post a ₱12,500 InstaPay credit followed by five failed OTP attempts.";
-        $("btn-simulate-spike").disabled = state.spikeRunning || account?.currency !== "PHP";
+        const unavailable = debitUnavailable(account);
+        $("spike-description").textContent = unavailable || "Five failed OTPs and a session change precede a successful OTP. The bank then debits ₱12,500 and sends the transfer to Frank for investigation.";
+        $("btn-simulate-spike").disabled = state.spikeRunning || Boolean(unavailable);
 
         const receipt = state.spikeReceipt;
         const show = receipt && receipt.account === state.selectedAccount;
@@ -1434,9 +1440,9 @@
         if (!show) return;
         const tx = receipt.tx;
         const afterCents = ledgerCents(tx.balance_after);
-        const creditCents = ledgerCents(tx.amount);
-        $("receipt-credit").textContent = "+" + formatCents(creditCents);
-        $("receipt-before").textContent = formatCents(afterCents - creditCents);
+        const debitCents = ledgerCents(tx.amount);
+        $("receipt-debit").textContent = "−" + formatCents(debitCents);
+        $("receipt-before").textContent = formatCents(afterCents + debitCents);
         $("receipt-after").textContent = formatCents(afterCents);
         $("receipt-reference").textContent = tx.tx_ref + " · " + fmtTime(tx.occurred_at);
       }
@@ -2036,7 +2042,7 @@
       async function simulateFraudSpike() {
         const btn = $("btn-simulate-spike");
         const account = state.accounts.find(a => a.account_number === state.selectedAccount);
-        if (state.spikeRunning || account?.currency !== "PHP") return;
+        if (state.spikeRunning || debitUnavailable(account)) return;
         const runId = "spike-" + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join("-");
         let gateway;
         try {
@@ -2057,7 +2063,8 @@
         $("trace-link").href = base + "/ui?run=" + encodeURIComponent(runId);
         $("run-trace").hidden = false;
         let confirmed = 0;
-        let step = "Load account baseline";
+        let totalPublications = 0;
+        let step = "Load simulation inputs";
         const status = $("trace-status");
         status.textContent = "Loading the account baseline…";
         function publication(label) {
@@ -2072,18 +2079,57 @@
         }
         try {
           const accountPath = "/mambu/api/v2/deposits/" + encodeURIComponent(account.account_number);
-          const baseline = await apiJson(accountPath + "/baseline");
+          const [baseline, changes] = await Promise.all([
+            apiJson(accountPath + "/baseline"),
+            apiJson("/ui/scenarios/fraud-spike/signals"),
+          ]);
+          totalPublications = 1 + changes.length + 6;
           if (!baseline.client_code) throw new Error("The account has no linked client for OTP events.");
-          step = "Post InstaPay credit";
+          async function recordOtp(outcome, label) {
+            step = label;
+            status.textContent = step + "…";
+            const otp = await apiJson("/mambu/api/v2/auth/otp-events", {
+              method: "POST",
+              body: JSON.stringify({
+                client_code: baseline.client_code, channel: "SMS", purpose: "HIGH_VALUE_TRANSFER",
+                status: outcome, device_id: "DEV-SIM-X991",
+                ip_address: "192.0.2.42", correlation_id: runId,
+              }),
+            }, publication(label));
+            if (otp.status !== outcome) throw new Error("Unexpected OTP result from the bank.");
+            return otp;
+          }
+          for (let attempt = 1; attempt <= 5; attempt++) {
+            await recordOtp("FAILED", `Failed OTP · ${attempt} of 5`);
+          }
+          const sessionFeatures = {};
+          for (const change of changes) {
+            step = "Record " + change.label;
+            status.textContent = step + "…";
+            const receipt = await apiJson("/security/api/v1/events", {
+              method: "POST",
+              body: JSON.stringify({
+                event_type: change.event_type, title: change.label, source: "fraud-spike-simulator",
+                target_ref: account.account_number, correlation_id: runId,
+                metadata: { before: change.before, after: change.after },
+              }),
+            });
+            confirmed++;
+            sessionFeatures[change.feature] = true;
+            const bus = receipt.backend === "redis_streams" ? "Redis XADD" : "In-memory bus";
+            traceRow(change.label, `${change.before} → ${change.after}\n${bus} · ${receipt.stream} · ${receipt.message_id}`);
+          }
+          const verifiedOtp = await recordOtp("VERIFIED", "OTP verified · attempt 6");
+          step = "Post InstaPay debit";
           const tx = await apiJson(accountPath + "/transactions", {
             method: "POST",
             body: JSON.stringify({
-              tx_type: "CREDIT", channel: "INSTAPAY", amount: "12500.00",
+              tx_type: "DEBIT", channel: "INSTAPAY", amount: "12500.00",
               counterparty_name: "Meridian Wallet Hub", counterparty_account: "998877665544",
-              description: "Fraud simulation · InstaPay credit", actor: "ui-simulator",
-              correlation_id: runId, metadata_json: { scenario: "prefactor-spike" },
+              description: "Fraud simulation · Outgoing InstaPay transfer", actor: "ui-simulator",
+              correlation_id: runId, metadata_json: { scenario: "prefactor-spike", verified_otp_id: verifiedOtp.id },
             }),
-          }, publication("InstaPay credit posted"));
+          }, publication("InstaPay debit posted"));
           state.spikeReceipt = { account: account.account_number, tx };
           listVersion++;
           const postedAccount = state.accounts.find(a => a.account_number === account.account_number);
@@ -2100,18 +2146,6 @@
           renderPortfolioBalance();
           renderAccountsTable();
           renderSpikeAccount();
-          for (let attempt = 1; attempt <= 5; attempt++) {
-            step = `Record failed OTP ${attempt} of 5`;
-            status.textContent = step + "…";
-            await apiJson("/mambu/api/v2/auth/otp-events", {
-              method: "POST",
-              body: JSON.stringify({
-                client_code: baseline.client_code, channel: "SMS", purpose: "HIGH_VALUE_TRANSFER",
-                status: "FAILED", device_id: `DEV-SIM-X991-${attempt}`,
-                ip_address: "192.0.2.42", correlation_id: runId,
-              }),
-            }, publication(`Failed OTP · ${attempt} of 5`));
-          }
           step = "Call Nexus fraud API";
           status.textContent = "Waiting for Nexus to return a scoring decision…";
           traceRow("Scoring requested", "HTTP POST · /v1/triggers/fraud?dispatch_agent=true");
@@ -2122,23 +2156,25 @@
             },
             body: JSON.stringify({
               event_id: runId, account_number: baseline.account_number, amount: Number(tx.amount),
-              timestamp: tx.occurred_at, is_outbound: false, avg_bal_90d: Number(baseline.avg_daily_balance_90d),
-              new_device: true, otp_fail_10m: 5,
+              timestamp: tx.occurred_at, balance_after: Number(tx.balance_after), is_outbound: true, avg_bal_90d: Number(baseline.avg_daily_balance_90d),
+              ...sessionFeatures, otp_fail_10m: 5, verified_debit_ref: tx.tx_ref,
             }),
           });
           traceRow("Fraud decision", `${decision.decision} · ${decision.score}/100 · ${decision.reason_codes.join(", ")}`);
           if (decision.suppressed_by_cooldown) traceRow("Frank skipped", "Repeat signal within the account cooldown");
           else if (decision.agent_summary != null) traceRow("Frank response", decision.agent_summary);
           else traceRow("No agent dispatch", "The decision did not require an investigation");
-          status.textContent = "Simulation finished.";
+          if (decision.ticket_key) traceRow("Frank opened a fraud ticket", decision.ticket_key);
+          if (decision.ticket_unconfirmed) traceRow("Ticket unconfirmed", "Check the operations desk for this transfer.");
+          status.textContent = decision.ticket_unconfirmed ? "Investigation returned. Ticket creation was not confirmed." : "Simulation finished.";
         } catch (err) {
           traceRow("Request failed", step + " · " + err.message);
-          status.textContent = `Simulation stopped. Bank responses confirmed: ${confirmed} of 6.`;
+          status.textContent = totalPublications ? `Simulation stopped. Bank responses confirmed: ${confirmed} of ${totalPublications}.` : "Simulation inputs unavailable.";
         } finally {
           state.spikeRunning = false;
           renderSpikeAccount();
           btn.textContent = "Simulate fraud spike";
-          await Promise.allSettled([loadAccounts(), loadApprovals(), loadAudit()]);
+          await Promise.allSettled([loadAccounts(), loadApprovals(), loadAudit(), loadOpsData()]);
         }
       }
 

@@ -49,13 +49,13 @@ Pass `--auth-token <token>` (or export `API_AUTH_TOKEN`) when `DEV_AUTH_BYPASS=f
 
 ### Follow a fraud spike across the two consoles
 
-Open the [bank console](http://localhost:8000/ui) and select a peso account under **Customer accounts**. Choose **Simulate fraud spike** to credit that customer. The receipt shows the balance immediately before and after posting. The bank posts a ₱12,500 InstaPay credit and five failed OTP attempts. The execution trace lists the transport, stream name and message ID for each confirmed publication.
+Open the [bank console](http://localhost:8000/ui) and select a peso account that permits debits and has at least ₱12,500. Choose **Simulate fraud spike** to record five failed OTP attempts, the four simulated session changes, and then a verified sixth OTP. Once the bank confirms verification, it posts the ₱12,500 debit and sends its transaction reference to Nexus. For a critical posted debit Frank investigates, then the workflow saves his response in a mock FRAUD ticket. The trace shows the ticket key, and **Operations desk → Jira Issues** shows its description.
 
 Choose **View run in Nexus** to open the [operations monitor](http://localhost:8001/ui) with that run ID selected. Both services must point to the same Redis database for Nexus to read the bank entries. With the bank's in-memory event bus selected, publication receipts are available only on the bank side.
 
 | Stage | How it runs | What the consoles show |
 | --- | --- | --- |
-| Bank publication | Redis `XADD` to `bank.tx.events` and `bank.otp.events` | Six receipts share one correlation ID |
+| Bank publication | Redis `XADD` to `bank.tx.events`, `bank.sec.events`, and `bank.otp.events` | Eleven receipts share one correlation ID |
 | Risk scoring | The browser submits the combined scenario to `POST /v1/triggers/fraud?dispatch_agent=true` | Score, decision and any cooldown suppression |
 | Frank investigation | The HTTP trigger invokes Frank for an unsuppressed critical decision | Run start, tool names and outcome |
 

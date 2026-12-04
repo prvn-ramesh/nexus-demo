@@ -4,6 +4,8 @@ from pathlib import Path
 from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
 
+from application.use_cases.fraud_spike import SESSION_CHANGES
+
 router = APIRouter(tags=["ui"])
 
 _UI_HTML_PATH = Path(__file__).resolve().parents[3] / "ui" / "index.html"
@@ -18,3 +20,8 @@ def _load_ui_html() -> str:
 async def operations_console_ui() -> HTMLResponse:
     """Serve the zero-build UNO Mock Bank Operations Console UI."""
     return HTMLResponse(content=_load_ui_html())
+
+
+@router.get("/ui/scenarios/fraud-spike/signals", include_in_schema=False)
+def fraud_spike_signals() -> tuple[dict[str, str], ...]:
+    return SESSION_CHANGES

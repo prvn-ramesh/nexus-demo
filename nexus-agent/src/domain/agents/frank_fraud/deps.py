@@ -14,4 +14,5 @@ class FrankAgentDeps:
     actor: str = "frank-agent"
     correlation_id: str = ""
     max_tool_calls: int = 8
+    ticket_after_response: bool = False
     message_snapshot: list[Any] = field(default_factory=list)

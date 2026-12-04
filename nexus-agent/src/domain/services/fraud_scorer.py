@@ -99,7 +99,11 @@ class FraudScoringEngine:
     @staticmethod
     def _detect_ato_imsi_phishing(event: FraudEventInput) -> float:
         compromise_signal = event.otp_fail_10m >= 3 or event.sim_swap or event.geo_jump
-        if not (event.new_device and compromise_signal):
+        changed_session = event.wifi_network_changed and event.device_mac_changed
+        corroborated_change = (
+            changed_session and event.sim_swap and (event.geo_jump or event.otp_fail_10m >= 3)
+        )
+        if not ((event.new_device and compromise_signal) or corroborated_change):
             return 0.0
         return 1.0 if event.is_outbound else 0.60
 
@@ -154,8 +158,7 @@ class FraudScoringEngine:
 
         # Noisy-OR: 100 * (1 - prod(1 - w_i * s_i))
         survival_prob = math.prod(
-            1.0 - (DETECTOR_WEIGHTS[name] * sev)
-            for name, sev in raw_severities.items()
+            1.0 - (DETECTOR_WEIGHTS[name] * sev) for name, sev in raw_severities.items()
         )
         aggregate_score = round(100.0 * (1.0 - survival_prob), 2)
 
@@ -170,11 +173,13 @@ class FraudScoringEngine:
             source="algorithmic_engine",
         )
 
-    async def _apply_cooldown(self, decision: FraudDecision) -> FraudDecision:
+    async def _apply_cooldown(self, decision: FraudDecision, debit_ref: str = "") -> FraudDecision:
         if decision.decision == "ALLOW" or self._state_store is None:
             return decision
 
         reason_key = ",".join(sorted(decision.reason_codes)) or decision.decision
+        if debit_ref:
+            reason_key = f"posted-debit:{debit_ref}"
         if await self._state_store.is_in_cooldown(decision.account_number, reason_key):
             return decision.model_copy(update={"suppressed_by_cooldown": True})
 
@@ -188,7 +193,7 @@ class FraudScoringEngine:
     async def evaluate(self, event: FraudEventInput) -> FraudDecision:
         """Score raw telemetry and apply cooldown deduplication."""
         decision = self.score_event(event)
-        return await self._apply_cooldown(decision)
+        return await self._apply_cooldown(decision, event.verified_debit_ref)
 
     async def evaluate_edge_trigger(self, trigger: AnomalyTriggerEvent) -> FraudDecision:
         """Accept a pre-scored bank Edge Trigger event and apply cooldown deduplication."""
@@ -202,4 +207,4 @@ class FraudScoringEngine:
             suppressed_by_cooldown=False,
             source=trigger.source,
         )
-        return await self._apply_cooldown(decision)
+        return await self._apply_cooldown(decision, trigger.verified_debit_ref)

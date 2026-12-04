@@ -42,6 +42,7 @@ class FrankAgent(IFrankAgent):
         actor: str,
         user_prompt: str,
         correlation_id: str,
+        ticket_after_response: bool = False,
     ) -> str:
         deps = FrankAgentDeps(
             mcp_client=self._mcp_client,
@@ -49,6 +50,7 @@ class FrankAgent(IFrankAgent):
             actor=actor,
             correlation_id=correlation_id,
             max_tool_calls=self._limits.max_tool_calls,
+            ticket_after_response=ticket_after_response,
         )
         return await run_governed_agent(
             agent=frank_agent,
@@ -90,6 +92,7 @@ class FrankAgent(IFrankAgent):
             f"- Account Number: {trigger.account_number}\n"
             f"- Score: {trigger.score:.2f} ({trigger.decision})\n"
             f"- Reason Codes: {', '.join(trigger.reason_codes) or 'none'}\n"
+            f"- Session observations: {json.dumps(trigger.session_observations)}\n"
             f"- Detector Scores: {json.dumps(trigger.detector_scores)}\n"
             f"- Source: {trigger.source}\n"
             f"- Timestamp: {trigger.timestamp.isoformat()}\n\n"
@@ -98,10 +101,16 @@ class FrankAgent(IFrankAgent):
             "Jira issue and Teams alert, and queue a HITL FREEZE_ACCOUNT approval request if "
             "temporary asset preservation is warranted."
         )
+        if trigger.verified_debit_ref:
+            prompt += (
+                " The workflow will file your final response in the debit investigation ticket."
+                " Describe the OTP sequence, transfer and recommended action."
+            )
         return await self._run_with_governance(
             actor=actor,
             user_prompt=prompt,
             correlation_id=corr,
+            ticket_after_response=bool(trigger.verified_debit_ref),
         )
 
     async def handle_bsf_notice(

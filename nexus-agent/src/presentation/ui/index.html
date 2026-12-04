@@ -1199,6 +1199,8 @@
                 <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;">
                   <label><input id="f_new_device" type="checkbox" /> new_device</label>
                   <label><input id="f_sim_swap" type="checkbox" /> sim_swap</label>
+                  <label><input id="f_wifi_change" type="checkbox" /> Wi-Fi network changed</label>
+                  <label><input id="f_mac_change" type="checkbox" /> Device Wi-Fi MAC changed</label>
                   <label><input id="f_geo_jump" type="checkbox" /> geo_jump</label>
                   <label><input id="f_profile_upd" type="checkbox" /> profile_updated_24h</label>
                   <label style="font-weight:700;color:var(--teal-dark);"><input id="f_dispatch_agent" type="checkbox" /> dispatch_agent (Invoke Frank on CRITICAL_TRIGGER)</label>
@@ -2105,6 +2107,8 @@
           otp_fail_10m: Number($("f_otp_fail").value || 0),
           sim_swap: $("f_sim_swap").checked,
           geo_jump: $("f_geo_jump").checked,
+          wifi_network_changed: $("f_wifi_change").checked,
+          device_mac_changed: $("f_mac_change").checked,
           accounts_per_device_24h: Number($("f_accounts_dev").value || 1),
           days_since_last_tx: Number($("f_dormant_days").value || 0),
           profile_updated_24h: $("f_profile_upd").checked,
@@ -2139,6 +2143,8 @@
         $("f_new_device").checked = !!p.new_device;
         $("f_sim_swap").checked = !!p.sim_swap;
         $("f_geo_jump").checked = !!p.geo_jump;
+        $("f_wifi_change").checked = !!p.wifi_network_changed;
+        $("f_mac_change").checked = !!p.device_mac_changed;
         $("f_profile_upd").checked = !!p.profile_updated_24h;
         activeExtraPayload = {
           known_payroll_counterparties: p.known_payroll_counterparties || [],

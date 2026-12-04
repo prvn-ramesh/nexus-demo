@@ -791,7 +791,7 @@ async def test_security_events_endpoint_and_tool_broker_audit_stream() -> None:
 @pytest.mark.parametrize(
     ("scenario", "expected_min_actions", "expected_fragment"),
     [
-        ("prefactor-spike", 6, "/mambu/api/v2/auth/otp-events"),
+        ("prefactor-spike", 11, "/mambu/api/v2/auth/otp-events"),
         ("bsf-notice", 1, "fraud-bsf@unobank-demo.ph"),
         ("loan-submission", 1, "loan-desk@unobank-demo.ph"),
         ("sec-anomaly", 3, "/security/api/v1/events"),
@@ -822,3 +822,15 @@ def test_simulate_events_cli_dry_run_all_scenarios(
     parsed = json.loads(captured)
     assert len(parsed) >= expected_min_actions
     assert expected_fragment in captured
+    if scenario == "prefactor-spike":
+        payloads = [action["payload"] for action in parsed]
+        assert [p["status"] for p in payloads[:5]] == ["FAILED"] * 5
+        assert payloads[-2]["status"] == "VERIFIED"
+        assert payloads[-1]["tx_type"] == "DEBIT"
+        assert len({payload["correlation_id"] for payload in payloads}) == 1
+        assert {p["event_type"] for p in payloads if "event_type" in p} == {
+            "LOCATION_CHANGED",
+            "WIFI_NETWORK_CHANGED",
+            "DEVICE_MAC_CHANGED",
+            "SIM_CHANGED",
+        }

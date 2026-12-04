@@ -113,6 +113,7 @@ class FrankStreamProcessor:
             detector_scores=decision.detector_scores,
             source=stream,
             timestamp=event.timestamp,
+            session_observations=event.session_observations(),
         )
         summary = await self._frank_agent.investigate_trigger(
             trigger,

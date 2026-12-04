@@ -234,6 +234,7 @@ class IEnterpriseToolsPort(Protocol):
         priority: str = "Medium",
         assignee: str | None = None,
         labels: list[str] | None = None,
+        dedupe_key: str | None = None,
     ) -> JiraIssue: ...
 
     async def list_teams_messages(

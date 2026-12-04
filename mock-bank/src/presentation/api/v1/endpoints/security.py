@@ -29,6 +29,7 @@ class SecurityEventIngestResponse(BaseModel):
     status: str = "accepted"
     stream: str
     message_id: str
+    backend: str
     event_id: str
     event_type: str
     correlation_id: str
@@ -97,6 +98,7 @@ async def ingest_security_event(
         status="accepted",
         stream="bank.sec.events",
         message_id=message_id,
+        backend=event_bus.backend,
         event_id=event.event_id,
         event_type=event.event_type,
         correlation_id=corr_id,
