@@ -789,6 +789,74 @@
       .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    :root { --navy:#1c293a; --navy-2:#374457; --slate-bg:#f3f5f8; --border:#dce1e7; --teal:#354cb3; --teal-dark:#253989; --teal-soft:#ebeffc; --radius:12px; --shadow:none; --sans:"Inter","Segoe UI",sans-serif; }
+    body { font-size:16px; } button,input,select,textarea { font-family:inherit; }
+    :focus-visible { outline:3px solid #7c97f3; outline-offset:3px; }
+    .topbar { background:#151d2c; min-height:63px; padding:10px 24px; }
+    .nexus-symbol { position:relative; width:29px; height:29px; background:repeating-linear-gradient(127deg,transparent 0 4px,#bbd1ff 4px 8px); clip-path:polygon(0 25%,75% 0,100% 75%,25% 100%); }
+    .brand-title { letter-spacing:.11em; font-size:18px; } .brand-context { font-weight:450; font-size:14px; letter-spacing:0; color:#dce4f1; }
+    .brand-divider { color:#6d7d92; font-weight:400; margin:0 5px; }
+    .brand-sub { font-size:12px; }
+    .header-tools,.session-settings summary { display:flex; align-items:center; gap:12px; }
+    .topbar .btn-primary { background:#d8e4ff; border-color:#d8e4ff; color:#182b55; }
+    .topbar .btn-primary:hover:not(:disabled) { background:#f0f4ff; }
+    .session-settings { position:relative; }
+    .session-settings summary { cursor:pointer; color:#e9eef9; font-size:14px; list-style:none; }
+    .session-settings summary::after { content:"⌄"; }
+    .header-controls { margin-top:12px; position:absolute; z-index:40; right:0; padding:16px; width:min(370px,90vw); background:#202c40; border:1px solid #455269; border-radius:10px; box-shadow:0 14px 30px #19223533; }
+    .ctrl-group { flex:1 1 100%; min-width:0; } .ctrl-group input,.ctrl-group select { min-width:0; flex:1; width:80px; }
+    .workspace { grid-template-columns:205px minmax(0,1fr); }
+    .sidebar { background:#fbfcfd; padding:25px 12px; }
+    .sidebar-section-title,.micro { text-transform:uppercase; font-size:12px; letter-spacing:.09em; font-weight:650; }
+    .nav-btn { font-size:14px; min-height:42px; } .nav-btn.active { color:#24397c; background:#e7ecfc; border-color:transparent; }
+    .nav-tag { display:none; } .aside-link { color:var(--teal); font-size:14px; padding:12px; border-top:1px solid var(--border); text-decoration:none; }
+    .health-card { margin-top:auto; }
+    .main-content { padding:clamp(16px,2.5vw,38px); }
+    .monitor-cover { position:relative; isolation:isolate; overflow:hidden; background:#1e2c41; color:white; border-radius:14px; padding:clamp(20px,2.5vw,40px); display:flex; gap:20px; align-items:center; justify-content:space-between; }
+    .monitor-cover::before { content:""; position:absolute; z-index:-1; inset:0 0 0 54%; background-image:radial-gradient(#829fc255 1px,transparent 1px); background-size:9px 9px; mask-image:linear-gradient(90deg,transparent,black 35%); }
+    .monitor-cover h1 { margin:6px 0 7px; font-size:clamp(32px,3.2vw,54px); line-height:1.05; font-weight:550; letter-spacing:-.05em; }
+    .monitor-cover .micro { color:#c1d3fd; } .monitor-cover p { color:#dae3f4; font-size:14px; margin:0; }
+    .active-readout { display:grid; min-width:150px; padding:0 16px; border-left:1px solid #738096; }
+    .active-readout strong { font:500 40px/1.1 var(--mono); color:#cbe3ff; } .active-readout span { font-size:13px; color:#d9e5ff; }
+    .section-title,.feed-tools { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+    .section-title { justify-content:space-between; margin:23px 0 11px; }
+    .section-title h2,.card-title { margin:0; font-size:19px; letter-spacing:-.025em; }
+    .section-title span,.feed-tools label,.muted { font-size:13px; color:var(--muted); }
+    .roster { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .roster-item { text-align:left; font:inherit; padding:16px; background:white; border:1px solid var(--border); display:flex; flex-direction:column; align-items:start; gap:4px; border-radius:10px; color:var(--navy); }
+    .roster-item:hover { border-color:#9bacd2; background:white; }
+    .roster-item strong { font-size:18px; } .roster-item > span:not(.agent-mark) { font-size:13px; color:#4f5c70; }
+    .agent-mark { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; font:bold 16px var(--mono); margin-bottom:6px; }
+    .frank { background:#ffe2d5; color:#833f29; } .louis { background:#d8e8fc; color:#2c5182; } .sarah { background:#d4eee6; color:#245e52; } .charlie { background:#e7ddfa; color:#584285; }
+    .work-state { padding-top:7px; margin-top:auto; font:12px var(--mono); color:var(--muted); }
+    .work-state.running { color:#0e6b53; font-weight:700; }
+    .monitor-feed { margin-top:22px; padding:0; overflow:hidden; }
+    .monitor-feed .card-header { margin:0; padding:18px 20px; }
+    .feed-tools { background:#f9fafc; border-block:1px solid var(--border); padding:10px 20px; }
+    .feed-tools input { max-width:100%; width:218px; padding:7px 10px; background:#fff; border:1px solid var(--border); border-radius:6px; }
+    #monitor-updated { margin-left:auto; } #monitor-warning { margin:0; padding:10px 20px; background:#fff5d8; color:#714c14; font-size:14px; }
+    .feed-table { overflow:auto; max-height:460px; }
+    .feed-table table { font-size:14px; } .feed-table th { position:sticky; top:0; background:#f6f8fa; }
+    .feed-table td,.feed-table th { padding:10px 14px; } .feed-empty { text-align:center; color:var(--muted); height:74px; }
+    .feed-table .mono,.source,.entry-id { font-size:12px; }
+    .source { display:inline-block; border-radius:4px; padding:3px 6px; white-space:nowrap; font-family:var(--mono); }
+    .bus { color:#276252; background:#e7f2ed; } .runtime { color:#3d5086; background:#ebeff9; }
+    .entry-id { display:block; font-family:var(--mono); color:var(--muted); } .run-id { overflow-wrap:anywhere; }
+    .main-content,.card,.nexus-grid > *, .fraud-layout > * { min-width:0; }
+    @media(max-width:1100px) { .workspace { grid-template-columns:180px minmax(0,1fr); } .roster { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:800px) { .workspace { grid-template-columns:minmax(0,1fr); } .sidebar { padding:8px 14px; } .sidebar .sidebar-section-title,.sidebar .health-card,.aside-link { display:none; } .nav-list { flex-direction:row; overflow:auto; } .nav-btn { white-space:nowrap; width:auto; flex:none; min-height:34px; } .monitor-cover { flex-wrap:wrap; } .topbar { position:relative; padding:10px 14px; } .header-tools { margin-left:auto; } .main-content { padding:14px; } .active-readout { min-width:100px; } }
+    @media(max-width:520px) { .topbar { gap:8px; } .brand-context,.brand-divider { display:none; } .active-readout { display:flex; align-items:center; gap:10px; border:0; padding:0; } .active-readout strong { font-size:22px; } .roster-item { padding:12px; } .agent-grid,.form-grid,.composer-actions { grid-template-columns:minmax(0,1fr); } .composer-actions { flex-wrap:wrap; } #monitor-updated { margin-left:0; } }
+
+    .learning-fields,.draft-fields { display:grid; gap:8px; grid-template-columns:100px minmax(0,1fr) 95px; }
+    .draft-fields { grid-template-columns:130px minmax(0,1fr) 120px 80px; margin-bottom:12px; }
+    #sopContent { grid-column:span 3; } .sop-filters { display:flex; flex-wrap:wrap; gap:6px; }
+    .learning-fields > *, .draft-fields > * { min-width:0; }
+    @media(max-width:680px) {
+      .draft-fields,.learning-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #sopContent { grid-column:1 / -1; }
+      .gov-grid,.two-col { grid-template-columns:minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
@@ -796,21 +864,24 @@
     <!-- Persistent Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">NEXUS</div>
+        <div class="nexus-symbol" aria-hidden="true"></div>
         <div>
-          <div class="brand-title">UNO Digital Bank — CXO &amp; Multi-Agent Control Console</div>
-          <div class="brand-sub">Clean Hexagonal Agent Runtime · RBAC · Maker-Checker · Pre-Factor Noisy-OR</div>
+          <div class="brand-title">NEXUS <span class="brand-divider">/</span> <span class="brand-context">Agent operations</span></div>
+          <div class="brand-sub">UNO Digital Bank</div>
         </div>
       </div>
 
-      <div class="header-controls">
+      <div class="header-tools">
+        <button id="newThreadBtn" type="button" class="btn btn-primary">New conversation</button>
+        <details class="session-settings"><summary>Session settings</summary>
+        <div class="header-controls">
         <div class="ctrl-group">
-          <label for="actorInput">X-Dev-User</label>
+          <label for="actorInput">Operator</label>
           <input id="actorInput" type="text" value="cfo@unobank.ph" aria-label="Actor User ID" />
         </div>
 
         <div class="ctrl-group">
-          <label for="roleSelect">X-Dev-Role</label>
+          <label for="roleSelect">Role</label>
           <select id="roleSelect" aria-label="Caller Role">
             <option value="CXO" selected>CXO</option>
             <option value="ADMIN">ADMIN</option>
@@ -831,11 +902,11 @@
         <div class="ctrl-group">
           <label for="bankUrlInput">Mock Bank</label>
           <input id="bankUrlInput" type="text" value="http://localhost:8000" aria-label="Mock Bank Base URL" />
-          <a id="bankUiLink" class="btn btn-navy btn-sm" href="http://localhost:8000/ui" target="_blank" rel="noopener noreferrer">Bank UI ↗</a>
+          <a id="bankUiLink" class="btn btn-navy btn-sm" href="http://localhost:8000/ui" target="_blank" rel="noopener noreferrer">Open bank</a>
         </div>
 
         <button id="toggleJwtBtn" type="button" class="btn btn-navy">Bearer JWT</button>
-        <button id="newThreadBtn" type="button" class="btn btn-primary">+ New Thread</button>
+        </div></details>
       </div>
     </header>
 
@@ -850,10 +921,11 @@
       <!-- Sidebar -->
       <aside class="sidebar">
         <div>
-          <div class="sidebar-section-title">Console Views</div>
+          <div class="sidebar-section-title">Workspace</div>
           <div class="nav-list" id="navTabs">
-            <button type="button" class="nav-btn active" data-tab="tab-nexus">
-              <span>Ask Nexus (SSE)</span>
+            <button type="button" class="nav-btn active" data-tab="tab-monitor">Operations monitor</button>
+            <button type="button" class="nav-btn" data-tab="tab-nexus">
+              <span>Ask Nexus</span>
               <span class="nav-tag">CXO</span>
             </button>
             <button type="button" class="nav-btn" data-tab="tab-agents">
@@ -871,32 +943,7 @@
           </div>
         </div>
 
-        <div>
-          <div class="sidebar-section-title">Digital Employees</div>
-          <div class="directory" id="digitalEmployees">
-            <div class="dir-item" data-jump-agent="frank">
-              <div class="dir-name"><span>Frank</span><span class="badge badge-err">Fraud</span></div>
-              <div class="dir-role">AFASA 4h Holds · Pre-Factor Triage</div>
-            </div>
-            <div class="dir-item" data-jump-agent="louis">
-              <div class="dir-name"><span>Louis</span><span class="badge badge-teal">Credit</span></div>
-              <div class="dir-role">Underwriting · KYC &amp; Income</div>
-            </div>
-            <div class="dir-item" data-jump-agent="sarah">
-              <div class="dir-name"><span>Sarah</span><span class="badge badge-warn">SecOps</span></div>
-              <div class="dir-role">SBOM Reachable CVEs · PATs</div>
-            </div>
-            <div class="dir-item" data-jump-agent="charlie">
-              <div class="dir-name"><span>Charlie</span><span class="badge badge-indigo">BSP</span></div>
-              <div class="dir-role">Circulars · Regulatory Filings</div>
-            </div>
-            <div class="dir-item" data-jump-tab="tab-nexus">
-              <div class="dir-name"><span>Una &amp; Data Prism</span><span class="badge badge-navy">Peers</span></div>
-              <div class="dir-role">CX Sentiment &amp; BI Analytics Bridges</div>
-            </div>
-          </div>
-        </div>
-
+        <a id="sidebarBank" class="aside-link" target="_blank" rel="noopener noreferrer">Open bank workspace</a>
         <div class="health-card">
           <div class="health-row" style="margin-bottom:6px;">
             <span style="font-size:12px;font-weight:700;color:var(--navy);">
@@ -910,13 +957,38 @@
 
       <!-- Main Panel -->
       <main class="main-content">
+        <section id="tab-monitor" class="tab-panel active">
+          <div class="monitor-cover">
+            <div><div class="micro">Nexus runtime</div><h1>Operations monitor</h1>
+              <p>Specialist workloads and bank events from the current environment.</p></div>
+            <div class="active-readout"><strong id="active-runs">—</strong><span>active specialist runs</span></div>
+          </div>
+          <div class="section-title"><h2>Specialist desk</h2><span>Open a specialist to send a request</span></div>
+          <div class="roster" id="digitalEmployees"><button class="roster-item dir-item" type="button" data-jump-agent="frank"><span class="agent-mark frank">F</span>
+              <strong>Frank</strong><span>Fraud investigations</span><small class="work-state" id="work-Frank">Awaiting data</small></button><button class="roster-item dir-item" type="button" data-jump-agent="louis"><span class="agent-mark louis">L</span>
+              <strong>Louis</strong><span>Credit underwriting</span><small class="work-state" id="work-Louis">Awaiting data</small></button><button class="roster-item dir-item" type="button" data-jump-agent="sarah"><span class="agent-mark sarah">S</span>
+              <strong>Sarah</strong><span>Security operations</span><small class="work-state" id="work-Sarah">Awaiting data</small></button><button class="roster-item dir-item" type="button" data-jump-agent="charlie"><span class="agent-mark charlie">C</span>
+              <strong>Charlie</strong><span>Regulatory compliance</span><small class="work-state" id="work-Charlie">Awaiting data</small></button>
+          </div>
+          <section class="card monitor-feed">
+            <div class="card-header"><div><h2 class="card-title">Activity timeline</h2>
+              <div class="muted">Recent Redis publications and agent activity on this API instance</div></div>
+              <button id="refreshMonitor" class="btn" type="button">Refresh</button></div>
+            <div class="feed-tools"><label for="runFilter">Run ID</label>
+              <input id="runFilter" type="search" placeholder="Filter recent activity" autocomplete="off">
+              <span id="monitor-updated" class="muted" role="status">Connecting…</span></div>
+            <p id="monitor-warning" role="status" hidden></p>
+            <div class="feed-table"><table><thead><tr><th>Time</th><th>Source</th><th>Event</th><th>Run / correlation ID</th></tr></thead>
+              <tbody id="monitor-events"><tr><td colspan="4">Loading activity…</td></tr></tbody></table></div>
+          </section>
+        </section>
         <!-- TAB 1: ASK NEXUS -->
-        <section id="tab-nexus" class="tab-panel active">
+        <section id="tab-nexus" class="tab-panel">
           <div class="nexus-grid">
             <div class="card chat-panel">
               <div class="card-header" style="margin-bottom:4px;">
                 <div>
-                  <h2 class="card-title">Ask Nexus — Live Executive SSE Orchestrator</h2>
+                  <h2 class="card-title">Executive conversation</h2>
                   <div class="muted">
                     Thread: <span id="activeThreadLabel" class="mono">New Session</span>
                   </div>
@@ -940,7 +1012,7 @@
 
               <div id="chatMessages" class="chat-messages">
                 <div class="muted" id="chatEmptyHint">
-                  Select a prompt chip or type an executive directive below to stream live routing, specialist joins, evidence cards, and HITL escalations.
+                  Ask a question to see which specialists Nexus brings into the conversation.
                 </div>
               </div>
 
@@ -958,16 +1030,16 @@
                   <div style="display:flex;align-items:center;gap:8px;">
                     <input id="nexusCorrId" type="text" placeholder="Correlation ID (optional)" style="width:210px;" />
                   </div>
-                  <button id="nexusSendBtn" type="submit" class="btn btn-primary">Stream Executive Answer</button>
+                  <button id="nexusSendBtn" type="submit" class="btn btn-primary">Send request</button>
                 </div>
               </form>
             </div>
 
-            <!-- Right Drawer: Live SSE Event Stream Log -->
+            <!-- Right Drawer: Orchestration events -->
             <div class="card">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Live SSE Event Stream Log</h3>
+                  <h3 class="card-title">Orchestration events</h3>
                   <div class="muted"><span id="sseCount">0</span> events received</div>
                 </div>
                 <button id="clearSseBtn" type="button" class="btn btn-sm">Clear</button>
@@ -984,7 +1056,7 @@
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Specialist Agents — Direct Invocation &amp; RBAC Boundary</h2>
+                <h2 class="card-title">Specialist agents</h2>
                 <div class="muted">Calls <code>POST /v1/agents/{frank|louis|sarah|charlie}/respond</code> using header identity.</div>
               </div>
               <span id="agentCurrentRoleBadge" class="badge badge-navy">Role: CXO</span>
@@ -1168,7 +1240,7 @@
                   <h2 class="card-title">SOP Maker-Checker Lifecycle</h2>
                   <div class="muted">Requires passing fixtures before submission; Reviewer must differ from Author (<code>reviewer_id != author_id</code>).</div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;">
+                <div class="sop-filters">
                   <input id="sopFilterAgent" type="text" placeholder="Filter agent (e.g. frank)" style="width:150px;" />
                   <select id="sopFilterStatus" class="field" style="width:150px;">
                     <option value="">All Statuses</option>
@@ -1182,7 +1254,7 @@
                 </div>
               </div>
 
-              <form id="sopDraftForm" style="display:grid;grid-template-columns:130px 1fr 120px 80px;gap:8px;margin-bottom:12px;">
+              <form id="sopDraftForm" class="draft-fields">
                 <input id="sopCode" type="text" placeholder="SOP code (SOP-FR-01)" required />
                 <input id="sopTitle" type="text" placeholder="SOP title" required />
                 <select id="sopAgent" class="field">
@@ -1193,7 +1265,7 @@
                   <option value="nexus">nexus</option>
                 </select>
                 <input id="sopVersion" type="number" min="1" value="1" />
-                <textarea id="sopContent" rows="2" placeholder="SOP markdown policy content..." style="grid-column:1 / span 3;" required></textarea>
+                <textarea id="sopContent" rows="2" placeholder="SOP markdown policy content..."  required></textarea>
                 <button type="submit" class="btn btn-primary">Create Draft</button>
               </form>
 
@@ -1222,13 +1294,13 @@
                 <div class="card-header">
                   <div>
                     <h3 class="card-title">Personal Learnings (Private to Actor)</h3>
-                    <div class="muted">Strictly isolated per <code>X-Dev-User</code>.</div>
+                    <div class="muted">Strictly isolated per <code>Operator</code>.</div>
                   </div>
                   <button id="refreshPersonalBtn" type="button" class="btn btn-sm">Refresh</button>
                 </div>
 
                 <form id="personalLearningForm" style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
-                  <div style="display:grid;grid-template-columns:110px 1fr 110px;gap:7px;">
+                  <div class="learning-fields">
                     <select id="plAgent" class="field">
                       <option value="frank">frank</option>
                       <option value="louis">louis</option>
@@ -1260,7 +1332,7 @@
                 </div>
 
                 <form id="globalLearningForm" style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
-                  <div style="display:grid;grid-template-columns:110px 1fr 110px;gap:7px;">
+                  <div class="learning-fields">
                     <select id="glAgent" class="field">
                       <option value="frank">frank</option>
                       <option value="louis">louis</option>
@@ -1288,7 +1360,7 @@
   <script>
     (() => {
       const state = {
-        activeTab: "tab-nexus",
+        activeTab: "tab-monitor",
         threadId: null,
         selectedAgent: "frank",
         sseCount: 0,
@@ -1556,7 +1628,12 @@
 
       function syncBankLink() {
         const uiHref = getBankBaseUrl() + "/ui";
-        $("bankUiLink").href = uiHref;
+        let target;
+        try { target = new URL(uiHref); } catch { target = null; }
+        for (const id of ["bankUiLink", "sidebarBank"]) {
+          if (target && ["https:", "http:"].includes(target.protocol)) $(id).href = target.href;
+          else $(id).removeAttribute("href");
+        }
       }
 
       function buildAuthHeaders(extra = {}) {
@@ -1593,10 +1670,76 @@
         document.querySelectorAll(".tab-panel").forEach((panel) => {
           panel.classList.toggle("active", panel.id === tabId);
         });
+        if (tabId === "tab-monitor") refreshMonitor();
         if (tabId === "tab-gov") {
           loadGovernanceData();
         }
       }
+
+      let monitorData = null;
+      let monitorRequest = 0;
+      function renderMonitor() {
+        const filter = $("runFilter").value.trim();
+        const data = monitorData;
+        const active = data?.active || {};
+        $("active-runs").textContent = data ? Object.values(active).reduce((a, b) => a + b, 0) : "—";
+        for (const agent of ["Frank", "Louis", "Sarah", "Charlie"]) {
+          const tag = $("work-" + agent);
+          const running = active[agent] || 0;
+          tag.classList.toggle("running", running > 0);
+          tag.textContent = !data ? "Awaiting data" : !(agent in active) ? "Outside role scope"
+            : running ? running + " running" : "Idle";
+        }
+        const entries = (data?.streams || []).map(row => ({
+          ...row, time: Number(row.id.split("-")[0]), id: row.id
+        })).concat((data?.events || []).map(row => ({ ...row, time: Date.parse(row.time) })));
+        const rows = entries.filter(row => !filter || row.correlation_id.includes(filter)).sort((a, b) => b.time - a.time);
+        $("monitor-events").innerHTML = rows.map(row => {
+          const date = new Date(row.time);
+          const stamp = date.toLocaleTimeString([], {hour12:false});
+          return `<tr><td class="mono" title="${escHtml(date.toLocaleString())}">${escHtml(stamp)}</td>
+            <td><span class="source ${row.id ? "bus" : "runtime"}">${escHtml(row.source)}</span></td>
+            <td>${escHtml(row.message)}${row.id ? '<small class="entry-id">XADD · ' + escHtml(row.id) + '</small>' : ''}</td>
+            <td class="mono run-id">${escHtml(row.correlation_id || "—")}</td></tr>`;
+        }).join("") || '<tr><td colspan="4" class="feed-empty">' +
+          (!data ? "Activity unavailable" : filter ? "No recent entries match this run ID." : "No recent activity. Run a bank simulation or invoke a specialist.") + "</td></tr>";
+      }
+
+      async function refreshMonitor() {
+        const request = ++monitorRequest;
+        const warning = $("monitor-warning");
+        try {
+          const result = await apiJson("/v1/activity");
+          if (request !== monitorRequest) return;
+          if (!result.ok) throw new Error(result.status === 401 ? "Sign in using Session settings to view activity."
+            : result.status === 403 ? "This role does not have access to the operations monitor." : "Runtime activity could not be loaded.");
+          monitorData = result.data;
+          warning.hidden = monitorData.redis_available;
+          warning.textContent = monitorData.redis_available ? "" : "Redis is unavailable. Bank stream entries could not be read.";
+          $("monitor-updated").textContent = "Updated " + new Date().toLocaleTimeString();
+        } catch (error) {
+          if (request !== monitorRequest) return;
+          monitorData = null;
+          warning.hidden = false;
+          warning.textContent = error.message;
+          $("monitor-updated").textContent = "Disconnected";
+        }
+        renderMonitor();
+      }
+      $("runFilter").value = new URLSearchParams(location.search).get("run") || "";
+      $("runFilter").addEventListener("input", renderMonitor);
+      $("refreshMonitor").addEventListener("click", refreshMonitor);
+      function identityChanged() {
+        monitorRequest++;
+        monitorData = null;
+        renderMonitor();
+        if (state.activeTab === "tab-monitor") refreshMonitor();
+      }
+      for (const id of ["roleSelect", "actorInput", "jwtTokenInput"]) $(id).addEventListener("change", identityChanged);
+      setTimeout(async function pollMonitor() {
+        if (!document.hidden && state.activeTab === "tab-monitor") await refreshMonitor();
+        setTimeout(pollMonitor, 3000);
+      }, 3000);
 
       // Health check
       async function refreshHealth() {
@@ -2268,10 +2411,12 @@
 
       $("toggleJwtBtn").addEventListener("click", () => {
         $("jwtDrawer").classList.toggle("open");
+        document.querySelector(".session-settings").open = false;
       });
 
       $("clearJwtBtn").addEventListener("click", () => {
         $("jwtTokenInput").value = "";
+        identityChanged();
       });
 
       $("bankUrlInput").addEventListener("input", syncBankLink);
@@ -2470,6 +2615,7 @@
       $("bankUrlInput").value = defaultPeerUrl(8000);
       syncBankLink();
       applyFraudPreset("spike");
+      refreshMonitor();
       refreshHealth();
     })();
   </script>

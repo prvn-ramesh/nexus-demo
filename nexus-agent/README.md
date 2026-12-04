@@ -47,6 +47,20 @@ uv run python scripts/run_demo_flow.py --mode http \
 
 Pass `--auth-token <token>` (or export `API_AUTH_TOKEN`) when `DEV_AUTH_BYPASS=false`.
 
+### Follow a fraud spike across the two consoles
+
+Open the [bank console](http://localhost:8000/ui) and choose **Simulate fraud spike** on **Account overview**. The bank posts a ₱12,500 InstaPay credit and five failed OTP attempts. The execution trace lists the transport, stream name and message ID for each confirmed publication.
+
+Choose **View run in Nexus** to open the [operations monitor](http://localhost:8001/ui) with that run ID selected. Both services must point to the same Redis database for Nexus to read the bank entries. With the bank's in-memory event bus selected, publication receipts are available only on the bank side.
+
+| Stage | How it runs | What the consoles show |
+| --- | --- | --- |
+| Bank publication | Redis `XADD` to `bank.tx.events` and `bank.otp.events` | Six receipts share one correlation ID |
+| Risk scoring | The browser submits the combined scenario to `POST /v1/triggers/fraud?dispatch_agent=true` | Score, decision and any cooldown suppression |
+| Frank investigation | The HTTP trigger invokes Frank for an unsuppressed critical decision | Run start, tool names and outcome |
+
+Nexus polls every three seconds while the monitor is visible. It reads the latest 32 entries from each bank stream without consuming messages. Recent agent activity covers the last 160 events in the current API process and resets when that process restarts.
+
 ## LLM Provider Configuration
 
 Provider flags in `.env` are mutually exclusive; leaving all three `false` defaults to **AWS Bedrock**:

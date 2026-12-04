@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
@@ -371,11 +373,15 @@ class _StubAuditRepo(IAuditRepository):
         return verify_audit_chain(self.events)
 
 
+TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:6379/0")
+
+
 def _redis_is_up() -> bool:
+    target = urlsplit(TEST_REDIS_URL)
     sock = socket.socket()
     sock.settimeout(0.3)
     try:
-        return sock.connect_ex(("127.0.0.1", 6379)) == 0
+        return sock.connect_ex((target.hostname or "127.0.0.1", target.port or 6379)) == 0
     finally:
         sock.close()
 
@@ -454,10 +460,10 @@ async def test_redis_streams_bus_claim_pending_and_dlq_on_max_retries() -> None:
     assert dlq_payload["delivery_count"] == 3
 
 
-@pytest.mark.skipif(not _redis_is_up(), reason="Live Redis not listening on 127.0.0.1:6379")
+@pytest.mark.skipif(not _redis_is_up(), reason="Test Redis is unavailable")
 async def test_redis_streams_bus_live_redis_roundtrip() -> None:
     stream = f"test.mockbank.{uuid4().hex[:8]}"
-    bus = RedisStreamsEventBus(redis_url="redis://127.0.0.1:6379/0", max_retries=2)
+    bus = RedisStreamsEventBus(redis_url=TEST_REDIS_URL, max_retries=2)
     try:
         msg_id = await bus.publish(
             stream,

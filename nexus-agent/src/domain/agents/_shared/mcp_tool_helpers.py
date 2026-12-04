@@ -2,6 +2,8 @@ from typing import Any
 
 from pydantic_ai import RunContext
 
+from domain.services.runtime_activity import activity, current_specialist
+
 
 def unwrap_mcp_result(
     result: dict[str, Any] | None,
@@ -42,6 +44,9 @@ async def call_mcp_tool(
     empty_message: str,
 ) -> dict[str, Any] | list[Any] | str:
     """Invoke an MCP tool via ctx.deps.mcp_client and normalize empty/error responses."""
+    specialist = current_specialist.get()
+    if specialist:
+        activity.record(specialist[0], f"Tool call · {server_name}.{tool_name}", specialist[1])
     try:
         raw = await ctx.deps.mcp_client.call_tool(
             server_name,
@@ -51,5 +56,7 @@ async def call_mcp_tool(
             correlation_id=ctx.deps.correlation_id,
         )
     except (OSError, RuntimeError, ValueError) as exc:
+        if specialist:
+            activity.record(specialist[0], f"Tool failed · {tool_name}", specialist[1])
         return f"MCP tool '{tool_name}' failed: {exc}"
     return unwrap_mcp_result(raw, empty_message=empty_message)

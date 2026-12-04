@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Annotated, Any
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from container.dependencies import (
@@ -201,6 +201,7 @@ async def list_deposit_transactions(
 async def post_deposit_transaction(
     account_number: str,
     body: PostTransactionRequest,
+    response: Response,
     core_banking: Annotated[ICoreBankingPort, Depends(get_core_banking_port)],
     event_bus: Annotated[IEventBus, Depends(get_event_bus)],
     audit_repo: Annotated[IAuditRepository, Depends(get_audit_repo)],
@@ -222,7 +223,7 @@ async def post_deposit_transaction(
         raise _map_domain_error(exc) from exc
 
     corr_id = body.correlation_id or str(uuid4())
-    await event_bus.publish(
+    message_id = await event_bus.publish(
         "bank.tx.events",
         DomainEvent(
             stream="bank.tx.events",
@@ -256,6 +257,9 @@ async def post_deposit_transaction(
         ),
         correlation_id=corr_id,
     )
+    response.headers["X-Event-Stream"] = "bank.tx.events"
+    response.headers["X-Event-ID"] = message_id
+    response.headers["X-Event-Backend"] = event_bus.backend
     return tx
 
 
@@ -452,6 +456,7 @@ async def disburse_loan(
 @router.post("/auth/otp-events", response_model=OtpEvent, status_code=status.HTTP_201_CREATED)
 async def record_otp_event(
     body: RecordOtpEventRequest,
+    response: Response,
     core_banking: Annotated[ICoreBankingPort, Depends(get_core_banking_port)],
     event_bus: Annotated[IEventBus, Depends(get_event_bus)],
 ) -> OtpEvent:
@@ -468,7 +473,7 @@ async def record_otp_event(
     except (LookupError, ValueError, PermissionError) as exc:
         raise _map_domain_error(exc) from exc
 
-    await event_bus.publish(
+    message_id = await event_bus.publish(
         "bank.otp.events",
         DomainEvent(
             stream="bank.otp.events",
@@ -484,4 +489,7 @@ async def record_otp_event(
             },
         ),
     )
+    response.headers["X-Event-Stream"] = "bank.otp.events"
+    response.headers["X-Event-ID"] = message_id
+    response.headers["X-Event-Backend"] = event_bus.backend
     return otp

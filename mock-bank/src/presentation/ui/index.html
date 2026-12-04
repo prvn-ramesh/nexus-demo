@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UNO Digital Bank — Mock Bank Operations Console</title>
+  <title>UNO Digital Bank • Banking operations</title>
   <style>
     :root {
       --navy: #0e223d;
@@ -548,6 +548,61 @@
       .form-grid, .kv-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: 1fr; }
     }
+
+    :root { --navy:#15352e; --navy-hover:#22473b; --navy-border:#345347; --teal:#176848; --teal-hover:#105037; --teal-soft:#eff6ef; --slate-bg:#f4f5f1; --ink:#182e26; --muted:#56665e; --border:#dce2db; --radius:12px; --shadow-sm:none; }
+    body { font-family:"Inter","Segoe UI",sans-serif; font-size:16px; }
+    button,input,select { font-family:inherit; }
+    :focus-visible { outline:3px solid #52a786; outline-offset:3px; }
+    .sidebar { padding:28px 16px; background:#142e25; }
+    .brand { gap:11px; align-items:center; padding-bottom:22px; }
+    .bank-wordmark { font:italic bold 45px/1 Georgia,serif; letter-spacing:-4px; color:#fff; }
+    .bank-wordmark span { color:#c7eb91; }
+    .bank-brand-name { color:#d5e2d4; font-size:13px; line-height:1.1; border-left:1px solid #516757; padding-left:11px; }
+    .nav-heading,.eyebrow { font-size:12px; font-weight:650; letter-spacing:.1em; text-transform:uppercase; }
+    .nav-heading { color:#adbeae; margin:18px 12px 12px; }
+    .nav-btn { color:#dce7dd; padding:12px; font-size:14px; }
+    .nav-btn.active { background:#d8ecc7; color:#19372b; box-shadow:none; }
+    .nav-pill { background:#ffffff12; }
+    .nav-btn.active .nav-pill { color:#244131; background:#bdd8ab; }
+    .topbar { min-height:62px; padding:12px clamp(16px,2vw,36px); }
+    .breadcrumb { font-size:14px; color:var(--muted); }
+    .breadcrumb span { color:#9ca79d; margin:0 8px; }
+    .breadcrumb strong { color:var(--navy); }
+    .content { padding:22px clamp(16px,2vw,36px) 36px; }
+    .balance-panel { position:relative; isolation:isolate; overflow:hidden; background:#204a39; color:white; border-radius:14px; padding:26px clamp(20px,3vw,44px); }
+    .balance-copy { position:relative; z-index:1; }
+    .balance-copy .eyebrow { color:#d3e7bc; }
+    .balance-copy h1 { font:normal clamp(34px,3.8vw,62px)/1.1 Georgia,serif; margin:10px 0; letter-spacing:-.04em; }
+    .balance-copy p { color:#e1ebde; margin:0; font-size:14px; }
+    .bank-seal { position:absolute; inset:0 0 0 52%; overflow:hidden; pointer-events:none; }
+    .bank-seal::before,.bank-seal::after { content:""; position:absolute; inset:-110% -35% -90% 12%; border-radius:50%; transform:rotate(-32deg) scaleX(.82); background:repeating-radial-gradient(ellipse at center,transparent 0 6px,#bad7a442 7px,transparent 8px); }
+    .bank-seal::after { transform:rotate(25deg) scaleX(.7); }
+    .kpi-grid { gap:0; background:white; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .kpi-card { border:0; border-right:1px solid var(--border); border-radius:0; padding:16px 20px; }
+    .kpi-card:last-child { border:0; }
+    .kpi-value { font-size:27px; letter-spacing:-.04em; }
+    .kpi-label { text-transform:none; letter-spacing:0; font-size:14px; }
+    .exercise { border:1px solid #d5dfcd; border-left:4px solid #7e9c63; background:#fbfcf8; border-radius:10px; padding:16px 20px; }
+    .exercise-head,.trace-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .exercise .eyebrow { color:#526e49; }
+    .exercise h2 { margin:3px 0; font:600 20px/1.3 "Inter",sans-serif; }
+    .exercise p { color:var(--muted); margin:0; font-size:14px; }
+    .connection { margin-top:8px; font-size:13px; color:var(--muted); }
+    summary { cursor:pointer; }
+    .connection input { margin:6px; padding:5px; border:1px solid var(--border-strong); border-radius:5px; max-width:100%; }
+    #run-trace { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); }
+    #trace-link { text-decoration:none; }
+    #trace-events { list-style:none; padding:0; margin:10px 0; }
+    #trace-events li { padding:7px 0; display:grid; grid-template-columns:minmax(140px,1fr) 3fr; gap:10px; font-size:14px; border-top:1px solid var(--border); }
+    #trace-events li span { overflow-wrap:anywhere; white-space:pre-wrap; color:var(--muted); }
+    .card-title { font-size:16px; } .card-header { background:white; }
+    th { color:#526257; background:#f4f6f2; } td { padding-top:12px; padding-bottom:12px; }
+    .workspace-2col { grid-template-columns:minmax(0,1fr) minmax(245px,26%); }
+    .card, .tab-panel { min-width:0; }
+    .health-meta { color:#bed1c0; }
+    @media (max-width:1180px) { .workspace-2col { grid-template-columns:1fr; } .kpi-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    @media (max-width:820px) { .sidebar { padding:12px 16px; } .brand { margin:0 0 6px; padding:0 0 8px; } .bank-wordmark { font-size:32px; } .nav-heading,.sidebar-health { display:none; } .nav-list { flex-direction:row; overflow-x:auto; } .nav-btn { white-space:nowrap; padding:7px 10px; } .topbar { position:static; } .bank-seal { opacity:.65; } .app-shell { grid-template-columns:minmax(0,1fr); } }
+    @media (max-width:600px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .kpi-card { padding:12px; border-bottom:1px solid var(--border); } .balance-panel { padding:22px; } .content { padding:12px; } .kpi-grid,.tab-panel { gap:0; } .tab-panel { gap:12px; } #trace-events li { grid-template-columns:1fr; gap:2px; } }
   </style>
 </head>
 <body>
@@ -555,28 +610,25 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">UNO</div>
-        <div>
-          <h1 class="brand-title">Mock Bank Console</h1>
-          <p class="brand-sub">Core Ledger · LOS · Governance</p>
-        </div>
+        <div class="bank-wordmark">uno<span>.</span></div>
+        <div class="bank-brand-name">Digital<br>Bank</div>
       </div>
-
+      <div class="nav-heading">Banking workspace</div>
       <nav class="nav-list" aria-label="Primary Navigation">
         <button class="nav-btn active" data-tab="tab-mambu" type="button">
-          <span>Mambu Core &amp; Simulator</span>
+          <span>Account overview</span>
           <span class="nav-pill tabular" id="nav-acct-count">0</span>
         </button>
         <button class="nav-btn" data-tab="tab-los" type="button">
-          <span>Lending (LOS) &amp; Docs</span>
+          <span>Loan origination</span>
           <span class="nav-pill tabular" id="nav-los-count">0</span>
         </button>
         <button class="nav-btn" data-tab="tab-ops" type="button">
-          <span>Ops, SBOM &amp; Mailboxes</span>
+          <span>Operations desk</span>
           <span class="nav-pill tabular" id="nav-ops-count">0</span>
         </button>
         <button class="nav-btn" data-tab="tab-governance" type="button">
-          <span>Approvals &amp; Audit Chain</span>
+          <span>Approvals &amp; audit</span>
           <span class="nav-pill tabular" id="nav-pending-count">0</span>
         </button>
       </nav>
@@ -584,7 +636,7 @@
       <div class="sidebar-health" id="sidebar-health">
         <div class="health-row">
           <span class="dot" id="sidebar-health-dot"></span>
-          <span id="sidebar-health-label">Checking /health...</span>
+          <span id="sidebar-health-label">Checking bank API…</span>
         </div>
         <div class="health-meta mono" id="sidebar-health-meta">Waiting for API...</div>
       </div>
@@ -593,24 +645,11 @@
     <!-- Main Column -->
     <div class="main-col">
       <header class="topbar">
-        <div>
-          <h2 class="topbar-title" id="topbar-title">Mambu Core &amp; Simulator</h2>
-          <p class="topbar-sub" id="topbar-sub">Real-time deposit accounts, behavioral baselines, transaction posting, and fraud spike dispatch</p>
-        </div>
-
+        <div class="breadcrumb">Bank operations <span>/</span> <strong id="topbar-title">Account overview</strong></div>
         <div class="topbar-actions">
-          <div class="nexus-input-group" title="Target Nexus Agent Gateway URL for live fraud scoring &amp; Frank dispatch">
-            <label for="nexus-url-input">Nexus URL</label>
-            <input id="nexus-url-input" type="url" value="http://localhost:8001" aria-label="Nexus URL" />
-          </div>
-
-          <button id="btn-simulate-spike" class="btn btn-danger" type="button">
-            Simulate Fraud Spike (₱12,500 + 5 OTPs)
-          </button>
-
           <button id="btn-refresh-all" class="btn" type="button">Refresh</button>
 
-          <div class="status-pill" id="topbar-health-pill" title="PostgreSQL and Redis backend status">
+          <div class="status-pill" id="topbar-health-pill" title="Bank API connection">
             <span class="dot" id="topbar-health-dot"></span>
             <span id="topbar-health-text">Connecting...</span>
           </div>
@@ -623,13 +662,21 @@
           <button id="btn-close-banner" class="btn btn-sm" type="button">Dismiss</button>
         </div>
 
-        <!-- TAB 1: Mambu Core & Simulator -->
+        <!-- TAB 1: Account overview -->
         <section id="tab-mambu" class="tab-panel active">
+          <div class="balance-panel">
+            <div class="balance-copy">
+              <div class="eyebrow">Deposit portfolio · PHP</div>
+              <h1 id="portfolio-balance" class="tabular">—</h1>
+              <p id="portfolio-caption">Combined balance of listed peso accounts</p>
+            </div>
+            <div class="bank-seal" aria-hidden="true"></div>
+          </div>
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-label">Deposit Accounts</div>
               <div class="kpi-value tabular" id="kpi-accounts">—</div>
-              <div class="kpi-sub" id="kpi-accounts-sub">Active / Hold ledger accounts</div>
+              <div class="kpi-sub" id="kpi-accounts-sub">Across the deposit ledger</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Loan Queue (LOS)</div>
@@ -637,25 +684,43 @@
               <div class="kpi-sub" id="kpi-loans-sub">Applications under review</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Pending HITL Approvals</div>
+              <div class="kpi-label">Pending approvals</div>
               <div class="kpi-value tabular" id="kpi-approvals">—</div>
-              <div class="kpi-sub">Maker ≠ Checker enforced</div>
+              <div class="kpi-sub">Awaiting a second reviewer</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">SHA-256 Audit Chain</div>
+              <div class="kpi-label">Audit integrity</div>
               <div class="kpi-value tabular" id="kpi-chain">—</div>
               <div class="kpi-sub tabular" id="kpi-chain-sub">0 immutable events</div>
             </div>
           </div>
 
+          <section class="exercise">
+            <div class="exercise-head">
+              <div><div class="eyebrow">Risk operations</div><h2>Fraud spike simulation</h2>
+                <p>Post a ₱12,500 InstaPay credit and five failed OTPs to account ending 4471.</p></div>
+              <button id="btn-simulate-spike" class="btn btn-primary" type="button">Simulate fraud spike</button>
+            </div>
+            <details class="connection"><summary>Nexus connection</summary>
+              <label for="nexus-url-input">Agent gateway</label>
+              <input id="nexus-url-input" type="url" value="http://localhost:8001">
+              <label for="nexus-token">Bearer token (optional)</label>
+              <input id="nexus-token" type="password" autocomplete="off">
+            </details>
+            <div id="run-trace" hidden>
+              <div class="trace-heading"><div><strong>Execution trace</strong><div id="trace-id" class="mono"></div></div>
+                <a id="trace-link" class="btn btn-sm" target="_blank" rel="noopener noreferrer">View run in Nexus</a></div>
+              <ol id="trace-events"></ol><p id="trace-status" role="status"></p>
+            </div>
+          </section>
           <div class="workspace-2col">
             <div class="stack">
               <!-- Deposit Accounts Table -->
               <div class="card">
                 <div class="card-header">
                   <div>
-                    <h3 class="card-title">Mambu Deposit Accounts</h3>
-                    <div class="card-sub">Click any row to inspect 90d baseline, client KYC, and transaction ledger</div>
+                    <h3 class="card-title">Deposit ledger</h3>
+                    <div class="card-sub">Select an account to view its balance history and transactions.</div>
                   </div>
                   <div class="toolbar">
                     <input id="acct-search" class="input" style="width: 190px;" type="search" placeholder="Filter account or status..." />
@@ -784,14 +849,14 @@
             <aside class="card drawer" aria-label="Approvals Inbox Drawer">
               <div class="card-header">
                 <div>
-                  <h3 class="card-title">Approvals Inbox (HITL)</h3>
-                  <div class="card-sub">Live policy gate queue</div>
+                  <h3 class="card-title">Approval inbox</h3>
+                  <div class="card-sub">Decisions awaiting review</div>
                 </div>
                 <span class="badge badge-amber tabular" id="drawer-pending-badge">0 Pending</span>
               </div>
               <div class="actor-box">
                 <div class="field">
-                  <label for="drawer-actor-input">Deciding Actor (Checker)</label>
+                  <label for="drawer-actor-input">Reviewing officer</label>
                   <input id="drawer-actor-input" class="input actor-sync" type="text" value="risk-lead@unobank.ph" />
                 </div>
                 <div class="chip-row">
@@ -807,7 +872,7 @@
           </div>
         </section>
 
-        <!-- TAB 2: Lending (LOS) & Docs -->
+        <!-- TAB 2: Loan origination -->
         <section id="tab-los" class="tab-panel">
           <div class="card">
             <div class="card-header">
@@ -877,7 +942,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: Ops, SBOM & Mailboxes -->
+        <!-- TAB 3: Operations desk -->
         <section id="tab-ops" class="tab-panel">
           <div class="subtabs" id="ops-subtabs">
             <button type="button" class="subtab-btn active" data-ops-tab="emails">
@@ -933,7 +998,7 @@
             <div class="actor-box" style="flex-direction: row; flex-wrap: wrap; align-items: end; justify-content: space-between;">
               <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: end; flex: 1;">
                 <div class="field" style="min-width: 230px;">
-                  <label for="gov-actor-input">Deciding Actor (Checker)</label>
+                  <label for="gov-actor-input">Reviewing officer</label>
                   <input id="gov-actor-input" class="input actor-sync" type="text" value="risk-lead@unobank.ph" />
                 </div>
                 <div class="field" style="min-width: 240px; flex: 1;">
@@ -1051,19 +1116,19 @@
 
       const TAB_META = {
         "tab-mambu": {
-          title: "Mambu Core & Simulator",
+          title: "Account overview",
           sub: "Real-time deposit accounts, behavioral baselines, transaction posting, and fraud spike dispatch",
         },
         "tab-los": {
-          title: "Lending (LOS) & Docs",
+          title: "Loan origination",
           sub: "Loan origination queue, OCR verification status, and S3/MinIO artifact downloads",
         },
         "tab-ops": {
-          title: "Ops, SBOM & Mailboxes",
+          title: "Operations desk",
           sub: "Monitored mailboxes, Jira & Teams escalations, reachable CVEs, PAT anomalies, and BSP circulars",
         },
         "tab-governance": {
-          title: "Approvals & Audit Chain",
+          title: "Approvals & audit",
           sub: "Maker ≠ Checker HITL enforcement and SHA-256 tamper-evident audit chain verification",
         },
       };
@@ -1131,7 +1196,7 @@
         $("feedback-banner").className = "feedback-banner";
       }
 
-      async function apiJson(url, options = {}) {
+      async function apiJson(url, options = {}, onResponse) {
         const resp = await fetch(url, {
           ...options,
           headers: { "Content-Type": "application/json", ...(options.headers || {}) },
@@ -1163,6 +1228,7 @@
           err.payload = data;
           throw err;
         }
+        if (onResponse) onResponse(resp);
         return data;
       }
 
@@ -1188,7 +1254,7 @@
         const meta = TAB_META[tabId];
         if (meta) {
           $("topbar-title").textContent = meta.title;
-          $("topbar-sub").textContent = meta.sub;
+
         }
       }
 
@@ -1201,14 +1267,14 @@
           $("sidebar-health-dot").className = `dot ${ok ? "ok" : "err"}`;
           $("topbar-health-dot").className = `dot ${ok ? "ok" : "err"}`;
           $("sidebar-health-label").textContent = ok
-            ? `PostgreSQL + Redis (${data.environment || "local"})`
+            ? "Bank API connected"
             : "Degraded";
           $("topbar-health-text").textContent = ok
-            ? `DB & Redis OK · ${data.environment || "local"}`
+            ? `API online · ${data.environment || "local"}`
             : "Health Degraded";
           const db = data?.services?.database || "n/a";
           const redis = data?.services?.redis || "n/a";
-          $("sidebar-health-meta").textContent = `DB: ${db}\nRedis: ${redis}`;
+          $("sidebar-health-meta").textContent = "UNO banking sandbox";
           $("topbar-health-pill").title = `DB: ${db} | Redis: ${redis}`;
         } catch (err) {
           $("sidebar-health-dot").className = "dot err";
@@ -1224,6 +1290,10 @@
         state.accounts = await apiJson("/mambu/api/v2/deposits?limit=200");
         $("nav-acct-count").textContent = String(state.accounts.length);
         $("kpi-accounts").textContent = String(state.accounts.length);
+        const pesoAccounts = state.accounts.filter(a => a.currency === "PHP");
+        const cents = pesoAccounts.reduce((sum, a) => sum + Math.round(Number(a.balance) * 100), 0);
+        $("portfolio-balance").textContent = fmtPhp(cents / 100);
+        $("portfolio-caption").textContent = `Combined balance of ${pesoAccounts.length} listed peso account${pesoAccounts.length === 1 ? "" : "s"}`;
         const holdCount = state.accounts.filter((a) => a.status !== "ACTIVE").length;
         $("kpi-accounts-sub").textContent = `${holdCount} watchlist / held`;
 
@@ -1427,7 +1497,7 @@
           .join("");
       }
 
-      /* Ops, SBOM & Mailboxes */
+      /* Operations desk */
       async function loadOpsData() {
         const [emails, jira, teams, sbom, patLogs, circulars] = await Promise.all([
           apiJson("/ops/api/v1/emails?limit=100"),
@@ -1662,7 +1732,7 @@
           </table>`;
       }
 
-      /* Approvals & Audit Chain */
+      /* Approvals & audit */
       async function loadApprovals() {
         state.approvals = await apiJson("/approvals/api/v1/?limit=100");
         const pending = state.approvals.filter((a) => a.status === "PENDING");
@@ -1854,94 +1924,105 @@
         return `${proto}//${host}:${port}`;
       }
 
+      function traceRow(stage, detail) {
+        const row = document.createElement("li");
+        const title = document.createElement("strong");
+        const meta = document.createElement("span");
+        title.textContent = stage;
+        meta.textContent = detail;
+        row.append(title, meta);
+        $("trace-events").append(row);
+      }
+
       async function simulateFraudSpike() {
         const btn = $("btn-simulate-spike");
-        const nexusUrl = ($("nexus-url-input").value || defaultPeerUrl(8001)).trim().replace(/\/+$/, "");
-        btn.disabled = true;
-        btn.textContent = "Simulating Fraud Spike...";
-        showBanner("info", "Step 1/3: Posting +₱12,500.00 InstaPay credit on <span class='mono'>ACC-0001-4471</span>...");
-
+        const runId = "spike-" + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join("-");
+        let gateway;
         try {
-          const tx = await apiJson("/mambu/api/v2/deposits/ACC-0001-4471/transactions", {
+          gateway = new URL($("nexus-url-input").value || defaultPeerUrl(8001));
+          if (!["http:", "https:"].includes(gateway.protocol)) throw new Error();
+        } catch {
+          showBanner("error", "Enter a valid HTTP or HTTPS Nexus gateway.");
+          return;
+        }
+        const base = gateway.href.replace(/\/+$/, "");
+        btn.disabled = true;
+        btn.textContent = "Simulation in progress…";
+        $("trace-events").replaceChildren();
+        $("trace-id").textContent = runId;
+        $("trace-link").href = base + "/ui?run=" + encodeURIComponent(runId);
+        $("run-trace").hidden = false;
+        let confirmed = 0;
+        let step = "Load account baseline";
+        const status = $("trace-status");
+        status.textContent = "Loading the account baseline…";
+        function publication(label) {
+          return response => {
+            const backend = response.headers.get("X-Event-Backend");
+            const stream = response.headers.get("X-Event-Stream");
+            const id = response.headers.get("X-Event-ID");
+            confirmed += 1;
+            const bus = backend === "redis_streams" ? "Redis XADD" : "In-memory bus";
+            traceRow(label, backend && stream && id ? `${bus} · ${stream} · ${id}` : "Bank accepted · receipt unavailable");
+          };
+        }
+        try {
+          const accountPath = "/mambu/api/v2/deposits/ACC-0001-4471";
+          const baseline = await apiJson(accountPath + "/baseline");
+          if (!baseline.client_code) throw new Error("The account has no linked client for OTP events.");
+          step = "Post InstaPay credit";
+          const tx = await apiJson(accountPath + "/transactions", {
             method: "POST",
             body: JSON.stringify({
-              tx_type: "CREDIT",
-              channel: "INSTAPAY",
-              amount: "12500.00",
-              counterparty_name: "Meridian Wallet Hub",
-              counterparty_account: "998877665544",
-              description: "Pre-factor spike PHP 12,500 InstaPay credit on ••••4471",
-              actor: "ui-simulator",
-              metadata_json: { scenario: "prefactor-spike", account_last4: "4471" },
+              tx_type: "CREDIT", channel: "INSTAPAY", amount: "12500.00",
+              counterparty_name: "Meridian Wallet Hub", counterparty_account: "998877665544",
+              description: "Fraud simulation · InstaPay credit", actor: "ui-simulator",
+              correlation_id: runId, metadata_json: { scenario: "prefactor-spike" },
             }),
-          });
-
-          showBanner("info", "Step 2/3: Recording 5 failed OTP attempts on <span class='mono'>CLI-0001</span>...");
-          for (let attempt = 1; attempt <= 5; attempt += 1) {
+          }, publication("InstaPay credit posted"));
+          for (let attempt = 1; attempt <= 5; attempt++) {
+            step = `Record failed OTP ${attempt} of 5`;
+            status.textContent = step + "…";
             await apiJson("/mambu/api/v2/auth/otp-events", {
               method: "POST",
               body: JSON.stringify({
-                client_code: "CLI-0001",
-                channel: "SMS",
-                purpose: "HIGH_VALUE_TRANSFER",
-                status: "FAILED",
-                device_id: `DEV-SIM-X991-${attempt}`,
-                ip_address: "185.220.101.42",
+                client_code: baseline.client_code, channel: "SMS", purpose: "HIGH_VALUE_TRANSFER",
+                status: "FAILED", device_id: `DEV-SIM-X991-${attempt}`,
+                ip_address: "192.0.2.42", correlation_id: runId,
               }),
-            });
+            }, publication(`Failed OTP · ${attempt} of 5`));
           }
-
-          showBanner(
-            "info",
-            `Step 3/3: Dispatching fraud trigger to <span class="mono">${escHtml(nexusUrl)}/v1/triggers/fraud?dispatch_agent=true</span>...`
-          );
-
-          let nexusOutcome = "";
-          let bannerKind = "success";
-          try {
-            const trig = await apiJson(`${nexusUrl}/v1/triggers/fraud?dispatch_agent=true`, {
-              method: "POST",
-              headers: {
-                "X-Dev-Role": "FRAUD_ANALYST",
-                "X-Dev-User": "ui-ops-console",
-              },
-              body: JSON.stringify({
-                event_id: `evt-4471-${Date.now()}`,
-                account_number: "ACC-0001-4471",
-                amount: 12500.0,
-                timestamp: new Date().toISOString(),
-                is_outbound: true,
-                avg_bal_90d: 30.0,
-                new_device: true,
-                otp_fail_10m: 5,
-              }),
-            });
-            const decision = trig?.decision || "TRIGGERED";
-            const score = trig?.score !== undefined ? ` (score ${trig.score})` : "";
-            const summary = trig?.agent_summary ? ` — ${escHtml(String(trig.agent_summary).slice(0, 180))}` : "";
-            nexusOutcome = `Nexus Frank dispatched: <strong>${escHtml(decision)}${escHtml(score)}</strong>${summary}`;
-          } catch (nexusErr) {
-            bannerKind = "warn";
-            nexusOutcome = `Nexus dispatch at <span class="mono">${escHtml(nexusUrl)}</span> unreachable/failed (${escHtml(nexusErr.message)}). Mock Bank tx + 5 OTP events were recorded.`;
-          }
-
-          showBanner(
-            bannerKind,
-            `<strong>Fraud Spike Complete:</strong> Posted ${fmtPhp(tx.amount)} (<span class="mono">${escHtml(tx.tx_ref)}</span>) + 5 FAILED OTPs. ${nexusOutcome}`
-          );
-
-          await Promise.all([loadAccounts(), loadApprovals(), loadAudit()]);
-          await selectAccount("ACC-0001-4471");
+          step = "Call Nexus fraud API";
+          status.textContent = "Waiting for Nexus to return a scoring decision…";
+          traceRow("Scoring requested", "HTTP POST · /v1/triggers/fraud?dispatch_agent=true");
+          const decision = await apiJson(base + "/v1/triggers/fraud?dispatch_agent=true", {
+            method: "POST", headers: {
+              "X-Dev-Role": "FRAUD_ANALYST", "X-Dev-User": "ui-ops-console",
+              ...($("nexus-token").value.trim() ? { Authorization: "Bearer " + $("nexus-token").value.trim() } : {}),
+            },
+            body: JSON.stringify({
+              event_id: runId, account_number: baseline.account_number, amount: Number(tx.amount),
+              timestamp: tx.occurred_at, is_outbound: false, avg_bal_90d: Number(baseline.avg_daily_balance_90d),
+              new_device: true, otp_fail_10m: 5,
+            }),
+          });
+          traceRow("Fraud decision", `${decision.decision} · ${decision.score}/100 · ${decision.reason_codes.join(", ")}`);
+          if (decision.suppressed_by_cooldown) traceRow("Frank skipped", "Repeat signal within the account cooldown");
+          else if (decision.agent_summary != null) traceRow("Frank response", decision.agent_summary);
+          else traceRow("No agent dispatch", "The decision did not require an investigation");
+          status.textContent = "Simulation finished.";
         } catch (err) {
-          showBanner("error", `<strong>Simulation Failed:</strong> ${escHtml(err.message)}`);
+          traceRow("Request failed", step + " · " + err.message);
+          status.textContent = `Simulation stopped. Bank responses confirmed: ${confirmed} of 6.`;
         } finally {
           btn.disabled = false;
-          btn.textContent = "Simulate Fraud Spike (₱12,500 + 5 OTPs)";
+          btn.textContent = "Simulate fraud spike";
+          await Promise.allSettled([loadAccounts(), loadApprovals(), loadAudit()]);
         }
       }
 
       async function refreshAll() {
-        await Promise.allSettled([
+        const results = await Promise.allSettled([
           loadHealth(),
           loadAccounts(),
           loadApplications(),
@@ -1949,6 +2030,12 @@
           loadApprovals(),
           loadAudit(),
         ]);
+        if (results.some(result => result.status === "rejected")) {
+          showBanner("warn", "Some bank records could not be loaded. Check the service connection and refresh.");
+        }
+        if (results[1].status === "rejected") {
+          $("accounts-tbody").innerHTML = '<tr><td class="empty-state" colspan="7">Deposit ledger unavailable</td></tr>';
+        }
       }
 
       function wireEvents() {
@@ -1958,6 +2045,7 @@
 
         $("btn-close-banner").addEventListener("click", hideBanner);
         $("btn-refresh-all").addEventListener("click", refreshAll);
+        $("nexus-url-input").addEventListener("input", () => { $("nexus-token").value = ""; });
         $("btn-simulate-spike").addEventListener("click", simulateFraudSpike);
         $("post-tx-form").addEventListener("submit", handlePostTransaction);
 

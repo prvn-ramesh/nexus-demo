@@ -6,6 +6,7 @@ from pydantic_ai.settings import ModelSettings
 
 from core.interfaces.governance.i_token_budget import ITokenBudgetService
 from core.interfaces.mcp.i_mcp_client import IMcpClientPort
+from domain.services.runtime_activity import activity, current_specialist
 
 logger = logging.getLogger(__name__)
 
@@ -63,8 +64,12 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
     )
     if not reservation.allowed:
         reason = reservation.reason or "Daily token budget exceeded."
+        activity.record(agent_label, "Skipped by token budget", deps.correlation_id)
         return f"{agent_label} execution skipped: {reason}"
 
+    run_id = activity.start(agent_label, deps.correlation_id)
+    context_token = current_specialist.set((agent_label, run_id))
+    outcome = "Interrupted"
     actual_in = 0
     actual_out = 0
     cached = 0
@@ -79,6 +84,7 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
             actual_in += result.usage.input_tokens
             actual_out += result.usage.output_tokens
             cached += result.usage.cache_read_tokens
+            outcome = "Response returned"
             return result.output
         except UsageLimitExceeded:
             if not deps.message_snapshot:
@@ -87,6 +93,7 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
                     agent_label,
                     deps.correlation_id,
                 )
+                outcome = "Manual review required"
                 return fallback_reply
             try:
                 recovery = await agent.run(
@@ -98,6 +105,7 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
                 actual_in += recovery.usage.input_tokens
                 actual_out += recovery.usage.output_tokens
                 cached += recovery.usage.cache_read_tokens
+                outcome = "Recovery response returned"
                 return recovery.output
             except Exception:
                 logger.exception(
@@ -105,6 +113,7 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
                     agent_label,
                     deps.correlation_id,
                 )
+                outcome = "Manual review required"
                 return fallback_reply
         except Exception:
             logger.exception(
@@ -112,8 +121,11 @@ async def run_governed_agent[TDeps: BaseAgentDeps](
                 agent_label,
                 deps.correlation_id,
             )
+            outcome = "Manual review required"
             return fallback_reply
     finally:
+        current_specialist.reset(context_token)
+        activity.finish(agent_label, outcome, run_id)
         try:
             await token_budget.reconcile(
                 tenant_id=tenant_id,

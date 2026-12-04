@@ -68,6 +68,8 @@ def _deserialize_envelope(stream: str, raw_id: Any, raw_fields: dict[Any, Any]) 
 class RedisStreamsEventBus(IEventBus):
     """Durable stream-based event bus backed by Redis Streams consumer groups."""
 
+    backend = "redis_streams"
+
     def __init__(
         self,
         *,

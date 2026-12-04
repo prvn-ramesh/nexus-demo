@@ -28,6 +28,8 @@ class EventEnvelope(BaseModel):
 class IEventBus(Protocol):
     """Port for stream-based domain event publishing and consumer groups."""
 
+    backend: str
+
     async def publish(self, stream: str, event: DomainEvent) -> str: ...
 
     async def consume(
@@ -53,6 +55,8 @@ class IEventBus(Protocol):
 
 class InMemoryEventBus:
     """Lightweight in-memory IEventBus implementation for local/test runs."""
+
+    backend = "memory"
 
     def __init__(self) -> None:
         self._seq: int = 0

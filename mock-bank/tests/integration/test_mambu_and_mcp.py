@@ -176,6 +176,7 @@ class _InMemoryCoreBanking(ICoreBankingPort):
             "status": acct.status,
             "balance": str(acct.balance),
             "avg_daily_balance_90d": str(acct.avg_daily_balance_90d),
+            "client_code": client.client_code if client else None,
             "client_name": client.full_name if client else None,
             "client_email": client.email if client else None,
             "client_phone": client.phone if client else None,
@@ -765,6 +766,9 @@ async def test_mambu_tx_publishes_event_and_afasa_hold_hitl_flow(sandbox: dict[s
     assert tx_resp.status_code == 201
     assert Decimal(tx_resp.json()["balance_after"]) == Decimal("1500.00")
     tx_events = bus.events_for_stream("bank.tx.events")
+    assert tx_resp.headers["X-Event-ID"] == tx_events[0].message_id
+    assert tx_resp.headers["X-Event-Backend"] == "memory"
+    assert tx_resp.headers["X-Event-Stream"] == "bank.tx.events"
     assert len(tx_events) == 1
     assert tx_events[0].event.payload["counterparty_account"] == "********6512"
 
@@ -780,6 +784,8 @@ async def test_mambu_tx_publishes_event_and_afasa_hold_hitl_flow(sandbox: dict[s
         },
     )
     assert otp_resp.status_code == 201
+    assert otp_resp.headers["X-Event-Stream"] == "bank.otp.events"
+    assert otp_resp.headers["X-Event-ID"] == bus.events_for_stream("bank.otp.events")[0].message_id
     assert len(bus.events_for_stream("bank.otp.events")) == 1
 
     # 2. AFASA_HOLD_30D without approval -> 403

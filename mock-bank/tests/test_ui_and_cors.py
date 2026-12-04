@@ -93,11 +93,13 @@ async def test_ui_endpoint_serves_operations_console(ui_client: httpx.AsyncClien
     html = resp.text
     for landmark in (
         "UNO Digital Bank",
-        "Mambu Core &amp; Simulator",
-        "Lending (LOS) &amp; Docs",
-        "Ops, SBOM &amp; Mailboxes",
-        "Approvals &amp; Audit Chain",
-        "Simulate Fraud Spike (₱12,500 + 5 OTPs)",
+        "Account overview",
+        "Loan origination",
+        "Operations desk",
+        "Approvals &amp; audit",
+        "Simulate fraud spike",
+        "Execution trace",
+        "View run in Nexus",
         "Verify SHA-256 Audit Chain",
         "escHtml",
     ):
