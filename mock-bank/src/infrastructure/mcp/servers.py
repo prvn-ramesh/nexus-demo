@@ -45,7 +45,7 @@ def _build_accounts_risk_tools(core_banking: ICoreBankingPort) -> list[McpToolSp
         )
         if not accounts:
             return "No deposit accounts matched the requested filter."
-        return [acct.model_dump(mode="json") for acct in accounts]
+        return [acct.model_dump(mode="json", exclude={"client_name"}) for acct in accounts]
 
     async def get_account_baseline(args: dict[str, Any]) -> Any:
         account_number = str(args["account_number"])

@@ -20,7 +20,15 @@ from container.dependencies import (
 )
 from core.entities.governance import ApprovalItem, AuditChainVerification, AuditEvent
 from core.entities.lending import LoanApplication, LoanDocument
-from core.entities.mambu import Account, Client, Loan, OtpEvent, Product, Transaction
+from core.entities.mambu import (
+    Account,
+    Client,
+    CustomerAccount,
+    Loan,
+    OtpEvent,
+    Product,
+    Transaction,
+)
 from core.entities.ops import (
     ApiPatLog,
     BspCircular,
@@ -159,12 +167,16 @@ class _InMemoryCoreBanking(ICoreBankingPort):
         *,
         status: str | None = None,
         limit: int = 100,
-    ) -> list[Account]:
+    ) -> list[CustomerAccount]:
         accounts = sorted(self.accounts.values(), key=lambda acct: acct.account_number)
         if status is not None:
             norm = status.strip().upper()
             accounts = [acct for acct in accounts if acct.status == norm]
-        return accounts[:limit]
+        names = {client.id: client.full_name for client in self.clients.values()}
+        return [
+            CustomerAccount(**acct.model_dump(), client_name=names[acct.client_id])
+            for acct in accounts[:limit]
+        ]
 
     async def get_account_baseline(self, account_number: str) -> dict[str, Any] | None:
         acct = self.accounts.get(account_number)

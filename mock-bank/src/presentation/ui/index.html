@@ -603,6 +603,24 @@
     @media (max-width:1180px) { .workspace-2col { grid-template-columns:1fr; } .kpi-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
     @media (max-width:820px) { .sidebar { padding:12px 16px; } .brand { margin:0 0 6px; padding:0 0 8px; } .bank-wordmark { font-size:32px; } .nav-heading,.sidebar-health { display:none; } .nav-list { flex-direction:row; overflow-x:auto; } .nav-btn { white-space:nowrap; padding:7px 10px; } .topbar { position:static; } .bank-seal { opacity:.65; } .app-shell { grid-template-columns:minmax(0,1fr); } }
     @media (max-width:600px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .kpi-card { padding:12px; border-bottom:1px solid var(--border); } .balance-panel { padding:22px; } .content { padding:12px; } .kpi-grid,.tab-panel { gap:0; } .tab-panel { gap:12px; } #trace-events li { grid-template-columns:1fr; gap:2px; } }
+
+    .customer-workspace { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr); gap:16px; align-items:start; }
+    .customer-list { max-height:340px; overflow:auto; }
+    .customer-list th { position:sticky; top:0; z-index:1; }
+    .customer-list .account-balance { white-space:nowrap; }
+    .customer-name { background:none; padding:0; border:0; color:var(--ink); line-height:1.4; font-family:inherit; font-weight:650; font-size:15px; cursor:pointer; text-align:left; }
+    .customer-number,#trace-account { font-size:12px; color:var(--muted); }
+    .customer-list .selected td:first-child { box-shadow:inset 3px 0 var(--teal); }
+    .spike-balance { margin:14px 0; display:flex; flex-direction:column; }
+    .spike-balance span,.receipt-balances span { font-size:13px; color:var(--muted); }
+    .spike-balance strong { font:500 30px/1.3 Georgia,serif; color:var(--navy); }
+    #btn-simulate-spike { margin:12px 0 0; }
+    #balance-receipt { margin-top:16px; padding:14px; border:1px solid #c7dece; border-radius:8px; background:#edf6ee; }
+    #balance-receipt > strong { display:block; font-size:14px; color:#245638; }
+    .receipt-balances { display:flex; gap:24px; flex-wrap:wrap; margin:8px 0; }
+    .receipt-balances b { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
+    #receipt-reference { color:var(--muted); } #run-trace { margin:0; }
+    @media(max-width:1050px) { .customer-workspace { grid-template-columns:minmax(0,1fr); } .customer-list { max-height:260px; } }
   </style>
 </head>
 <body>
@@ -672,6 +690,71 @@
             </div>
             <div class="bank-seal" aria-hidden="true"></div>
           </div>
+          <div class="customer-workspace">
+            <!-- Deposit Accounts Table -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Customer accounts</h3>
+                  <div class="card-sub">Select a customer to inspect their balance or run the simulation.</div>
+                </div>
+                <div class="toolbar">
+                  <input id="acct-search" class="input" style="width: 190px;" type="search" aria-label="Search customer accounts" placeholder="Search name or account…" />
+                  <select aria-label="Filter account status" id="acct-status-filter" class="select" style="width: 155px;">
+                    <option value="">All Statuses</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="HOLD_REQUESTED">HOLD_REQUESTED</option>
+                    <option value="WATCHLIST">WATCHLIST</option>
+                    <option value="AFASA_HOLD_30D">AFASA_HOLD_30D</option>
+                    <option value="FROZEN">FROZEN</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap customer-list">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Account holder</th>
+                      <th>Balance</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="accounts-tbody">
+                    <tr><td colspan="3" class="empty-state">Loading deposit accounts...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <section class="exercise">
+              <div class="exercise-head">
+                <div><div class="eyebrow">Fraud spike simulation</div>
+                  <h2 id="spike-customer">Select a customer</h2>
+                  <p id="spike-account"></p></div>
+              </div>
+              <div class="spike-balance"><span>Current balance</span><strong id="spike-balance" class="tabular">—</strong></div>
+              <p id="spike-description">Post a ₱12,500 InstaPay credit followed by five failed OTP attempts.</p>
+              <button id="btn-simulate-spike" class="btn btn-primary" type="button" disabled>Simulate fraud spike</button>
+              <div id="balance-receipt" role="status" hidden>
+                <strong>Credit posted <span id="receipt-credit"></span></strong>
+                <div class="receipt-balances">
+                  <div><span>Before credit</span><b id="receipt-before"></b></div>
+                  <div><span>After credit</span><b id="receipt-after"></b></div>
+                </div>
+                <small id="receipt-reference" class="mono"></small>
+              </div>
+              <details class="connection"><summary>Nexus connection</summary>
+                <label for="nexus-url-input">Agent gateway</label>
+                <input id="nexus-url-input" type="url" value="http://localhost:8001">
+                <label for="nexus-token">Bearer token (optional)</label>
+                <input id="nexus-token" type="password" autocomplete="off">
+              </details>
+            </section>
+          </div>
+          <div id="run-trace" class="card card-body" hidden>
+            <div class="trace-heading"><div><strong>Execution trace</strong> <span id="trace-account"></span><div id="trace-id" class="mono"></div></div>
+              <a id="trace-link" class="btn btn-sm" target="_blank" rel="noopener noreferrer">View run in Nexus</a></div>
+            <ol id="trace-events"></ol><p id="trace-status" role="status"></p>
+          </div>
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-label">Deposit Accounts</div>
@@ -695,64 +778,8 @@
             </div>
           </div>
 
-          <section class="exercise">
-            <div class="exercise-head">
-              <div><div class="eyebrow">Risk operations</div><h2>Fraud spike simulation</h2>
-                <p>Post a ₱12,500 InstaPay credit and five failed OTPs to account ending 4471.</p></div>
-              <button id="btn-simulate-spike" class="btn btn-primary" type="button">Simulate fraud spike</button>
-            </div>
-            <details class="connection"><summary>Nexus connection</summary>
-              <label for="nexus-url-input">Agent gateway</label>
-              <input id="nexus-url-input" type="url" value="http://localhost:8001">
-              <label for="nexus-token">Bearer token (optional)</label>
-              <input id="nexus-token" type="password" autocomplete="off">
-            </details>
-            <div id="run-trace" hidden>
-              <div class="trace-heading"><div><strong>Execution trace</strong><div id="trace-id" class="mono"></div></div>
-                <a id="trace-link" class="btn btn-sm" target="_blank" rel="noopener noreferrer">View run in Nexus</a></div>
-              <ol id="trace-events"></ol><p id="trace-status" role="status"></p>
-            </div>
-          </section>
           <div class="workspace-2col">
             <div class="stack">
-              <!-- Deposit Accounts Table -->
-              <div class="card">
-                <div class="card-header">
-                  <div>
-                    <h3 class="card-title">Deposit ledger</h3>
-                    <div class="card-sub">Select an account to view its balance history and transactions.</div>
-                  </div>
-                  <div class="toolbar">
-                    <input id="acct-search" class="input" style="width: 190px;" type="search" placeholder="Filter account or status..." />
-                    <select id="acct-status-filter" class="select" style="width: 155px;">
-                      <option value="">All Statuses</option>
-                      <option value="ACTIVE">ACTIVE</option>
-                      <option value="WATCHLIST">WATCHLIST</option>
-                      <option value="AFASA_HOLD_30D">AFASA_HOLD_30D</option>
-                      <option value="FROZEN">FROZEN</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Account</th>
-                        <th>Status</th>
-                        <th>Balance</th>
-                        <th>90d Avg Bal</th>
-                        <th>Notice</th>
-                        <th>Hold Reason</th>
-                        <th>Updated</th>
-                      </tr>
-                    </thead>
-                    <tbody id="accounts-tbody">
-                      <tr><td colspan="7" class="empty-state">Loading deposit accounts...</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
               <!-- Selected Account Baseline & Ledger -->
               <div class="card">
                 <div class="card-header">
@@ -1098,6 +1125,8 @@
         health: null,
         accounts: [],
         selectedAccount: null,
+        spikeRunning: false,
+        spikeReceipt: null,
         baseline: null,
         transactions: [],
         applications: [],
@@ -1286,14 +1315,24 @@
       }
 
       /* Mambu Accounts + Baseline + Ledger */
+      function renderPortfolioBalance() {
+        const pesoAccounts = state.accounts.filter(a => a.currency === "PHP");
+        const cents = pesoAccounts.reduce((sum, a) => sum + ledgerCents(a.balance), 0n);
+        $("portfolio-balance").textContent = formatCents(cents);
+        $("portfolio-caption").textContent = `Combined balance of ${pesoAccounts.length} listed peso account${pesoAccounts.length === 1 ? "" : "s"}`;
+      }
+
+      let listVersion = 0;
+      let detailVersion = 0;
+
       async function loadAccounts() {
-        state.accounts = await apiJson("/mambu/api/v2/deposits?limit=200");
+        const version = ++listVersion;
+        const accounts = await apiJson("/mambu/api/v2/deposits?limit=200");
+        if (version !== listVersion) return;
+        state.accounts = accounts;
         $("nav-acct-count").textContent = String(state.accounts.length);
         $("kpi-accounts").textContent = String(state.accounts.length);
-        const pesoAccounts = state.accounts.filter(a => a.currency === "PHP");
-        const cents = pesoAccounts.reduce((sum, a) => sum + Math.round(Number(a.balance) * 100), 0);
-        $("portfolio-balance").textContent = fmtPhp(cents / 100);
-        $("portfolio-caption").textContent = `Combined balance of ${pesoAccounts.length} listed peso account${pesoAccounts.length === 1 ? "" : "s"}`;
+        renderPortfolioBalance();
         const holdCount = state.accounts.filter((a) => a.status !== "ACTIVE").length;
         $("kpi-accounts-sub").textContent = `${holdCount} watchlist / held`;
 
@@ -1310,7 +1349,14 @@
 
         renderAccountsTable();
 
-        if (!state.selectedAccount && state.accounts.length > 0) {
+        if (!accounts.length) {
+          state.selectedAccount = null;
+          state.baseline = null;
+          state.transactions = [];
+          detailVersion++;
+          renderSpikeAccount();
+          renderBaselineAndTransactions();
+        } else if (!accounts.some(a => a.account_number === state.selectedAccount)) {
           const preferred = state.accounts.find((a) => a.account_number === "ACC-0001-4471") || state.accounts[0];
           await selectAccount(preferred.account_number);
         } else if (state.selectedAccount && state.accounts.some((a) => a.account_number === state.selectedAccount)) {
@@ -1325,6 +1371,7 @@
           if (statusFilter && a.status !== statusFilter) return false;
           if (!search) return true;
           return (
+            (a.client_name || "").toLowerCase().includes(search) ||
             a.account_number.toLowerCase().includes(search) ||
             a.status.toLowerCase().includes(search) ||
             (a.hold_reason || "").toLowerCase().includes(search)
@@ -1333,7 +1380,7 @@
 
         const tbody = $("accounts-tbody");
         if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No deposit accounts match your filter.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No deposit accounts match your filter.</td></tr>';
           return;
         }
 
@@ -1342,29 +1389,77 @@
             const selected = a.account_number === state.selectedAccount ? "selected" : "";
             return `
               <tr class="clickable ${selected}" data-account="${escHtml(a.account_number)}">
-                <td class="mono"><strong>${escHtml(a.account_number)}</strong></td>
+                <td><button type="button" class="customer-name" aria-pressed="${Boolean(selected)}">${escHtml(a.client_name || a.account_number)}</button>
+                  <div class="mono customer-number">${escHtml(a.account_number)}</div></td>
+                <td class="tabular account-balance"><strong>${escHtml(accountMoney(a.balance, a.currency))}</strong></td>
                 <td>${statusBadge(a.status)}</td>
-                <td class="tabular"><strong>${fmtPhp(a.balance)}</strong></td>
-                <td class="tabular">${fmtPhp(a.avg_daily_balance_90d)}</td>
-                <td class="tabular">${a.notice_hours ? escHtml(a.notice_hours) + "h" : "—"}</td>
-                <td>${escHtml(a.hold_reason || "—")}</td>
-                <td class="tabular">${fmtTime(a.updated_at)}</td>
               </tr>`;
           })
           .join("");
       }
 
+      // Ledger values arrive as decimal strings with up to two fractional digits.
+      function ledgerCents(value) {
+        const raw = String(value);
+        const [whole, fraction = ""] = raw.replace(/^-/, "").split(".");
+        const cents = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
+        return raw.startsWith("-") ? -cents : cents;
+      }
+
+      function formatCents(cents, currency = "PHP") {
+        const absolute = cents < 0n ? -cents : cents;
+        const whole = (absolute / 100n).toLocaleString("en-PH");
+        const fraction = String(absolute % 100n).padStart(2, "0");
+        const prefix = currency === "PHP" ? "₱" : currency + " ";
+        return (cents < 0n ? "−" : "") + prefix + whole + "." + fraction;
+      }
+
+      function accountMoney(value, currency) {
+        return formatCents(ledgerCents(value), currency);
+      }
+
+      function renderSpikeAccount() {
+        const account = state.accounts.find(a => a.account_number === state.selectedAccount);
+        $("spike-customer").textContent = account?.client_name || account?.account_number || "Select a customer";
+        $("spike-account").textContent = account?.account_number || "";
+        $("spike-balance").textContent = account ? accountMoney(account.balance, account.currency) : "—";
+        $("spike-description").textContent = account && account.currency !== "PHP"
+          ? "Select a peso account for this InstaPay simulation."
+          : "Post a ₱12,500 InstaPay credit followed by five failed OTP attempts.";
+        $("btn-simulate-spike").disabled = state.spikeRunning || account?.currency !== "PHP";
+
+        const receipt = state.spikeReceipt;
+        const show = receipt && receipt.account === state.selectedAccount;
+        $("balance-receipt").hidden = !show;
+        if (!show) return;
+        const tx = receipt.tx;
+        const afterCents = ledgerCents(tx.balance_after);
+        const creditCents = ledgerCents(tx.amount);
+        $("receipt-credit").textContent = "+" + formatCents(creditCents);
+        $("receipt-before").textContent = formatCents(afterCents - creditCents);
+        $("receipt-after").textContent = formatCents(afterCents);
+        $("receipt-reference").textContent = tx.tx_ref + " · " + fmtTime(tx.occurred_at);
+      }
+
       async function selectAccount(accountNumber) {
+        const version = ++detailVersion;
+        if (accountNumber !== state.selectedAccount) {
+          state.baseline = null;
+          state.transactions = [];
+          renderBaselineAndTransactions();
+        }
         state.selectedAccount = accountNumber;
         $("tx-account").value = accountNumber;
         $("selected-acct-pill").textContent = accountNumber;
         $("selected-acct-subtitle").textContent = `Live 90-day baseline & transaction ledger for ${accountNumber}`;
         renderAccountsTable();
+        renderSpikeAccount();
 
         const [baseline, txs] = await Promise.all([
           apiJson(`/mambu/api/v2/deposits/${encodeURIComponent(accountNumber)}/baseline`),
           apiJson(`/mambu/api/v2/deposits/${encodeURIComponent(accountNumber)}/transactions?limit=50`),
         ]);
+        if (version !== detailVersion) return;
         state.baseline = baseline;
         state.transactions = txs;
         renderBaselineAndTransactions();
@@ -1391,6 +1486,10 @@
             <div class="kv-item">
               <div class="kv-k">Balance vs 90d Avg</div>
               <div class="kv-v tabular">${fmtPhp(b.balance)} / ${fmtPhp(b.avg_daily_balance_90d)} <span class="badge badge-blue">${escHtml(ratio)}</span></div>
+            </div>
+            <div class="kv-item"><div class="kv-k">Notice period</div><div class="kv-v">${b.notice_hours ? escHtml(b.notice_hours) + "h" : "—"}</div></div>
+            <div class="kv-item"><div class="kv-k">Hold reason</div><div class="kv-v">${escHtml(b.hold_reason || "—")}</div></div>
+            <div class="kv-item"><div class="kv-k">Last account update</div><div class="kv-v">${fmtTime(state.accounts.find(a => a.account_number === state.selectedAccount)?.updated_at)}</div>
             </div>`;
         }
 
@@ -1936,6 +2035,8 @@
 
       async function simulateFraudSpike() {
         const btn = $("btn-simulate-spike");
+        const account = state.accounts.find(a => a.account_number === state.selectedAccount);
+        if (state.spikeRunning || account?.currency !== "PHP") return;
         const runId = "spike-" + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join("-");
         let gateway;
         try {
@@ -1946,9 +2047,12 @@
           return;
         }
         const base = gateway.href.replace(/\/+$/, "");
-        btn.disabled = true;
+        state.spikeRunning = true;
+        state.spikeReceipt = null;
+        renderSpikeAccount();
         btn.textContent = "Simulation in progress…";
         $("trace-events").replaceChildren();
+        $("trace-account").textContent = account.account_number;
         $("trace-id").textContent = runId;
         $("trace-link").href = base + "/ui?run=" + encodeURIComponent(runId);
         $("run-trace").hidden = false;
@@ -1967,7 +2071,7 @@
           };
         }
         try {
-          const accountPath = "/mambu/api/v2/deposits/ACC-0001-4471";
+          const accountPath = "/mambu/api/v2/deposits/" + encodeURIComponent(account.account_number);
           const baseline = await apiJson(accountPath + "/baseline");
           if (!baseline.client_code) throw new Error("The account has no linked client for OTP events.");
           step = "Post InstaPay credit";
@@ -1980,6 +2084,22 @@
               correlation_id: runId, metadata_json: { scenario: "prefactor-spike" },
             }),
           }, publication("InstaPay credit posted"));
+          state.spikeReceipt = { account: account.account_number, tx };
+          listVersion++;
+          const postedAccount = state.accounts.find(a => a.account_number === account.account_number);
+          if (postedAccount) {
+            postedAccount.balance = tx.balance_after;
+            postedAccount.updated_at = tx.occurred_at;
+          }
+          if (state.selectedAccount === account.account_number) {
+            detailVersion++;
+            state.baseline = { ...baseline, balance: tx.balance_after };
+            state.transactions = [tx, ...state.transactions.filter(item => item.id !== tx.id)].slice(0, 50);
+            renderBaselineAndTransactions();
+          }
+          renderPortfolioBalance();
+          renderAccountsTable();
+          renderSpikeAccount();
           for (let attempt = 1; attempt <= 5; attempt++) {
             step = `Record failed OTP ${attempt} of 5`;
             status.textContent = step + "…";
@@ -2015,7 +2135,8 @@
           traceRow("Request failed", step + " · " + err.message);
           status.textContent = `Simulation stopped. Bank responses confirmed: ${confirmed} of 6.`;
         } finally {
-          btn.disabled = false;
+          state.spikeRunning = false;
+          renderSpikeAccount();
           btn.textContent = "Simulate fraud spike";
           await Promise.allSettled([loadAccounts(), loadApprovals(), loadAudit()]);
         }
@@ -2034,7 +2155,7 @@
           showBanner("warn", "Some bank records could not be loaded. Check the service connection and refresh.");
         }
         if (results[1].status === "rejected") {
-          $("accounts-tbody").innerHTML = '<tr><td class="empty-state" colspan="7">Deposit ledger unavailable</td></tr>';
+          $("accounts-tbody").innerHTML = '<tr><td class="empty-state" colspan="3">Customer accounts unavailable</td></tr>';
         }
       }
 

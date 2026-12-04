@@ -13,7 +13,7 @@ from container.dependencies import (
     get_pii_masker,
     get_policy_gate,
 )
-from core.entities.mambu import Account, Client, Loan, OtpEvent, Transaction
+from core.entities.mambu import Account, Client, CustomerAccount, Loan, OtpEvent, Transaction
 from core.interfaces.bank.i_bank_ports import ICoreBankingPort
 from core.interfaces.events.i_event_bus import DomainEvent, IEventBus
 from core.interfaces.governance.i_governance import (
@@ -133,12 +133,12 @@ async def get_client(
     return client
 
 
-@router.get("/deposits", response_model=list[Account])
+@router.get("/deposits", response_model=list[CustomerAccount])
 async def list_deposit_accounts(
     core_banking: Annotated[ICoreBankingPort, Depends(get_core_banking_port)],
     status_filter: Annotated[str | None, Query(alias="status")] = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
-) -> list[Account]:
+) -> list[CustomerAccount]:
     return await core_banking.list_accounts(status=status_filter, limit=limit)
 
 

@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.entities.mambu import Account, Client, Loan, OtpEvent, Transaction
+from core.entities.mambu import Account, Client, CustomerAccount, Loan, OtpEvent, Transaction
 from core.interfaces.bank.i_bank_ports import ICoreBankingPort
 from infrastructure.postgresql.models.mambu_core import (
     AuthOtpEventModel,
@@ -135,13 +135,18 @@ class PostgresCoreBankingRepository(ICoreBankingPort):
         *,
         status: str | None = None,
         limit: int = 100,
-    ) -> list[Account]:
-        stmt = select(MambuAccountModel)
+    ) -> list[CustomerAccount]:
+        stmt = select(MambuAccountModel, MambuClientModel.full_name).join(
+            MambuClientModel, MambuClientModel.id == MambuAccountModel.client_id
+        )
         if status is not None:
             stmt = stmt.where(MambuAccountModel.status == status.strip().upper())
         stmt = stmt.order_by(MambuAccountModel.account_number.asc()).limit(limit)
-        rows = (await self._session.execute(stmt)).scalars().all()
-        return [Account.model_validate(r) for r in rows]
+        rows = (await self._session.execute(stmt)).all()
+        return [
+            CustomerAccount(**Account.model_validate(account).model_dump(), client_name=name)
+            for account, name in rows
+        ]
 
     async def get_account_baseline(self, account_number: str) -> dict[str, Any] | None:
         account = await self.get_account_by_number(account_number)

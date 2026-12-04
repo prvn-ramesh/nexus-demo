@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from container.dependencies import get_core_banking_port
-from core.entities.mambu import Account
+from core.entities.mambu import CustomerAccount
 from presentation.api.app import create_app
 
 
@@ -16,11 +16,12 @@ class _StubCoreBanking:
         now = datetime.now(UTC)
         client_id = uuid4()
         product_id = uuid4()
-        self.accounts: list[Account] = [
-            Account(
+        self.accounts: list[CustomerAccount] = [
+            CustomerAccount(
                 id=uuid4(),
                 account_number="ACC-0001-4471",
                 account_last4="4471",
+                client_name="Juan Dela Cruz",
                 client_id=client_id,
                 product_id=product_id,
                 status="ACTIVE",
@@ -30,10 +31,11 @@ class _StubCoreBanking:
                 opened_at=now - timedelta(days=90),
                 updated_at=now,
             ),
-            Account(
+            CustomerAccount(
                 id=uuid4(),
                 account_number="ACC-0002-3157",
                 account_last4="3157",
+                client_name="Maria Santos",
                 client_id=client_id,
                 product_id=product_id,
                 status="WATCHLIST",
@@ -51,7 +53,7 @@ class _StubCoreBanking:
         *,
         status: str | None = None,
         limit: int = 100,
-    ) -> list[Account]:
+    ) -> list[CustomerAccount]:
         accounts = sorted(self.accounts, key=lambda acct: acct.account_number)
         if status is not None:
             norm = status.strip().upper()
@@ -127,6 +129,8 @@ async def test_list_deposits_and_baseline_routes(ui_client: httpx.AsyncClient) -
     assert resp.status_code == 200
     accounts = resp.json()
     assert [a["account_number"] for a in accounts] == ["ACC-0001-4471", "ACC-0002-3157"]
+
+    assert [a["client_name"] for a in accounts] == ["Juan Dela Cruz", "Maria Santos"]
 
     filtered = await ui_client.get("/mambu/api/v2/deposits", params={"status": "WATCHLIST"})
     assert filtered.status_code == 200

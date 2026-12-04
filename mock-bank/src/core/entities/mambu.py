@@ -54,6 +54,10 @@ class Account(_EntityBase):
     updated_at: datetime
 
 
+class CustomerAccount(Account):
+    client_name: str
+
+
 class Transaction(_EntityBase):
     id: UUID
     tx_ref: str

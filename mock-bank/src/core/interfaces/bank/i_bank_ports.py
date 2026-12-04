@@ -4,7 +4,15 @@ from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
 
 from core.entities.lending import LoanApplication, LoanDocument
-from core.entities.mambu import Account, Client, Loan, OtpEvent, Product, Transaction
+from core.entities.mambu import (
+    Account,
+    Client,
+    CustomerAccount,
+    Loan,
+    OtpEvent,
+    Product,
+    Transaction,
+)
 from core.entities.ops import (
     ApiPatLog,
     BspCircular,
@@ -55,7 +63,7 @@ class ICoreBankingPort(Protocol):
         *,
         status: str | None = None,
         limit: int = 100,
-    ) -> list[Account]: ...
+    ) -> list[CustomerAccount]: ...
 
     async def get_account_baseline(self, account_number: str) -> dict[str, Any] | None: ...
 
