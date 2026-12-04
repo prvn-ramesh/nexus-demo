@@ -271,3 +271,69 @@ async def test_frank_budget_cap_blocks_execution() -> None:
 
     assert "budget" in reply.lower()
     assert mcp.calls == []
+
+
+async def test_frank_broad_fraud_overview_uses_list_tools() -> None:
+    mcp = FakeMcpClient(
+        responses={
+            "list_accounts": {
+                "structuredContent": [
+                    {
+                        "account_number": "ACC-0001-4471",
+                        "status": "HOLD_REQUESTED",
+                        "balance": "37530.00",
+                        "hold_reason": "Pending AFASA human approval (FA-24118)",
+                    }
+                ]
+            },
+            "list_approvals": {
+                "structuredContent": [
+                    {
+                        "approval_code": "APR-24118",
+                        "action_type": "FREEZE_ACCOUNT",
+                        "target_ref": "ACC-0001-4471",
+                        "status": "PENDING",
+                    }
+                ]
+            },
+            "list_jira_issues": {
+                "structuredContent": "No Jira issues matched the requested filter."
+            },
+        }
+    )
+    agent = FrankAgent(mcp_client=mcp, token_budget=TokenBudgetService())
+
+    def overview_model(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        del info
+        tool_returns = [
+            part
+            for msg in messages
+            for part in getattr(msg, "parts", [])
+            if getattr(part, "part_kind", None) == "tool-return"
+        ]
+        if not tool_returns:
+            return ModelResponse(
+                parts=[
+                    ToolCallPart("list_flagged_accounts", {"status": "HOLD_REQUESTED"}),
+                    ToolCallPart("list_fraud_approvals", {"status": "PENDING"}),
+                    ToolCallPart("list_fraud_tickets", {}),
+                ]
+            )
+        return ModelResponse(
+            parts=[
+                TextPart(
+                    "Active fraud queue: ACC-0001-4471 (HOLD_REQUESTED), HITL APR-24118 pending."
+                )
+            ]
+        )
+
+    with frank_agent.override(model=FunctionModel(overview_model)):
+        reply = await agent.respond("cfo@unobank.ph", user_prompt="Pull the latest fraud summary")
+
+    assert "ACC-0001-4471" in reply
+    assert "APR-24118" in reply
+    assert [c["tool_name"] for c in mcp.calls] == [
+        "list_accounts",
+        "list_approvals",
+        "list_jira_issues",
+    ]

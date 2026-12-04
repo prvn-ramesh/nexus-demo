@@ -853,6 +853,7 @@ async def test_all_five_mcp_servers_and_ops_endpoints(sandbox: dict[str, Any]) -
 
     expected_tools = {
         "accounts_risk": {
+            "list_accounts",
             "get_account_baseline",
             "fetch_account_transactions",
             "flag_account",
@@ -879,6 +880,8 @@ async def test_all_five_mcp_servers_and_ops_endpoints(sandbox: dict[str, Any]) -
             "post_teams_alert",
             "send_masked_email",
             "create_approval_request",
+            "list_approvals",
+            "list_jira_issues",
         },
     }
 
@@ -923,6 +926,22 @@ async def test_all_five_mcp_servers_and_ops_endpoints(sandbox: dict[str, Any]) -
         },
     )
     assert isinstance(empty_tx_resp.json()["result"]["structuredContent"], str)
+
+    # Nonexistent / placeholder account never throws 500
+    missing_tx_resp = await client.post(
+        "/mcp/accounts_risk",
+        json={
+            "jsonrpc": "2.0",
+            "id": 31,
+            "method": "tools/call",
+            "params": {
+                "name": "fetch_account_transactions",
+                "arguments": {"account_number": "ALL"},
+            },
+        },
+    )
+    assert missing_tx_resp.status_code == 200
+    assert "not found" in missing_tx_resp.json()["result"]["structuredContent"].lower()
 
     # freeze_account HITL blocked without approval, allowed after distinct Risk Lead approval
     freeze_blocked = await client.post(
@@ -990,6 +1009,44 @@ async def test_all_five_mcp_servers_and_ops_endpoints(sandbox: dict[str, Any]) -
     )
     assert freeze_ok.json()["result"]["isError"] is False
     assert freeze_ok.json()["result"]["structuredContent"]["status"] == "AFASA_HOLD_30D"
+
+    # Overview list tools return flagged accounts, approvals, and Jira tickets
+    listed_accts = await client.post(
+        "/mcp/accounts_risk",
+        json={
+            "jsonrpc": "2.0",
+            "id": 61,
+            "method": "tools/call",
+            "params": {"name": "list_accounts", "arguments": {"status": "AFASA_HOLD_30D"}},
+        },
+    )
+    assert listed_accts.status_code == 200
+    acct_rows = listed_accts.json()["result"]["structuredContent"]
+    assert acct_rows[0]["account_number"] == "ACC-0001-4471"
+
+    listed_aprs = await client.post(
+        "/mcp/enterprise_tools",
+        json={
+            "jsonrpc": "2.0",
+            "id": 62,
+            "method": "tools/call",
+            "params": {"name": "list_approvals", "arguments": {"status": "APPROVED"}},
+        },
+    )
+    assert listed_aprs.status_code == 200
+    assert listed_aprs.json()["result"]["structuredContent"][0]["approval_code"] == apr_code
+
+    listed_jira = await client.post(
+        "/mcp/enterprise_tools",
+        json={
+            "jsonrpc": "2.0",
+            "id": 63,
+            "method": "tools/call",
+            "params": {"name": "list_jira_issues", "arguments": {}},
+        },
+    )
+    assert listed_jira.status_code == 200
+    assert isinstance(listed_jira.json()["result"]["structuredContent"], (list, str))
 
     # Remaining MCP servers smoke checks
     afford = await client.post(

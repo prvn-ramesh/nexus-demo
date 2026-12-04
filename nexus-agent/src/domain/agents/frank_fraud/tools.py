@@ -8,6 +8,66 @@ from domain.agents.frank_fraud.pydantic_agent import frank_agent
 
 
 @frank_agent.tool
+async def list_flagged_accounts(
+    ctx: RunContext[FrankAgentDeps],
+    status: str | None = None,
+    limit: int = 25,
+) -> dict[str, Any] | list[Any] | str:
+    """List deposit accounts filtered optionally by WATCHLIST, HOLD_REQUESTED, or AFASA_HOLD_30D."""
+    arguments: dict[str, Any] = {"limit": limit}
+    if status is not None and status.strip():
+        arguments["status"] = status.strip()
+    return await call_mcp_tool(
+        ctx,
+        server_name="accounts_risk",
+        tool_name="list_accounts",
+        arguments=arguments,
+        empty_message="No deposit accounts matched the fraud status filter.",
+    )
+
+
+@frank_agent.tool
+async def list_fraud_approvals(
+    ctx: RunContext[FrankAgentDeps],
+    status: str | None = "PENDING",
+    limit: int = 25,
+) -> dict[str, Any] | list[Any] | str:
+    """List HITL approval requests (filter by PENDING, APPROVED, REJECTED, or None for all)."""
+    arguments: dict[str, Any] = {"limit": limit}
+    if status is not None and status.strip():
+        arguments["status"] = status.strip()
+    return await call_mcp_tool(
+        ctx,
+        server_name="enterprise_tools",
+        tool_name="list_approvals",
+        arguments=arguments,
+        empty_message="No approval requests matched the requested filter.",
+    )
+
+
+@frank_agent.tool
+async def list_fraud_tickets(
+    ctx: RunContext[FrankAgentDeps],
+    project_key: str | None = None,
+    status: str | None = None,
+    limit: int = 25,
+) -> dict[str, Any] | list[Any] | str:
+    """List Jira investigation tickets (optionally filtered by project_key or status)."""
+    arguments: dict[str, Any] = {"limit": limit}
+    if project_key is not None and project_key.strip():
+        arguments["project_key"] = project_key.strip()
+    if status is not None and status.strip():
+        arguments["status"] = status.strip()
+    return await call_mcp_tool(
+        ctx,
+        server_name="enterprise_tools",
+        tool_name="list_jira_issues",
+        arguments=arguments,
+        empty_message="No Jira issues matched the requested filter.",
+    )
+
+
+@frank_agent.tool
 async def get_account_baseline(
     ctx: RunContext[FrankAgentDeps],
     account_number: str,

@@ -83,5 +83,5 @@ async def handle_mcp_jsonrpc(
         return _rpc_error(rpc.id, -32601, f"Method '{rpc.method}' not found.")
     except (ServerNotFoundError, ToolNotFoundError) as exc:
         return _rpc_error(rpc.id, -32601, str(exc))
-    except (KeyError, ValueError, TypeError) as exc:
+    except (KeyError, LookupError, ValueError, TypeError) as exc:
         return _rpc_error(rpc.id, -32602, f"Invalid params: {exc}")

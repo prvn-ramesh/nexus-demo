@@ -36,6 +36,17 @@ def _obj_schema(
 
 
 def _build_accounts_risk_tools(core_banking: ICoreBankingPort) -> list[McpToolSpec]:
+    async def list_accounts(args: dict[str, Any]) -> Any:
+        status_filter = args.get("status")
+        limit = int(args.get("limit", 25))
+        accounts = await core_banking.list_accounts(
+            status=str(status_filter) if status_filter else None,
+            limit=limit,
+        )
+        if not accounts:
+            return "No deposit accounts matched the requested filter."
+        return [acct.model_dump(mode="json") for acct in accounts]
+
     async def get_account_baseline(args: dict[str, Any]) -> Any:
         account_number = str(args["account_number"])
         baseline = await core_banking.get_account_baseline(account_number)
@@ -46,7 +57,10 @@ def _build_accounts_risk_tools(core_banking: ICoreBankingPort) -> list[McpToolSp
     async def fetch_account_transactions(args: dict[str, Any]) -> Any:
         account_number = str(args["account_number"])
         limit = int(args.get("limit", 25))
-        txs = await core_banking.list_account_transactions(account_number, limit=limit)
+        try:
+            txs = await core_banking.list_account_transactions(account_number, limit=limit)
+        except LookupError:
+            return f"Account '{account_number}' was not found."
         if not txs:
             return f"No transactions found for account '{account_number}'."
         return [tx.model_dump(mode="json") for tx in txs]
@@ -84,6 +98,19 @@ def _build_accounts_risk_tools(core_banking: ICoreBankingPort) -> list[McpToolSp
         }
 
     return [
+        McpToolSpec(
+            name="list_accounts",
+            description=(
+                "List deposit accounts, optionally filtered by status "
+                "(ACTIVE, WATCHLIST, HOLD_REQUESTED, AFASA_HOLD_30D)."
+            ),
+            input_schema=_obj_schema(
+                {"status": {"type": "string"}, "limit": {"type": "integer"}},
+            ),
+            action_type="LIST_ACCOUNTS",
+            target_ref_key="status",
+            handler=list_accounts,
+        ),
         McpToolSpec(
             name="get_account_baseline",
             description="Get account balance, 90-day ADB baseline, and client KYC profile.",
@@ -517,6 +544,30 @@ def _build_enterprise_tools(
         created = await approval_repo.create_approval(item)
         return created.model_dump(mode="json")
 
+    async def list_approvals(args: dict[str, Any]) -> Any:
+        status_filter = args.get("status")
+        limit = int(args.get("limit", 25))
+        approvals = await approval_repo.list_approvals(
+            status=str(status_filter) if status_filter else None,
+            limit=limit,
+        )
+        if not approvals:
+            return "No approval requests matched the requested filter."
+        return [item.model_dump(mode="json") for item in approvals]
+
+    async def list_jira_issues(args: dict[str, Any]) -> Any:
+        status_filter = args.get("status")
+        project_key = args.get("project_key")
+        limit = int(args.get("limit", 25))
+        issues = await enterprise_tools.list_jira_issues(
+            status=str(status_filter) if status_filter else None,
+            project_key=str(project_key) if project_key else None,
+            limit=limit,
+        )
+        if not issues:
+            return "No Jira issues matched the requested filter."
+        return [issue.model_dump(mode="json") for issue in issues]
+
     return [
         McpToolSpec(
             name="create_jira_issue",
@@ -587,6 +638,33 @@ def _build_enterprise_tools(
             action_type="CREATE_APPROVAL_REQUEST",
             target_ref_key="target_ref",
             handler=create_approval_request,
+        ),
+        McpToolSpec(
+            name="list_approvals",
+            description=(
+                "List HITL approval requests, optionally filtered by status "
+                "(PENDING, APPROVED, REJECTED)."
+            ),
+            input_schema=_obj_schema(
+                {"status": {"type": "string"}, "limit": {"type": "integer"}},
+            ),
+            action_type="LIST_APPROVALS",
+            target_ref_key="status",
+            handler=list_approvals,
+        ),
+        McpToolSpec(
+            name="list_jira_issues",
+            description="List Jira tickets, optionally filtered by project_key or status.",
+            input_schema=_obj_schema(
+                {
+                    "project_key": {"type": "string"},
+                    "status": {"type": "string"},
+                    "limit": {"type": "integer"},
+                },
+            ),
+            action_type="LIST_JIRA_ISSUES",
+            target_ref_key="project_key",
+            handler=list_jira_issues,
         ),
     ]
 
