@@ -1,6 +1,6 @@
 """Add SOP Maker-Checker and scoped Learning columns.
 
-Revision ID: 002_sop_maker_checker_and_learning
+Revision ID: 002_sop_learning
 Revises: 001_nexus_core
 Create Date: 2026-12-03 05:30:00+00:00
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "002_sop_maker_checker_and_learning"
+revision: str = "002_sop_learning"
 down_revision: str | Sequence[str] | None = "001_nexus_core"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -114,11 +114,15 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.drop_index("ix_nexus_core_nexus_learnings_status", table_name="nexus_learnings", schema=SCHEMA)
+    op.drop_index(
+        "ix_nexus_core_nexus_learnings_status", table_name="nexus_learnings", schema=SCHEMA
+    )
     op.drop_index(
         "ix_nexus_core_nexus_learnings_user_id", table_name="nexus_learnings", schema=SCHEMA
     )
-    op.drop_index("ix_nexus_core_nexus_learnings_scope", table_name="nexus_learnings", schema=SCHEMA)
+    op.drop_index(
+        "ix_nexus_core_nexus_learnings_scope", table_name="nexus_learnings", schema=SCHEMA
+    )
     op.drop_column("nexus_learnings", "review_comment", schema=SCHEMA)
     op.drop_column("nexus_learnings", "reviewer_id", schema=SCHEMA)
     op.drop_column("nexus_learnings", "status", schema=SCHEMA)
