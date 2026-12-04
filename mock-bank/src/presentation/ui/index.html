@@ -1837,9 +1837,15 @@
         }
       }
 
+      function defaultPeerUrl(port) {
+        const host = (window.location && window.location.hostname) || "localhost";
+        const proto = window.location && window.location.protocol === "https:" ? "https:" : "http:";
+        return `${proto}//${host}:${port}`;
+      }
+
       async function simulateFraudSpike() {
         const btn = $("btn-simulate-spike");
-        const nexusUrl = ($("nexus-url-input").value || "http://localhost:8001").trim().replace(/\/+$/, "");
+        const nexusUrl = ($("nexus-url-input").value || defaultPeerUrl(8001)).trim().replace(/\/+$/, "");
         btn.disabled = true;
         btn.textContent = "Simulating Fraud Spike...";
         showBanner("info", "Step 1/3: Posting +₱12,500.00 InstaPay credit on <span class='mono'>ACC-0001-4471</span>...");
@@ -1995,6 +2001,9 @@
         $("audit-filter-subject").addEventListener("input", loadAudit);
       }
 
+      if ($("nexus-url-input")) {
+        $("nexus-url-input").value = defaultPeerUrl(8001);
+      }
       wireEvents();
       refreshAll();
     })();

@@ -1543,8 +1543,14 @@
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       }
 
+      function defaultPeerUrl(port) {
+        const host = (window.location && window.location.hostname) || "localhost";
+        const proto = window.location && window.location.protocol === "https:" ? "https:" : "http:";
+        return proto + "//" + host + ":" + port;
+      }
+
       function getBankBaseUrl() {
-        const raw = ($("bankUrlInput").value || "http://localhost:8000").trim();
+        const raw = ($("bankUrlInput").value || defaultPeerUrl(8000)).trim();
         return raw.replace(/\/+$/, "");
       }
 
@@ -1787,9 +1793,13 @@
               data: { status: res.status, detail },
             });
             renderPills(true);
+            const authHint =
+              res.status === 401
+                ? '<div style="margin-top:6px;font-size:12px;">Tip: Set <code>DEV_AUTH_BYPASS=true</code> in <code>nexus-agent/.env</code> for UI role switching, or click <strong>Bearer JWT</strong> above to enter <code>API_AUTH_TOKEN</code>.</div>'
+                : "";
             answerEl.innerHTML =
               '<div class="alert alert-err" style="margin:0;"><strong>HTTP ' +
-              escHtml(res.status) + ":</strong> " + escHtml(detail) + "</div>";
+              escHtml(res.status) + ":</strong> " + escHtml(detail) + authHint + "</div>";
             return;
           }
 
@@ -2457,6 +2467,7 @@
       });
 
       // Boot
+      $("bankUrlInput").value = defaultPeerUrl(8000);
       syncBankLink();
       applyFraudPreset("spike");
       refreshHealth();
