@@ -1133,8 +1133,8 @@
 
       async function apiJson(url, options = {}) {
         const resp = await fetch(url, {
-          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
           ...options,
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
         });
         const raw = await resp.text();
         let data = null;
@@ -1146,8 +1146,19 @@
           }
         }
         if (!resp.ok) {
-          const detail = data && typeof data === "object" && data.detail ? data.detail : `HTTP ${resp.status}`;
-          const err = new Error(String(detail));
+          let detail = `HTTP ${resp.status}`;
+          if (data && typeof data === "object" && data.detail !== undefined) {
+            detail = Array.isArray(data.detail)
+              ? data.detail
+                  .map((d) => (d && d.msg ? `${(d.loc || []).join(".")}: ${d.msg}` : JSON.stringify(d)))
+                  .join("; ")
+              : typeof data.detail === "string"
+                ? data.detail
+                : JSON.stringify(data.detail);
+          } else if (typeof data === "string" && data.trim()) {
+            detail = data.trim();
+          }
+          const err = new Error(detail);
           err.status = resp.status;
           err.payload = data;
           throw err;
